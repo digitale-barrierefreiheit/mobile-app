@@ -1,0 +1,78 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Digitale Barrierefreiheit</string>
+
+    <string name="splash_logo">Logo der digitalen Barrierefreiheit</string>
+    <string name="splash_preparing">Die App wird gestartet.</string>
+
+    <string name="onboarding_title">Einrichtung</string>
+    <string name="onboarding_step_indicator">Schritt %1$d von %2$d</string>
+    <string name="onboarding_skip">Überspringen</string>
+    <string name="onboarding_back">Zurück</string>
+    <string name="onboarding_next">Weiter</string>
+    <string name="onboarding_finish">Fertig</string>
+    <string name="onboarding_color_scheme_title">Farbschema</string>
+    <string name="onboarding_text_size_title">Textgröße</string>
+    <string name="onboarding_visual_style_title">Gestaltung</string>
+    <string name="onboarding_notifications_title">Benachrichtigungen</string>
+    <string name="onboarding_notifications_explanation">Diese App kann Sie per Benachrichtigung über neue Vereinsnachrichten informieren. Der Nachrichtentext folgt in einer späteren Version. Ohne Erlaubnis können Sie die App komplett nutzen – es erscheinen einfach keine Benachrichtigungen.</string>
+    <string name="onboarding_notifications_allow">Erlauben</string>
+    <string name="onboarding_notifications_granted">Benachrichtigungen sind erlaubt. Sie können diese Einstellung später in den Systemeinstellungen ändern.</string>
+    <string name="onboarding_notifications_denied">Benachrichtigungen wurden abgelehnt. Sie können die Erlaubnis später in den Systemeinstellungen erteilen.</string>
+    <string name="onboarding_notifications_permanently_denied">Benachrichtigungen wurden dauerhaft abgelehnt. Sie können die Erlaubnis in den Systemeinstellungen erteilen.</string>
+    <string name="onboarding_notifications_open_settings">Zu den Systemeinstellungen</string>
+    <string name="onboarding_notifications_ask_again">Erneut fragen</string>
+    <string name="appearance_option_selected">ausgewählt</string>
+    <string name="news_detail_open_failed">Der Link kann nicht geöffnet werden. Bitte versuchen Sie es später erneut.</string>
+
+    <string name="color_scheme_system_default">Systemstandard</string>
+    <string name="color_scheme_system_default_description">Folgt der Einstellung des Geräts</string>
+    <string name="color_scheme_light">Hell</string>
+    <string name="color_scheme_dark">Dunkel</string>
+    <string name="text_size_system_default">Systemstandard</string>
+    <string name="text_size_small">Klein</string>
+    <string name="text_size_normal">Normal</string>
+    <string name="text_size_large">Groß</string>
+    <string name="text_size_extra_large">Sehr groß</string>
+    <string name="text_size_extra_extra_large">Extra groß</string>
+    <string name="visual_style_normal">Normal</string>
+    <string name="visual_style_normal_description">Mit Akzenten und Effekten</string>
+    <string name="visual_style_high_contrast">Hoher Kontrast</string>
+    <string name="visual_style_high_contrast_description">Flach, ohne Schatten, Verläufe und Effekte</string>
+
+    <string name="news_tab">Nachrichten</string>
+    <string name="settings_tab">Einstellungen</string>
+    <string name="news_list_title">Nachrichten</string>
+    <string name="news_list_item_hint">Zum Öffnen antippen</string>
+    <string name="news_list_loading">Die Nachrichten werden geladen.</string>
+    <string name="news_list_error">Die Nachrichten konnten nicht geladen werden.</string>
+    <string name="news_list_retry">Erneut versuchen</string>
+    <string name="news_list_retry_hint">Lädt die Nachrichten neu</string>
+    <string name="news_detail_title">Nachricht</string>
+    <string name="news_detail_back">Zurück zur Liste</string>
+    <string name="news_detail_open_original">Original öffnen: %1$s</string>
+    <string name="news_detail_no_link">Der Originalartikel ist in dieser App nicht verlinkt.</string>
+
+    <string name="settings_title">Einstellungen</string>
+    <string name="settings_appearance">Erscheinungsbild</string>
+    <string name="settings_color_scheme">Farbschema</string>
+    <string name="settings_text_size">Textgröße</string>
+    <string name="settings_visual_style">Gestaltung</string>
+    <string name="settings_app_info">App-Info</string>
+    <string name="settings_app_name_label">App</string>
+    <string name="settings_version">Version</string>
+    <string name="settings_association">Verein</string>
+    <string name="settings_association_name">Digitale Barrierefreiheit e.V.</string>
+    <string name="settings_email_label">E-Mail</string>
+    <string name="settings_phone_label">Telefon</string>
+    <string name="settings_association_email">verein@digitale-barrierefreiheit.org</string>
+    <string name="settings_association_phone">0911 477 94 24-0\n(Freitags 12–16 Uhr)</string>
+    <string name="settings_links">Links</string>
+    <string name="settings_link_association">Verein und Rechtliches</string>
+    <string name="settings_link_association_destination">digitale-barrierefreiheit.org</string>
+    <string name="settings_link_knowledge">Wissenswertes</string>
+    <string name="settings_link_knowledge_destination">digitale-barrierefreiheit.org/kb</string>
+    <string name="settings_link_membership">Mitglied werden</string>
+    <string name="settings_link_membership_destination">mitgliedsantrag.pdf</string>
+    <string name="settings_link_label">%1$s – öffnet %2$s im Browser</string>
+</resources>

@@ -1,0 +1,27 @@
+# Android
+android/.gradle/
+android/build/
+android/app/build/
+android/local.properties
+*.apk
+*.aab
+*.ap_
+
+# Xcode / iOS
+ios/**/xcuserdata/
+*.xcuserstate
+*.xcscmblueprint
+DerivedData/
+build/
+*.ipa
+*.dSYM.zip
+*.dSYM
+
+# Tooling
+.DS_Store
+*.log
+.idea/
+*.iml
+
+# AI tooling state
+.kilo/

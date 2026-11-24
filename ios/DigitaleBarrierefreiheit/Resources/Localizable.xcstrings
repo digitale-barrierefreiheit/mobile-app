@@ -1,0 +1,787 @@
+{
+ "sourceLanguage": "de",
+ "strings": {
+  "app_name": {
+   "extractionState": "manual",
+   "localizations": {
+    "de": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Digitale Barrierefreiheit"
+     }
+    }
+   }
+  },
+  "splash_loading": {
+   "extractionState": "manual",
+   "localizations": {
+    "de": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Die App wird gestartet."
+     }
+    }
+   }
+  },
+  "onboarding_title": {
+   "extractionState": "manual",
+   "localizations": {
+    "de": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Einrichtung"
+     }
+    }
+   }
+  },
+  "onboarding_skip": {
+   "extractionState": "manual",
+   "localizations": {
+    "de": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Überspringen"
+     }
+    }
+   }
+  },
+  "onboarding_skip_hint": {
+   "extractionState": "manual",
+   "localizations": {
+    "de": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Endet die Einrichtung mit den aktuellen Einstellungen"
+     }
+    }
+   }
+  },
+  "onboarding_back": {
+   "extractionState": "manual",
+   "localizations": {
+    "de": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Zurück"
+     }
+    }
+   }
+  },
+  "onboarding_next": {
+   "extractionState": "manual",
+   "localizations": {
+    "de": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Weiter"
+     }
+    }
+   }
+  },
+  "onboarding_finish": {
+   "extractionState": "manual",
+   "localizations": {
+    "de": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Fertig"
+     }
+    }
+   }
+  },
+  "onboarding_step_indicator": {
+   "extractionState": "manual",
+   "localizations": {
+    "de": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Schritt %1$d von %2$d"
+     }
+    }
+   }
+  },
+  "onboarding_color_scheme_title": {
+   "extractionState": "manual",
+   "localizations": {
+    "de": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Farbschema"
+     }
+    }
+   }
+  },
+  "onboarding_text_size_title": {
+   "extractionState": "manual",
+   "localizations": {
+    "de": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Textgröße"
+     }
+    }
+   }
+  },
+  "onboarding_visual_style_title": {
+   "extractionState": "manual",
+   "localizations": {
+    "de": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Gestaltung"
+     }
+    }
+   }
+  },
+  "onboarding_notifications_title": {
+   "extractionState": "manual",
+   "localizations": {
+    "de": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Benachrichtigungen"
+     }
+    }
+   }
+  },
+  "onboarding_notifications_explanation": {
+   "extractionState": "manual",
+   "localizations": {
+    "de": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Diese App kann Sie per Benachrichtigung über neue Vereinsnachrichten informieren. Der Nachrichtentext folgt in einer späteren Version. Ohne Erlaubnis können Sie die App komplett nutzen – es erscheinen einfach keine Benachrichtigungen."
+     }
+    }
+   }
+  },
+  "onboarding_notifications_allow": {
+   "extractionState": "manual",
+   "localizations": {
+    "de": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Erlauben"
+     }
+    }
+   }
+  },
+  "onboarding_notifications_allow_hint": {
+   "extractionState": "manual",
+   "localizations": {
+    "de": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Fragt das Gerät um Erlaubnis für Benachrichtigungen"
+     }
+    }
+   }
+  },
+  "onboarding_notifications_granted": {
+   "extractionState": "manual",
+   "localizations": {
+    "de": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Benachrichtigungen sind erlaubt. Sie können diese Einstellung später in den Systemeinstellungen ändern."
+     }
+    }
+   }
+  },
+  "onboarding_notifications_denied": {
+   "extractionState": "manual",
+   "localizations": {
+    "de": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Benachrichtigungen wurden abgelehnt. Sie können die Erlaubnis später in den Systemeinstellungen erteilen."
+     }
+    }
+   }
+  },
+  "onboarding_notifications_permanently_denied": {
+   "extractionState": "manual",
+   "localizations": {
+    "de": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Benachrichtigungen wurden dauerhaft abgelehnt. Sie können die Erlaubnis in den Systemeinstellungen erteilen."
+     }
+    }
+   }
+  },
+  "onboarding_notifications_open_settings": {
+   "extractionState": "manual",
+   "localizations": {
+    "de": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Zu den Systemeinstellungen"
+     }
+    }
+   }
+  },
+  "color_scheme_system_default": {
+   "extractionState": "manual",
+   "localizations": {
+    "de": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Systemstandard"
+     }
+    }
+   }
+  },
+  "color_scheme_system_default_description": {
+   "extractionState": "manual",
+   "localizations": {
+    "de": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Folgt der Einstellung des Geräts"
+     }
+    }
+   }
+  },
+  "color_scheme_light": {
+   "extractionState": "manual",
+   "localizations": {
+    "de": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Hell"
+     }
+    }
+   }
+  },
+  "color_scheme_dark": {
+   "extractionState": "manual",
+   "localizations": {
+    "de": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Dunkel"
+     }
+    }
+   }
+  },
+  "text_size_system_default": {
+   "extractionState": "manual",
+   "localizations": {
+    "de": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Systemstandard"
+     }
+    }
+   }
+  },
+  "text_size_small": {
+   "extractionState": "manual",
+   "localizations": {
+    "de": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Klein"
+     }
+    }
+   }
+  },
+  "text_size_normal": {
+   "extractionState": "manual",
+   "localizations": {
+    "de": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Normal"
+     }
+    }
+   }
+  },
+  "text_size_large": {
+   "extractionState": "manual",
+   "localizations": {
+    "de": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Groß"
+     }
+    }
+   }
+  },
+  "text_size_extra_large": {
+   "extractionState": "manual",
+   "localizations": {
+    "de": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Sehr groß"
+     }
+    }
+   }
+  },
+  "text_size_extra_extra_large": {
+   "extractionState": "manual",
+   "localizations": {
+    "de": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Extra groß"
+     }
+    }
+   }
+  },
+  "visual_style_normal": {
+   "extractionState": "manual",
+   "localizations": {
+    "de": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Normal"
+     }
+    }
+   }
+  },
+  "visual_style_normal_description": {
+   "extractionState": "manual",
+   "localizations": {
+    "de": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Mit Akzenten und Effekten"
+     }
+    }
+   }
+  },
+  "visual_style_high_contrast": {
+   "extractionState": "manual",
+   "localizations": {
+    "de": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Hoher Kontrast"
+     }
+    }
+   }
+  },
+  "visual_style_high_contrast_description": {
+   "extractionState": "manual",
+   "localizations": {
+    "de": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Flach, ohne Schatten, Verläufe und Effekte"
+     }
+    }
+   }
+  },
+  "option_selected": {
+   "extractionState": "manual",
+   "localizations": {
+    "de": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "ausgewählt"
+     }
+    }
+   }
+  },
+  "news_tab": {
+   "extractionState": "manual",
+   "localizations": {
+    "de": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Nachrichten"
+     }
+    }
+   }
+  },
+  "settings_tab": {
+   "extractionState": "manual",
+   "localizations": {
+    "de": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Einstellungen"
+     }
+    }
+   }
+  },
+  "news_list_title": {
+   "extractionState": "manual",
+   "localizations": {
+    "de": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Nachrichten"
+     }
+    }
+   }
+  },
+  "news_list_item_hint": {
+   "extractionState": "manual",
+   "localizations": {
+    "de": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Zum Öffnen antippen"
+     }
+    }
+   }
+  },
+  "news_detail_title": {
+   "extractionState": "manual",
+   "localizations": {
+    "de": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Nachricht"
+     }
+    }
+   }
+  },
+  "news_detail_open_original": {
+   "extractionState": "manual",
+   "localizations": {
+    "de": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Original öffnen: %@"
+     }
+    }
+   }
+  },
+  "news_detail_link_hint": {
+   "extractionState": "manual",
+   "localizations": {
+    "de": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Öffnet den Originalartikel im Browser"
+     }
+    }
+   }
+  },
+  "news_detail_no_link": {
+   "extractionState": "manual",
+   "localizations": {
+    "de": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Der Originalartikel ist in dieser App nicht verlinkt."
+     }
+    }
+   }
+  },
+  "settings_title": {
+   "extractionState": "manual",
+   "localizations": {
+    "de": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Einstellungen"
+     }
+    }
+   }
+  },
+  "settings_appearance": {
+   "extractionState": "manual",
+   "localizations": {
+    "de": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Erscheinungsbild"
+     }
+    }
+   }
+  },
+  "settings_color_scheme": {
+   "extractionState": "manual",
+   "localizations": {
+    "de": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Farbschema"
+     }
+    }
+   }
+  },
+  "settings_text_size": {
+   "extractionState": "manual",
+   "localizations": {
+    "de": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Textgröße"
+     }
+    }
+   }
+  },
+  "settings_visual_style": {
+   "extractionState": "manual",
+   "localizations": {
+    "de": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Gestaltung"
+     }
+    }
+   }
+  },
+  "settings_app_info": {
+   "extractionState": "manual",
+   "localizations": {
+    "de": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "App-Info"
+     }
+    }
+   }
+  },
+  "settings_app_name_label": {
+   "extractionState": "manual",
+   "localizations": {
+    "de": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "App"
+     }
+    }
+   }
+  },
+  "settings_version": {
+   "extractionState": "manual",
+   "localizations": {
+    "de": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Version"
+     }
+    }
+   }
+  },
+  "settings_association": {
+   "extractionState": "manual",
+   "localizations": {
+    "de": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Verein"
+     }
+    }
+   }
+  },
+  "settings_association_name": {
+   "extractionState": "manual",
+   "localizations": {
+    "de": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Digitale Barrierefreiheit e.V."
+     }
+    }
+   }
+  },
+  "settings_email_label": {
+   "extractionState": "manual",
+   "localizations": {
+    "de": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "E-Mail"
+     }
+    }
+   }
+  },
+  "settings_phone_label": {
+   "extractionState": "manual",
+   "localizations": {
+    "de": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Telefon"
+     }
+    }
+   }
+  },
+  "settings_association_email": {
+   "extractionState": "manual",
+   "localizations": {
+    "de": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "verein@digitale-barrierefreiheit.org"
+     }
+    }
+   }
+  },
+  "settings_association_phone": {
+   "extractionState": "manual",
+   "localizations": {
+    "de": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "0911 477 94 24-0\n(Freitags 12–16 Uhr)"
+     }
+    }
+   }
+  },
+  "settings_links": {
+   "extractionState": "manual",
+   "localizations": {
+    "de": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Links"
+     }
+    }
+   }
+  },
+  "settings_link_association": {
+   "extractionState": "manual",
+   "localizations": {
+    "de": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Verein und Rechtliches"
+     }
+    }
+   }
+  },
+  "settings_link_association_destination": {
+   "extractionState": "manual",
+   "localizations": {
+    "de": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "digitale-barrierefreiheit.org"
+     }
+    }
+   }
+  },
+  "settings_link_knowledge": {
+   "extractionState": "manual",
+   "localizations": {
+    "de": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Wissenswertes"
+     }
+    }
+   }
+  },
+  "settings_link_knowledge_destination": {
+   "extractionState": "manual",
+   "localizations": {
+    "de": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "digitale-barrierefreiheit.org/kb"
+     }
+    }
+   }
+  },
+  "settings_link_membership": {
+   "extractionState": "manual",
+   "localizations": {
+    "de": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Mitglied werden"
+     }
+    }
+   }
+  },
+  "settings_link_membership_destination": {
+   "extractionState": "manual",
+   "localizations": {
+    "de": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "mitgliedsantrag.pdf"
+     }
+    }
+   }
+  },
+  "settings_link_label": {
+   "extractionState": "manual",
+   "localizations": {
+    "de": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "%1$@ – öffnet %2$@ im Browser"
+     }
+    }
+   }
+  },
+  "news_list_loading": {
+   "extractionState": "manual",
+   "localizations": {
+    "de": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Die Nachrichten werden geladen."
+     }
+    }
+   }
+  },
+  "news_list_error": {
+   "extractionState": "manual",
+   "localizations": {
+    "de": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Die Nachrichten konnten nicht geladen werden."
+     }
+    }
+   }
+  },
+  "news_list_retry": {
+   "extractionState": "manual",
+   "localizations": {
+    "de": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Erneut versuchen"
+     }
+    }
+   }
+  },
+  "news_list_retry_hint": {
+   "extractionState": "manual",
+   "localizations": {
+    "de": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Lädt die Nachrichten neu"
+     }
+    }
+   }
+  },
+  "onboarding_notifications_ask_again": {
+   "extractionState": "manual",
+   "localizations": {
+    "de": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Erneut fragen"
+     }
+    }
+   }
+  },
+  "onboarding_notifications_ask_again_hint": {
+   "extractionState": "manual",
+   "localizations": {
+    "de": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Fragt die Erlaubnis für Benachrichtigungen erneut an."
+     }
+    }
+   }
+  }
+ },
+ "version": "1.0"
+}

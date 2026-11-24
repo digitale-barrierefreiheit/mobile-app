@@ -1,0 +1,13 @@
+import Foundation
+
+/// Content seam for the news section (FR-04, AGENTS.md §5.1).
+///
+/// The presentation layer receives this interface and never learns which
+/// implementation is active; Release 1 is backed by the association's RSS
+/// feed (D-21).
+public protocol NewsRepository: Sendable {
+    /// All available news items, newest first.
+    ///
+    /// - Throws: ``NewsLoadError`` when the content cannot be loaded.
+    func loadNewsArticles() async throws -> [NewsArticle]
+}

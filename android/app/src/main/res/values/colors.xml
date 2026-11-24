@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="brand_magenta">#E6007E</color>
+    <color name="brand_surface_light">#FFFFFF</color>
+    <color name="brand_icon_background">#FFFFFF</color>
+</resources>

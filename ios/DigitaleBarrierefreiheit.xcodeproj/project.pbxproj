@@ -1,0 +1,928 @@
+// !$*UTF8*$!
+{
+	archiveVersion = 1;
+	classes = {
+	};
+	objectVersion = 56;
+	objects = {
+
+/* Begin PBXBuildFile section */
+		B0000000000000000000001 /* DigitaleBarrierefreiheitApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = F0000000000000000000001 /* DigitaleBarrierefreiheitApp.swift */; };
+		B0000000000000000000002 /* AppNavigationState.swift in Sources */ = {isa = PBXBuildFile; fileRef = F0000000000000000000002 /* AppNavigationState.swift */; };
+		B0000000000000000000003 /* AppDependencies.swift in Sources */ = {isa = PBXBuildFile; fileRef = F0000000000000000000003 /* AppDependencies.swift */; };
+		B0000000000000000000004 /* RootView.swift in Sources */ = {isa = PBXBuildFile; fileRef = F0000000000000000000004 /* RootView.swift */; };
+		B0000000000000000000005 /* BrandPalette.swift in Sources */ = {isa = PBXBuildFile; fileRef = F0000000000000000000005 /* BrandPalette.swift */; };
+		B0000000000000000000006 /* ContrastRatioCalculator.swift in Sources */ = {isa = PBXBuildFile; fileRef = F0000000000000000000006 /* ContrastRatioCalculator.swift */; };
+		B0000000000000000000007 /* TextSizeConfiguration.swift in Sources */ = {isa = PBXBuildFile; fileRef = F0000000000000000000007 /* TextSizeConfiguration.swift */; };
+		B0000000000000000000008 /* ColorSchemeMode.swift in Sources */ = {isa = PBXBuildFile; fileRef = F0000000000000000000008 /* ColorSchemeMode.swift */; };
+		B0000000000000000000009 /* TextSizeLevel.swift in Sources */ = {isa = PBXBuildFile; fileRef = F0000000000000000000009 /* TextSizeLevel.swift */; };
+		B000000000000000000000A /* VisualStyle.swift in Sources */ = {isa = PBXBuildFile; fileRef = F000000000000000000000A /* VisualStyle.swift */; };
+		B000000000000000000000B /* AppearanceSettings.swift in Sources */ = {isa = PBXBuildFile; fileRef = F000000000000000000000B /* AppearanceSettings.swift */; };
+		B000000000000000000000C /* NewsArticle.swift in Sources */ = {isa = PBXBuildFile; fileRef = F000000000000000000000C /* NewsArticle.swift */; };
+		B000000000000000000000E /* NotificationPermissionState.swift in Sources */ = {isa = PBXBuildFile; fileRef = F000000000000000000000E /* NotificationPermissionState.swift */; };
+		B000000000000000000000F /* AppearanceSettingsRepository.swift in Sources */ = {isa = PBXBuildFile; fileRef = F000000000000000000000F /* AppearanceSettingsRepository.swift */; };
+		B0000000000000000000010 /* NewsRepository.swift in Sources */ = {isa = PBXBuildFile; fileRef = F0000000000000000000010 /* NewsRepository.swift */; };
+		B0000000000000000000011 /* NotificationPermissionRepository.swift in Sources */ = {isa = PBXBuildFile; fileRef = F0000000000000000000011 /* NotificationPermissionRepository.swift */; };
+		B0000000000000000000012 /* UserDefaultsAppearanceSettingsRepository.swift in Sources */ = {isa = PBXBuildFile; fileRef = F0000000000000000000012 /* UserDefaultsAppearanceSettingsRepository.swift */; };
+		B0000000000000000000014 /* UNUserNotificationCenterPermissionRepository.swift in Sources */ = {isa = PBXBuildFile; fileRef = F0000000000000000000014 /* UNUserNotificationCenterPermissionRepository.swift */; };
+		B0000000000000000000015 /* SplashView.swift in Sources */ = {isa = PBXBuildFile; fileRef = F0000000000000000000015 /* SplashView.swift */; };
+		B0000000000000000000016 /* OnboardingView.swift in Sources */ = {isa = PBXBuildFile; fileRef = F0000000000000000000016 /* OnboardingView.swift */; };
+		B0000000000000000000017 /* NewsListView.swift in Sources */ = {isa = PBXBuildFile; fileRef = F0000000000000000000017 /* NewsListView.swift */; };
+		B0000000000000000000018 /* NewsDetailView.swift in Sources */ = {isa = PBXBuildFile; fileRef = F0000000000000000000018 /* NewsDetailView.swift */; };
+		B0000000000000000000019 /* AppearanceSettingsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = F0000000000000000000019 /* AppearanceSettingsView.swift */; };
+		B000000000000000000001A /* AppAppearanceState.swift in Sources */ = {isa = PBXBuildFile; fileRef = F0000000000000000000030 /* AppAppearanceState.swift */; };
+		B000000000000000000001B /* MainView.swift in Sources */ = {isa = PBXBuildFile; fileRef = F0000000000000000000031 /* MainView.swift */; };
+		B000000000000000000001C /* BrandTheme.swift in Sources */ = {isa = PBXBuildFile; fileRef = F0000000000000000000032 /* BrandTheme.swift */; };
+		B000000000000000000001D /* NewsDateFormatter.swift in Sources */ = {isa = PBXBuildFile; fileRef = F0000000000000000000033 /* NewsDateFormatter.swift */; };
+		B000000000000000000001E /* SplashViewModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = F0000000000000000000034 /* SplashViewModel.swift */; };
+		B000000000000000000001F /* OnboardingStep.swift in Sources */ = {isa = PBXBuildFile; fileRef = F0000000000000000000035 /* OnboardingStep.swift */; };
+		B0000000000000000000020 /* NotificationConsentState.swift in Sources */ = {isa = PBXBuildFile; fileRef = F0000000000000000000036 /* NotificationConsentState.swift */; };
+		B0000000000000000000021 /* OnboardingViewModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = F0000000000000000000037 /* OnboardingViewModel.swift */; };
+		B0000000000000000000022 /* NewsListViewModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = F0000000000000000000038 /* NewsListViewModel.swift */; };
+		B0000000000000000000024 /* SettingsViewModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = F000000000000000000003A /* SettingsViewModel.swift */; };
+		B0000000000000000000025 /* AppearanceOption.swift in Sources */ = {isa = PBXBuildFile; fileRef = F000000000000000000003B /* AppearanceOption.swift */; };
+		B0000000000000000000026 /* AppearanceOptionList.swift in Sources */ = {isa = PBXBuildFile; fileRef = F000000000000000000003C /* AppearanceOptionList.swift */; };
+		B0000000000000000000027 /* LocalBrandTheme.swift in Sources */ = {isa = PBXBuildFile; fileRef = F000000000000000000003D /* LocalBrandTheme.swift */; };
+		B0000000000000000000028 /* BrandThemeModifier.swift in Sources */ = {isa = PBXBuildFile; fileRef = F000000000000000000003E /* BrandThemeModifier.swift */; };
+		B0000000000000000000029 /* RssNewsRepository.swift in Sources */ = {isa = PBXBuildFile; fileRef = F000000000000000000004D /* RssNewsRepository.swift */; };
+		B000000000000000000002A /* RssNewsContentParser.swift in Sources */ = {isa = PBXBuildFile; fileRef = F000000000000000000004E /* RssNewsContentParser.swift */; };
+		B000000000000000000002B /* NewsTeaserText.swift in Sources */ = {isa = PBXBuildFile; fileRef = F000000000000000000004F /* NewsTeaserText.swift */; };
+		B000000000000000000002C /* NewsLoadError.swift in Sources */ = {isa = PBXBuildFile; fileRef = F0000000000000000000053 /* NewsLoadError.swift */; };
+		B000000000000000000002D /* NotificationConsentStateRepository.swift in Sources */ = {isa = PBXBuildFile; fileRef = F0000000000000000000054 /* NotificationConsentStateRepository.swift */; };
+		B000000000000000000002E /* NewsContentCache.swift in Sources */ = {isa = PBXBuildFile; fileRef = F0000000000000000000055 /* NewsContentCache.swift */; };
+		B000000000000000000002F /* UserDefaultsNotificationConsentStateRepository.swift in Sources */ = {isa = PBXBuildFile; fileRef = F0000000000000000000056 /* UserDefaultsNotificationConsentStateRepository.swift */; };
+		B0000000000000000000030 /* UserDefaultsNewsContentCache.swift in Sources */ = {isa = PBXBuildFile; fileRef = F0000000000000000000057 /* UserDefaultsNewsContentCache.swift */; };
+		B10000000000000000000001 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = F000000000000000000001A /* Assets.xcassets */; };
+		B10000000000000000000002 /* Localizable.xcstrings in Resources */ = {isa = PBXBuildFile; fileRef = F000000000000000000001B /* Localizable.xcstrings */; };
+		B20000000000000000000001 /* DomainModelTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = F0000000000000000000020 /* DomainModelTests.swift */; };
+		B20000000000000000000002 /* BrandPaletteContrastSpecification.swift in Sources */ = {isa = PBXBuildFile; fileRef = F0000000000000000000021 /* BrandPaletteContrastSpecification.swift */; };
+		B20000000000000000000003 /* TextSizeConfigurationTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = F0000000000000000000022 /* TextSizeConfigurationTests.swift */; };
+		B20000000000000000000004 /* FakeAppearanceSettingsRepository.swift in Sources */ = {isa = PBXBuildFile; fileRef = F0000000000000000000040 /* FakeAppearanceSettingsRepository.swift */; };
+		B20000000000000000000005 /* FakeNewsRepository.swift in Sources */ = {isa = PBXBuildFile; fileRef = F0000000000000000000041 /* FakeNewsRepository.swift */; };
+		B20000000000000000000006 /* FakeNotificationPermissionRepository.swift in Sources */ = {isa = PBXBuildFile; fileRef = F0000000000000000000042 /* FakeNotificationPermissionRepository.swift */; };
+		B20000000000000000000007 /* SampleNewsArticle.swift in Sources */ = {isa = PBXBuildFile; fileRef = F0000000000000000000043 /* SampleNewsArticle.swift */; };
+		B20000000000000000000008 /* AppNavigationStateTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = F0000000000000000000044 /* AppNavigationStateTests.swift */; };
+		B20000000000000000000009 /* SplashViewModelTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = F0000000000000000000045 /* SplashViewModelTests.swift */; };
+		B2000000000000000000000A /* OnboardingViewModelTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = F0000000000000000000046 /* OnboardingViewModelTests.swift */; };
+		B2000000000000000000000B /* NewsListViewModelTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = F0000000000000000000047 /* NewsListViewModelTests.swift */; };
+		B2000000000000000000000C /* SettingsViewModelTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = F0000000000000000000048 /* SettingsViewModelTests.swift */; };
+		B2000000000000000000000D /* NewsDateFormatterTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = F0000000000000000000049 /* NewsDateFormatterTests.swift */; };
+		B2000000000000000000000F /* BrandThemeTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = F000000000000000000004B /* BrandThemeTests.swift */; };
+		B2000000000000000000010 /* LocalizationTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = F000000000000000000004C /* LocalizationTests.swift */; };
+		B20000000000000000000011 /* RssNewsContentParserTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = F0000000000000000000050 /* RssNewsContentParserTests.swift */; };
+		B20000000000000000000012 /* RssNewsRepositoryTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = F0000000000000000000051 /* RssNewsRepositoryTests.swift */; };
+		B20000000000000000000013 /* NewsTeaserTextTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = F0000000000000000000052 /* NewsTeaserTextTests.swift */; };
+		B20000000000000000000014 /* FakeNotificationConsentStateRepository.swift in Sources */ = {isa = PBXBuildFile; fileRef = F0000000000000000000058 /* FakeNotificationConsentStateRepository.swift */; };
+		B20000000000000000000015 /* FakeNewsContentCache.swift in Sources */ = {isa = PBXBuildFile; fileRef = F0000000000000000000059 /* FakeNewsContentCache.swift */; };
+		B20000000000000000000016 /* UserDefaultsAppearanceSettingsRepositoryTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = F000000000000000000005A /* UserDefaultsAppearanceSettingsRepositoryTests.swift */; };
+		B20000000000000000000017 /* UserDefaultsNotificationConsentStateRepositoryTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = F000000000000000000005B /* UserDefaultsNotificationConsentStateRepositoryTests.swift */; };
+		B20000000000000000000018 /* UserDefaultsNewsContentCacheTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = F000000000000000000005C /* UserDefaultsNewsContentCacheTests.swift */; };
+		B3000000000000000000001 /* AppLaunchTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = F0000000000000000000023 /* AppLaunchTests.swift */; };
+		B3000000000000000000002 /* UITestSupport.swift in Sources */ = {isa = PBXBuildFile; fileRef = F0000000000000000000027 /* UITestSupport.swift */; };
+		B3000000000000000000003 /* OnboardingFlowUITests.swift in Sources */ = {isa = PBXBuildFile; fileRef = F0000000000000000000028 /* OnboardingFlowUITests.swift */; };
+		B3000000000000000000004 /* NewsFlowUITests.swift in Sources */ = {isa = PBXBuildFile; fileRef = F0000000000000000000029 /* NewsFlowUITests.swift */; };
+		B3000000000000000000005 /* SettingsFlowUITests.swift in Sources */ = {isa = PBXBuildFile; fileRef = F000000000000000000002A /* SettingsFlowUITests.swift */; };
+		B3000000000000000000006 /* AccessibilityUITests.swift in Sources */ = {isa = PBXBuildFile; fileRef = F000000000000000000005D /* AccessibilityUITests.swift */; };
+		B3000000000000000000007 /* OnboardingColorSchemeUITests.swift in Sources */ = {isa = PBXBuildFile; fileRef = F000000000000000000005E /* OnboardingColorSchemeUITests.swift */; };
+/* End PBXBuildFile section */
+
+/* Begin PBXFileReference section */
+		F0000000000000000000001 /* DigitaleBarrierefreiheitApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DigitaleBarrierefreiheitApp.swift; sourceTree = "<group>"; };
+		F0000000000000000000002 /* AppNavigationState.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppNavigationState.swift; sourceTree = "<group>"; };
+		F0000000000000000000003 /* AppDependencies.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppDependencies.swift; sourceTree = "<group>"; };
+		F0000000000000000000004 /* RootView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RootView.swift; sourceTree = "<group>"; };
+		F0000000000000000000005 /* BrandPalette.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BrandPalette.swift; sourceTree = "<group>"; };
+		F0000000000000000000006 /* ContrastRatioCalculator.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ContrastRatioCalculator.swift; sourceTree = "<group>"; };
+		F0000000000000000000007 /* TextSizeConfiguration.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TextSizeConfiguration.swift; sourceTree = "<group>"; };
+		F0000000000000000000008 /* ColorSchemeMode.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ColorSchemeMode.swift; sourceTree = "<group>"; };
+		F0000000000000000000009 /* TextSizeLevel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TextSizeLevel.swift; sourceTree = "<group>"; };
+		F000000000000000000000A /* VisualStyle.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = VisualStyle.swift; sourceTree = "<group>"; };
+		F000000000000000000000B /* AppearanceSettings.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppearanceSettings.swift; sourceTree = "<group>"; };
+		F000000000000000000000C /* NewsArticle.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NewsArticle.swift; sourceTree = "<group>"; };
+		F000000000000000000000E /* NotificationPermissionState.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NotificationPermissionState.swift; sourceTree = "<group>"; };
+		F000000000000000000000F /* AppearanceSettingsRepository.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppearanceSettingsRepository.swift; sourceTree = "<group>"; };
+		F0000000000000000000010 /* NewsRepository.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NewsRepository.swift; sourceTree = "<group>"; };
+		F0000000000000000000011 /* NotificationPermissionRepository.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NotificationPermissionRepository.swift; sourceTree = "<group>"; };
+		F0000000000000000000012 /* UserDefaultsAppearanceSettingsRepository.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = UserDefaultsAppearanceSettingsRepository.swift; sourceTree = "<group>"; };
+		F0000000000000000000014 /* UNUserNotificationCenterPermissionRepository.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = UNUserNotificationCenterPermissionRepository.swift; sourceTree = "<group>"; };
+		F0000000000000000000015 /* SplashView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SplashView.swift; sourceTree = "<group>"; };
+		F0000000000000000000016 /* OnboardingView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OnboardingView.swift; sourceTree = "<group>"; };
+		F0000000000000000000017 /* NewsListView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NewsListView.swift; sourceTree = "<group>"; };
+		F0000000000000000000018 /* NewsDetailView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NewsDetailView.swift; sourceTree = "<group>"; };
+		F0000000000000000000019 /* AppearanceSettingsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppearanceSettingsView.swift; sourceTree = "<group>"; };
+		F000000000000000000001A /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
+		F000000000000000000001B /* Localizable.xcstrings */ = {isa = PBXFileReference; lastKnownFileType = json.xcstrings; path = Localizable.xcstrings; sourceTree = "<group>"; };
+		F000000000000000000001C /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
+		F0000000000000000000030 /* AppAppearanceState.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppAppearanceState.swift; sourceTree = "<group>"; };
+		F0000000000000000000031 /* MainView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MainView.swift; sourceTree = "<group>"; };
+		F0000000000000000000032 /* BrandTheme.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BrandTheme.swift; sourceTree = "<group>"; };
+		F0000000000000000000033 /* NewsDateFormatter.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NewsDateFormatter.swift; sourceTree = "<group>"; };
+		F0000000000000000000034 /* SplashViewModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SplashViewModel.swift; sourceTree = "<group>"; };
+		F0000000000000000000035 /* OnboardingStep.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OnboardingStep.swift; sourceTree = "<group>"; };
+		F0000000000000000000036 /* NotificationConsentState.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NotificationConsentState.swift; sourceTree = "<group>"; };
+		F0000000000000000000037 /* OnboardingViewModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OnboardingViewModel.swift; sourceTree = "<group>"; };
+		F0000000000000000000038 /* NewsListViewModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NewsListViewModel.swift; sourceTree = "<group>"; };
+		F000000000000000000003A /* SettingsViewModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SettingsViewModel.swift; sourceTree = "<group>"; };
+		F000000000000000000003B /* AppearanceOption.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppearanceOption.swift; sourceTree = "<group>"; };
+		F000000000000000000003C /* AppearanceOptionList.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppearanceOptionList.swift; sourceTree = "<group>"; };
+		F000000000000000000003D /* LocalBrandTheme.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LocalBrandTheme.swift; sourceTree = "<group>"; };
+		F000000000000000000003E /* BrandThemeModifier.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BrandThemeModifier.swift; sourceTree = "<group>"; };
+		F0000000000000000000040 /* FakeAppearanceSettingsRepository.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FakeAppearanceSettingsRepository.swift; sourceTree = "<group>"; };
+		F0000000000000000000041 /* FakeNewsRepository.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FakeNewsRepository.swift; sourceTree = "<group>"; };
+		F0000000000000000000042 /* FakeNotificationPermissionRepository.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FakeNotificationPermissionRepository.swift; sourceTree = "<group>"; };
+		F0000000000000000000043 /* SampleNewsArticle.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SampleNewsArticle.swift; sourceTree = "<group>"; };
+		F0000000000000000000044 /* AppNavigationStateTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppNavigationStateTests.swift; sourceTree = "<group>"; };
+		F0000000000000000000045 /* SplashViewModelTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SplashViewModelTests.swift; sourceTree = "<group>"; };
+		F0000000000000000000046 /* OnboardingViewModelTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OnboardingViewModelTests.swift; sourceTree = "<group>"; };
+		F0000000000000000000047 /* NewsListViewModelTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NewsListViewModelTests.swift; sourceTree = "<group>"; };
+		F0000000000000000000048 /* SettingsViewModelTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SettingsViewModelTests.swift; sourceTree = "<group>"; };
+		F0000000000000000000049 /* NewsDateFormatterTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NewsDateFormatterTests.swift; sourceTree = "<group>"; };
+		F000000000000000000004B /* BrandThemeTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BrandThemeTests.swift; sourceTree = "<group>"; };
+		F000000000000000000004C /* LocalizationTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LocalizationTests.swift; sourceTree = "<group>"; };
+		F000000000000000000004D /* RssNewsRepository.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RssNewsRepository.swift; sourceTree = "<group>"; };
+		F000000000000000000004E /* RssNewsContentParser.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RssNewsContentParser.swift; sourceTree = "<group>"; };
+		F000000000000000000004F /* NewsTeaserText.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NewsTeaserText.swift; sourceTree = "<group>"; };
+		F0000000000000000000050 /* RssNewsContentParserTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RssNewsContentParserTests.swift; sourceTree = "<group>"; };
+		F0000000000000000000051 /* RssNewsRepositoryTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RssNewsRepositoryTests.swift; sourceTree = "<group>"; };
+		F0000000000000000000052 /* NewsTeaserTextTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NewsTeaserTextTests.swift; sourceTree = "<group>"; };
+		F0000000000000000000053 /* NewsLoadError.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NewsLoadError.swift; sourceTree = "<group>"; };
+		F0000000000000000000054 /* NotificationConsentStateRepository.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NotificationConsentStateRepository.swift; sourceTree = "<group>"; };
+F0000000000000000000055 /* NewsContentCache.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NewsContentCache.swift; sourceTree = "<group>"; };
+F0000000000000000000056 /* UserDefaultsNotificationConsentStateRepository.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = UserDefaultsNotificationConsentStateRepository.swift; sourceTree = "<group>"; };
+F0000000000000000000057 /* UserDefaultsNewsContentCache.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = UserDefaultsNewsContentCache.swift; sourceTree = "<group>"; };
+F0000000000000000000058 /* FakeNotificationConsentStateRepository.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FakeNotificationConsentStateRepository.swift; sourceTree = "<group>"; };
+F0000000000000000000059 /* FakeNewsContentCache.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FakeNewsContentCache.swift; sourceTree = "<group>"; };
+F000000000000000000005A /* UserDefaultsAppearanceSettingsRepositoryTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = UserDefaultsAppearanceSettingsRepositoryTests.swift; sourceTree = "<group>"; };
+F000000000000000000005B /* UserDefaultsNotificationConsentStateRepositoryTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = UserDefaultsNotificationConsentStateRepositoryTests.swift; sourceTree = "<group>"; };
+F000000000000000000005C /* UserDefaultsNewsContentCacheTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = UserDefaultsNewsContentCacheTests.swift; sourceTree = "<group>"; };
+F000000000000000000005D /* AccessibilityUITests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AccessibilityUITests.swift; sourceTree = "<group>"; };
+F000000000000000000005E /* OnboardingColorSchemeUITests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OnboardingColorSchemeUITests.swift; sourceTree = "<group>"; };
+		F0000000000000000000020 /* DomainModelTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DomainModelTests.swift; sourceTree = "<group>"; };
+		F0000000000000000000021 /* BrandPaletteContrastSpecification.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BrandPaletteContrastSpecification.swift; sourceTree = "<group>"; };
+		F0000000000000000000022 /* TextSizeConfigurationTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TextSizeConfigurationTests.swift; sourceTree = "<group>"; };
+		F0000000000000000000023 /* AppLaunchTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppLaunchTests.swift; sourceTree = "<group>"; };
+		F0000000000000000000027 /* UITestSupport.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = UITestSupport.swift; sourceTree = "<group>"; };
+		F0000000000000000000028 /* OnboardingFlowUITests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OnboardingFlowUITests.swift; sourceTree = "<group>"; };
+		F0000000000000000000029 /* NewsFlowUITests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NewsFlowUITests.swift; sourceTree = "<group>"; };
+		F000000000000000000002A /* SettingsFlowUITests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SettingsFlowUITests.swift; sourceTree = "<group>"; };
+		F0000000000000000000024 /* DigitaleBarrierefreiheit.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = DigitaleBarrierefreiheit.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		F0000000000000000000025 /* DigitaleBarrierefreiheitTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = DigitaleBarrierefreiheitTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
+		F0000000000000000000026 /* DigitaleBarrierefreiheitUITests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = DigitaleBarrierefreiheitUITests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
+/* End PBXFileReference section */
+/* Begin PBXFrameworksBuildPhase section */
+		P10000000000000000000028 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		P1000000000000000000002B /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		P1000000000000000000002E /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXFrameworksBuildPhase section */
+
+/* Begin PBXGroup section */
+		P10000000000000000000001 = {
+			isa = PBXGroup;
+			children = (
+				P10000000000000000000002 /* DigitaleBarrierefreiheit */,
+				P10000000000000000000012 /* DigitaleBarrierefreiheitTests */,
+				P10000000000000000000013 /* DigitaleBarrierefreiheitUITests */,
+				P10000000000000000000014 /* Products */,
+			);
+			sourceTree = "<group>";
+		};
+		P10000000000000000000002 /* DigitaleBarrierefreiheit */ = {
+			isa = PBXGroup;
+			children = (
+				P10000000000000000000006 /* App */,
+				P10000000000000000000007 /* Core */,
+				P10000000000000000000008 /* Domain */,
+				P1000000000000000000000B /* Data */,
+				P1000000000000000000000C /* Presentation */,
+				P10000000000000000000011 /* Resources */,
+			);
+			path = DigitaleBarrierefreiheit;
+			sourceTree = "<group>";
+		};
+		P10000000000000000000006 /* App */ = {
+			isa = PBXGroup;
+			children = (
+				F0000000000000000000001 /* DigitaleBarrierefreiheitApp.swift */,
+				F0000000000000000000002 /* AppNavigationState.swift */,
+				F0000000000000000000003 /* AppDependencies.swift */,
+				F0000000000000000000004 /* RootView.swift */,
+				F0000000000000000000030 /* AppAppearanceState.swift */,
+				F0000000000000000000031 /* MainView.swift */,
+			);
+			path = App;
+			sourceTree = "<group>";
+		};
+		P10000000000000000000007 /* Core */ = {
+			isa = PBXGroup;
+			children = (
+				F0000000000000000000005 /* BrandPalette.swift */,
+				F0000000000000000000006 /* ContrastRatioCalculator.swift */,
+				F0000000000000000000007 /* TextSizeConfiguration.swift */,
+				F0000000000000000000032 /* BrandTheme.swift */,
+				F0000000000000000000033 /* NewsDateFormatter.swift */,
+			);
+			path = Core;
+			sourceTree = "<group>";
+		};
+		P10000000000000000000008 /* Domain */ = {
+			isa = PBXGroup;
+			children = (
+				P10000000000000000000009 /* Models */,
+				P1000000000000000000000A /* Repositories */,
+			);
+			path = Domain;
+			sourceTree = "<group>";
+		};
+		P10000000000000000000009 /* Models */ = {
+			isa = PBXGroup;
+			children = (
+				F0000000000000000000008 /* ColorSchemeMode.swift */,
+				F0000000000000000000009 /* TextSizeLevel.swift */,
+				F000000000000000000000A /* VisualStyle.swift */,
+				F000000000000000000000B /* AppearanceSettings.swift */,
+				F000000000000000000000C /* NewsArticle.swift */,
+				F0000000000000000000053 /* NewsLoadError.swift */,
+				F000000000000000000000E /* NotificationPermissionState.swift */,
+				F0000000000000000000036 /* NotificationConsentState.swift */,
+			);
+			path = Models;
+			sourceTree = "<group>";
+		};
+		P1000000000000000000000A /* Repositories */ = {
+			isa = PBXGroup;
+			children = (
+				F000000000000000000000F /* AppearanceSettingsRepository.swift */,
+				F0000000000000000000010 /* NewsRepository.swift */,
+				F0000000000000000000011 /* NotificationPermissionRepository.swift */,
+				F0000000000000000000054 /* NotificationConsentStateRepository.swift */,
+				F0000000000000000000055 /* NewsContentCache.swift */,
+			);
+			path = Repositories;
+			sourceTree = "<group>";
+		};
+		P1000000000000000000000B /* Data */ = {
+			isa = PBXGroup;
+			children = (
+				F0000000000000000000012 /* UserDefaultsAppearanceSettingsRepository.swift */,
+				F0000000000000000000014 /* UNUserNotificationCenterPermissionRepository.swift */,
+				F000000000000000000004D /* RssNewsRepository.swift */,
+				F000000000000000000004E /* RssNewsContentParser.swift */,
+				F0000000000000000000056 /* UserDefaultsNotificationConsentStateRepository.swift */,
+				F0000000000000000000057 /* UserDefaultsNewsContentCache.swift */,
+			);
+			path = Data;
+			sourceTree = "<group>";
+		};
+		P1000000000000000000000C /* Presentation */ = {
+			isa = PBXGroup;
+			children = (
+				P1000000000000000000000D /* Splash */,
+				P1000000000000000000000E /* Onboarding */,
+				P1000000000000000000000F /* News */,
+				P10000000000000000000010 /* Settings */,
+				P10000000000000000000015 /* Components */,
+			);
+			path = Presentation;
+			sourceTree = "<group>";
+		};
+		P1000000000000000000000D /* Splash */ = {
+			isa = PBXGroup;
+			children = (
+				F0000000000000000000015 /* SplashView.swift */,
+				F0000000000000000000034 /* SplashViewModel.swift */,
+			);
+			path = Splash;
+			sourceTree = "<group>";
+		};
+		P1000000000000000000000E /* Onboarding */ = {
+			isa = PBXGroup;
+			children = (
+				F0000000000000000000016 /* OnboardingView.swift */,
+				F0000000000000000000035 /* OnboardingStep.swift */,
+				F0000000000000000000037 /* OnboardingViewModel.swift */,
+			);
+			path = Onboarding;
+			sourceTree = "<group>";
+		};
+		P1000000000000000000000F /* News */ = {
+			isa = PBXGroup;
+			children = (
+				F0000000000000000000017 /* NewsListView.swift */,
+				F0000000000000000000018 /* NewsDetailView.swift */,
+				F0000000000000000000038 /* NewsListViewModel.swift */,
+				F000000000000000000004F /* NewsTeaserText.swift */,
+			);
+			path = News;
+			sourceTree = "<group>";
+		};
+		P10000000000000000000010 /* Settings */ = {
+			isa = PBXGroup;
+			children = (
+				F0000000000000000000019 /* AppearanceSettingsView.swift */,
+				F000000000000000000003A /* SettingsViewModel.swift */,
+			);
+			path = Settings;
+			sourceTree = "<group>";
+		};
+		P10000000000000000000015 /* Components */ = {
+			isa = PBXGroup;
+			children = (
+				F000000000000000000003B /* AppearanceOption.swift */,
+				F000000000000000000003C /* AppearanceOptionList.swift */,
+				F000000000000000000003D /* LocalBrandTheme.swift */,
+				F000000000000000000003E /* BrandThemeModifier.swift */,
+			);
+			path = Components;
+			sourceTree = "<group>";
+		};
+		P10000000000000000000011 /* Resources */ = {
+			isa = PBXGroup;
+			children = (
+				F000000000000000000001A /* Assets.xcassets */,
+				F000000000000000000001B /* Localizable.xcstrings */,
+				F000000000000000000001C /* Info.plist */,
+			);
+			path = Resources;
+			sourceTree = "<group>";
+		};
+		P10000000000000000000012 /* DigitaleBarrierefreiheitTests */ = {
+			isa = PBXGroup;
+			children = (
+				F0000000000000000000020 /* DomainModelTests.swift */,
+				F0000000000000000000021 /* BrandPaletteContrastSpecification.swift */,
+				F0000000000000000000022 /* TextSizeConfigurationTests.swift */,
+				F0000000000000000000040 /* FakeAppearanceSettingsRepository.swift */,
+				F0000000000000000000041 /* FakeNewsRepository.swift */,
+				F0000000000000000000042 /* FakeNotificationPermissionRepository.swift */,
+				F0000000000000000000043 /* SampleNewsArticle.swift */,
+				F0000000000000000000044 /* AppNavigationStateTests.swift */,
+				F0000000000000000000045 /* SplashViewModelTests.swift */,
+				F0000000000000000000046 /* OnboardingViewModelTests.swift */,
+				F0000000000000000000047 /* NewsListViewModelTests.swift */,
+				F0000000000000000000048 /* SettingsViewModelTests.swift */,
+				F0000000000000000000049 /* NewsDateFormatterTests.swift */,
+				F000000000000000000004B /* BrandThemeTests.swift */,
+				F000000000000000000004C /* LocalizationTests.swift */,
+				F0000000000000000000050 /* RssNewsContentParserTests.swift */,
+				F0000000000000000000051 /* RssNewsRepositoryTests.swift */,
+				F0000000000000000000052 /* NewsTeaserTextTests.swift */,
+				F0000000000000000000058 /* FakeNotificationConsentStateRepository.swift */,
+				F0000000000000000000059 /* FakeNewsContentCache.swift */,
+				F000000000000000000005A /* UserDefaultsAppearanceSettingsRepositoryTests.swift */,
+				F000000000000000000005B /* UserDefaultsNotificationConsentStateRepositoryTests.swift */,
+				F000000000000000000005C /* UserDefaultsNewsContentCacheTests.swift */,
+			);
+			path = DigitaleBarrierefreiheitTests;
+			sourceTree = "<group>";
+		};
+		P10000000000000000000013 /* DigitaleBarrierefreiheitUITests */ = {
+			isa = PBXGroup;
+			children = (
+				F0000000000000000000023 /* AppLaunchTests.swift */,
+				F0000000000000000000027 /* UITestSupport.swift */,
+				F0000000000000000000028 /* OnboardingFlowUITests.swift */,
+				F0000000000000000000029 /* NewsFlowUITests.swift */,
+				F000000000000000000002A /* SettingsFlowUITests.swift */,
+				F000000000000000000005D /* AccessibilityUITests.swift */,
+				F000000000000000000005E /* OnboardingColorSchemeUITests.swift */,
+			);
+			path = DigitaleBarrierefreiheitUITests;
+			sourceTree = "<group>";
+		};
+		P10000000000000000000014 /* Products */ = {
+			isa = PBXGroup;
+			children = (
+				F0000000000000000000024 /* DigitaleBarrierefreiheit.app */,
+				F0000000000000000000025 /* DigitaleBarrierefreiheitTests.xctest */,
+				F0000000000000000000026 /* DigitaleBarrierefreiheitUITests.xctest */,
+			);
+			name = Products;
+			sourceTree = "<group>";
+		};
+/* End PBXGroup section */
+/* Begin PBXNativeTarget section */
+		P10000000000000000000020 /* DigitaleBarrierefreiheit */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = P10000000000000000000034 /* Build configuration list for PBXNativeTarget "DigitaleBarrierefreiheit" */;
+			buildPhases = (
+				P10000000000000000000027 /* Sources */,
+				P10000000000000000000028 /* Frameworks */,
+				P10000000000000000000029 /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			name = DigitaleBarrierefreiheit;
+			productName = DigitaleBarrierefreiheit;
+			productReference = F0000000000000000000024 /* DigitaleBarrierefreiheit.app */;
+			productType = "com.apple.product-type.application";
+		};
+		P10000000000000000000021 /* DigitaleBarrierefreiheitTests */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = P10000000000000000000037 /* Build configuration list for PBXNativeTarget "DigitaleBarrierefreiheitTests" */;
+			buildPhases = (
+				P1000000000000000000002A /* Sources */,
+				P1000000000000000000002B /* Frameworks */,
+				P1000000000000000000002C /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				P10000000000000000000040 /* PBXTargetDependency */,
+			);
+			name = DigitaleBarrierefreiheitTests;
+			productName = DigitaleBarrierefreiheitTests;
+			productReference = F0000000000000000000025 /* DigitaleBarrierefreiheitTests.xctest */;
+			productType = "com.apple.product-type.bundle.unit-test";
+		};
+		P10000000000000000000022 /* DigitaleBarrierefreiheitUITests */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = P1000000000000000000003A /* Build configuration list for PBXNativeTarget "DigitaleBarrierefreiheitUITests" */;
+			buildPhases = (
+				P1000000000000000000002D /* Sources */,
+				P1000000000000000000002E /* Frameworks */,
+				P1000000000000000000002F /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				P10000000000000000000041 /* PBXTargetDependency */,
+			);
+			name = DigitaleBarrierefreiheitUITests;
+			productName = DigitaleBarrierefreiheitUITests;
+			productReference = F0000000000000000000026 /* DigitaleBarrierefreiheitUITests.xctest */;
+			productType = "com.apple.product-type.bundle.ui-testing";
+		};
+/* End PBXNativeTarget section */
+
+/* Begin PBXProject section */
+		P10000000000000000000030 /* Project object */ = {
+			isa = PBXProject;
+			attributes = {
+				BuildIndependentTargetsInParallel = 1;
+				LastSwiftUpdateCheck = 1600;
+				LastUpgradeCheck = 1600;
+				TargetAttributes = {
+					P10000000000000000000020 = {
+						CreatedOnToolsVersion = 1600;
+					};
+					P10000000000000000000021 = {
+						CreatedOnToolsVersion = 1600;
+					};
+					P10000000000000000000022 = {
+						CreatedOnToolsVersion = 1600;
+					};
+				};
+			};
+			buildConfigurationList = P10000000000000000000031 /* Build configuration list for PBXProject "DigitaleBarrierefreiheit" */;
+			compatibilityVersion = "Xcode 14.0";
+			developmentRegion = de;
+			hasScannedForEncodings = 0;
+			knownRegions = (
+				de,
+				en,
+				Base,
+			);
+			mainGroup = P10000000000000000000001;
+			productRefGroup = P10000000000000000000014 /* Products */;
+			projectDirPath = "";
+			projectRoot = "";
+			targets = (
+				P10000000000000000000020 /* DigitaleBarrierefreiheit */,
+				P10000000000000000000021 /* DigitaleBarrierefreiheitTests */,
+				P10000000000000000000022 /* DigitaleBarrierefreiheitUITests */,
+			);
+		};
+/* End PBXProject section */
+/* Begin PBXResourcesBuildPhase section */
+		P10000000000000000000029 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				B10000000000000000000001 /* Assets.xcassets in Resources */,
+				B10000000000000000000002 /* Localizable.xcstrings in Resources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		P1000000000000000000002C /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		P1000000000000000000002F /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXResourcesBuildPhase section */
+
+/* Begin PBXSourcesBuildPhase section */
+		P10000000000000000000027 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				B0000000000000000000001 /* DigitaleBarrierefreiheitApp.swift in Sources */,
+				B0000000000000000000002 /* AppNavigationState.swift in Sources */,
+				B0000000000000000000003 /* AppDependencies.swift in Sources */,
+				B0000000000000000000004 /* RootView.swift in Sources */,
+				B0000000000000000000005 /* BrandPalette.swift in Sources */,
+				B0000000000000000000006 /* ContrastRatioCalculator.swift in Sources */,
+				B0000000000000000000007 /* TextSizeConfiguration.swift in Sources */,
+				B0000000000000000000008 /* ColorSchemeMode.swift in Sources */,
+				B0000000000000000000009 /* TextSizeLevel.swift in Sources */,
+				B000000000000000000000A /* VisualStyle.swift in Sources */,
+				B000000000000000000000B /* AppearanceSettings.swift in Sources */,
+				B000000000000000000000C /* NewsArticle.swift in Sources */,
+				B000000000000000000000E /* NotificationPermissionState.swift in Sources */,
+				B000000000000000000000F /* AppearanceSettingsRepository.swift in Sources */,
+				B0000000000000000000010 /* NewsRepository.swift in Sources */,
+				B0000000000000000000011 /* NotificationPermissionRepository.swift in Sources */,
+				B0000000000000000000012 /* UserDefaultsAppearanceSettingsRepository.swift in Sources */,
+				B0000000000000000000014 /* UNUserNotificationCenterPermissionRepository.swift in Sources */,
+				B0000000000000000000015 /* SplashView.swift in Sources */,
+				B0000000000000000000016 /* OnboardingView.swift in Sources */,
+				B0000000000000000000017 /* NewsListView.swift in Sources */,
+				B0000000000000000000018 /* NewsDetailView.swift in Sources */,
+				B0000000000000000000019 /* AppearanceSettingsView.swift in Sources */,
+				B000000000000000000001A /* AppAppearanceState.swift in Sources */,
+				B000000000000000000001B /* MainView.swift in Sources */,
+				B000000000000000000001C /* BrandTheme.swift in Sources */,
+				B000000000000000000001D /* NewsDateFormatter.swift in Sources */,
+				B000000000000000000001E /* SplashViewModel.swift in Sources */,
+				B000000000000000000001F /* OnboardingStep.swift in Sources */,
+				B0000000000000000000020 /* NotificationConsentState.swift in Sources */,
+				B0000000000000000000021 /* OnboardingViewModel.swift in Sources */,
+				B0000000000000000000022 /* NewsListViewModel.swift in Sources */,
+				B0000000000000000000024 /* SettingsViewModel.swift in Sources */,
+				B0000000000000000000025 /* AppearanceOption.swift in Sources */,
+				B0000000000000000000026 /* AppearanceOptionList.swift in Sources */,
+				B0000000000000000000027 /* LocalBrandTheme.swift in Sources */,
+				B0000000000000000000028 /* BrandThemeModifier.swift in Sources */,
+				B0000000000000000000029 /* RssNewsRepository.swift in Sources */,
+				B000000000000000000002A /* RssNewsContentParser.swift in Sources */,
+				B000000000000000000002B /* NewsTeaserText.swift in Sources */,
+				B000000000000000000002C /* NewsLoadError.swift in Sources */,
+				B000000000000000000002D /* NotificationConsentStateRepository.swift in Sources */,
+				B000000000000000000002E /* NewsContentCache.swift in Sources */,
+				B000000000000000000002F /* UserDefaultsNotificationConsentStateRepository.swift in Sources */,
+				B0000000000000000000030 /* UserDefaultsNewsContentCache.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		P1000000000000000000002A /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				B20000000000000000000001 /* DomainModelTests.swift in Sources */,
+				B20000000000000000000002 /* BrandPaletteContrastSpecification.swift in Sources */,
+				B20000000000000000000003 /* TextSizeConfigurationTests.swift in Sources */,
+				B20000000000000000000004 /* FakeAppearanceSettingsRepository.swift in Sources */,
+				B20000000000000000000005 /* FakeNewsRepository.swift in Sources */,
+				B20000000000000000000006 /* FakeNotificationPermissionRepository.swift in Sources */,
+				B20000000000000000000007 /* SampleNewsArticle.swift in Sources */,
+				B20000000000000000000008 /* AppNavigationStateTests.swift in Sources */,
+				B20000000000000000000009 /* SplashViewModelTests.swift in Sources */,
+				B2000000000000000000000A /* OnboardingViewModelTests.swift in Sources */,
+				B2000000000000000000000B /* NewsListViewModelTests.swift in Sources */,
+				B2000000000000000000000C /* SettingsViewModelTests.swift in Sources */,
+				B2000000000000000000000D /* NewsDateFormatterTests.swift in Sources */,
+				B2000000000000000000000F /* BrandThemeTests.swift in Sources */,
+				B2000000000000000000010 /* LocalizationTests.swift in Sources */,
+				B20000000000000000000011 /* RssNewsContentParserTests.swift in Sources */,
+				B20000000000000000000012 /* RssNewsRepositoryTests.swift in Sources */,
+				B20000000000000000000013 /* NewsTeaserTextTests.swift in Sources */,
+				B20000000000000000000014 /* FakeNotificationConsentStateRepository.swift in Sources */,
+				B20000000000000000000015 /* FakeNewsContentCache.swift in Sources */,
+				B20000000000000000000016 /* UserDefaultsAppearanceSettingsRepositoryTests.swift in Sources */,
+				B20000000000000000000017 /* UserDefaultsNotificationConsentStateRepositoryTests.swift in Sources */,
+				B20000000000000000000018 /* UserDefaultsNewsContentCacheTests.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		P1000000000000000000002D /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				B3000000000000000000001 /* AppLaunchTests.swift in Sources */,
+				B3000000000000000000002 /* UITestSupport.swift in Sources */,
+				B3000000000000000000003 /* OnboardingFlowUITests.swift in Sources */,
+				B3000000000000000000004 /* NewsFlowUITests.swift in Sources */,
+				B3000000000000000000005 /* SettingsFlowUITests.swift in Sources */,
+				B3000000000000000000006 /* AccessibilityUITests.swift in Sources */,
+				B3000000000000000000007 /* OnboardingColorSchemeUITests.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXSourcesBuildPhase section */
+/* Begin PBXTargetDependency section */
+		P10000000000000000000040 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = P10000000000000000000020 /* DigitaleBarrierefreiheit */;
+			targetName = DigitaleBarrierefreiheit;
+		};
+		P10000000000000000000041 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = P10000000000000000000020 /* DigitaleBarrierefreiheit */;
+			targetName = DigitaleBarrierefreiheit;
+		};
+/* End PBXTargetDependency section */
+
+/* Begin XCBuildConfiguration section */
+		P10000000000000000000032 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ANALYZER_NONNULL = YES;
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_WARN_BLOCK_CAPTURE_AUTORELEASING = YES;
+				CLANG_WARN_BOOL_CONVERSION = YES;
+				CLANG_WARN_COMMA_SEPARATED_ENUM_LIST_CONTENTS = YES;
+				CLANG_WARN_CONSTANT_AUTO_REAL_RETURN = YES;
+				CLANG_WARN_DEPRECATED_OBJC_IMPLEMENTATIONS = YES;
+				CLANG_WARN_DIRECT_OBJC_ISA_USAGE = YES_ERROR;
+				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
+				CLANG_WARN_EMPTY_BODY = YES;
+				CLANG_WARN_ENUM_CONVERSION = YES;
+				CLANG_WARN_INFINITE_RECURSION = YES;
+				CLANG_WARN_INT_CONVERSION = YES;
+				CLANG_WARN_NON_LITERAL_NULL_CONVERSION = YES;
+				CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF = YES;
+				CLANG_WARN_OBJC_LITERAL_CONVERSION = YES;
+				CLANG_WARN_OBJC_ROOT_CLASS = YES_ERROR;
+				CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER = YES;
+				CLANG_WARN_RANGE_LOOP_ANALYSIS = YES;
+				CLANG_WARN_STRICT_PROTOTYPES = YES;
+				CLANG_WARN_SUSPICIOUS_MOVE = YES;
+				COPY_PHASE_STRIP = NO;
+				DEBUG_INFORMATION_FORMAT = dwarf;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				ENABLE_TESTABILITY = YES;
+				ENABLE_USER_SCRIPT_SANDBOXING = YES;
+				GCC_C_LANGUAGE_STANDARD = gnu17;
+				GCC_DYNAMIC_NO_PIC = NO;
+				GCC_NO_COMMON_BLOCKS = YES;
+				GCC_OPTIMIZATION_LEVEL = 0;
+				GCC_PREPROCESSOR_DEFINITIONS = (
+					"DEBUG=1",
+					"$(inherited)",
+				);
+				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
+				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGREGATE;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				LOCALIZATION_PREFERS_STRING_CATALOGS = YES;
+				MTL_ENABLE_DEBUG_INFO = INCLUDE_SOURCE;
+				MTL_FAST_MATH = YES;
+				ONLY_ACTIVE_ARCH = YES;
+				SDKROOT = iphoneos;
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = "DEBUG $(inherited)";
+				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
+			};
+			name = Debug;
+		};
+		P10000000000000000000033 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ANALYZER_NONNULL = YES;
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_WARN_BLOCK_CAPTURE_AUTORELEASING = YES;
+				CLANG_WARN_BOOL_CONVERSION = YES;
+				CLANG_WARN_COMMA_SEPARATED_ENUM_LIST_CONTENTS = YES;
+				CLANG_WARN_CONSTANT_AUTO_REAL_RETURN = YES;
+				CLANG_WARN_DEPRECATED_OBJC_IMPLEMENTATIONS = YES;
+				CLANG_WARN_DIRECT_OBJC_ISA_USAGE = YES_ERROR;
+				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
+				CLANG_WARN_EMPTY_BODY = YES;
+				CLANG_WARN_ENUM_CONVERSION = YES;
+				CLANG_WARN_INFINITE_RECURSION = YES;
+				CLANG_WARN_INT_CONVERSION = YES;
+				CLANG_WARN_NON_LITERAL_NULL_CONVERSION = YES;
+				CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF = YES;
+				CLANG_WARN_OBJC_LITERAL_CONVERSION = YES;
+				CLANG_WARN_OBJC_ROOT_CLASS = YES_ERROR;
+				CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER = YES;
+				CLANG_WARN_RANGE_LOOP_ANALYSIS = YES;
+				CLANG_WARN_STRICT_PROTOTYPES = YES;
+				CLANG_WARN_SUSPICIOUS_MOVE = YES;
+				COPY_PHASE_STRIP = NO;
+				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
+				ENABLE_NS_ASSERTIONS = NO;
+				ENABLE_USER_SCRIPT_SANDBOXING = YES;
+				GCC_C_LANGUAGE_STANDARD = gnu17;
+				GCC_NO_COMMON_BLOCKS = YES;
+				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
+				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGREGATE;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				LOCALIZATION_PREFERS_STRING_CATALOGS = YES;
+				MTL_ENABLE_DEBUG_INFO = NO;
+				MTL_FAST_MATH = YES;
+				SDKROOT = iphoneos;
+				SWIFT_COMPILATION_MODE = wholemodule;
+				SWIFT_OPTIMIZATION_LEVEL = "-O";
+			};
+			name = Release;
+		};
+		P10000000000000000000035 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				ENABLE_PREVIEWS = YES;
+				GENERATE_INFOPLIST_FILE = NO;
+				INFOPLIST_FILE = DigitaleBarrierefreiheit/Resources/Info.plist;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				MARKETING_VERSION = 1.0.0;
+				PRODUCT_BUNDLE_IDENTIFIER = de.digitalebarrierefreiheit.app;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				SWIFT_VERSION = 6.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Debug;
+		};
+		P10000000000000000000036 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				ENABLE_PREVIEWS = YES;
+				GENERATE_INFOPLIST_FILE = NO;
+				INFOPLIST_FILE = DigitaleBarrierefreiheit/Resources/Info.plist;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				MARKETING_VERSION = 1.0.0;
+				PRODUCT_BUNDLE_IDENTIFIER = de.digitalebarrierefreiheit.app;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				SWIFT_VERSION = 6.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Release;
+		};
+		P10000000000000000000038 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				GENERATE_INFOPLIST_FILE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@loader_path/Frameworks",
+				);
+				MARKETING_VERSION = 1.0.0;
+				PRODUCT_BUNDLE_IDENTIFIER = de.digitalebarrierefreiheit.app.unittests;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				SWIFT_VERSION = 6.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/DigitaleBarrierefreiheit.app/DigitaleBarrierefreiheit";
+			};
+			name = Debug;
+		};
+		P10000000000000000000039 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				GENERATE_INFOPLIST_FILE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@loader_path/Frameworks",
+				);
+				MARKETING_VERSION = 1.0.0;
+				PRODUCT_BUNDLE_IDENTIFIER = de.digitalebarrierefreiheit.app.unittests;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				SWIFT_VERSION = 6.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/DigitaleBarrierefreiheit.app/DigitaleBarrierefreiheit";
+			};
+			name = Release;
+		};
+		P1000000000000000000003B /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				GENERATE_INFOPLIST_FILE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@loader_path/Frameworks",
+				);
+				MARKETING_VERSION = 1.0.0;
+				PRODUCT_BUNDLE_IDENTIFIER = de.digitalebarrierefreiheit.app.uitests;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				SWIFT_VERSION = 6.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				TEST_TARGET_NAME = DigitaleBarrierefreiheit;
+			};
+			name = Debug;
+		};
+		P1000000000000000000003C /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				GENERATE_INFOPLIST_FILE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@loader_path/Frameworks",
+				);
+				MARKETING_VERSION = 1.0.0;
+				PRODUCT_BUNDLE_IDENTIFIER = de.digitalebarrierefreiheit.app.uitests;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				SWIFT_VERSION = 6.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				TEST_TARGET_NAME = DigitaleBarrierefreiheit;
+			};
+			name = Release;
+		};
+/* End XCBuildConfiguration section */
+
+/* Begin XCConfigurationList section */
+		P10000000000000000000031 /* Build configuration list for PBXProject "DigitaleBarrierefreiheit" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				P10000000000000000000032 /* Debug */,
+				P10000000000000000000033 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		P10000000000000000000034 /* Build configuration list for PBXNativeTarget "DigitaleBarrierefreiheit" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				P10000000000000000000035 /* Debug */,
+				P10000000000000000000036 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		P10000000000000000000037 /* Build configuration list for PBXNativeTarget "DigitaleBarrierefreiheitTests" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				P10000000000000000000038 /* Debug */,
+				P10000000000000000000039 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		P1000000000000000000003A /* Build configuration list for PBXNativeTarget "DigitaleBarrierefreiheitUITests" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				P1000000000000000000003B /* Debug */,
+				P1000000000000000000003C /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+/* End XCConfigurationList section */
+	};
+	rootObject = P10000000000000000000030 /* Project object */;
+}
