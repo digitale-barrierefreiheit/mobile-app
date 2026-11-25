@@ -72,4 +72,24 @@ App). Läuft kein Emulator, meldet `make android-reset` nur, dass nichts zu
 resetten ist – ein neu gestarteter Emulator ist ohnehin ein sauberer
 Zustand.
 
+## Branching-Modell & CI/CD
+
+Neue Features werden in Feature-Branches entwickelt und erst über Pull
+Requests in die beiden besonderen Branches übernommen:
+
+| Branch | Pipeline | Was passiert |
+|---|---|---|
+| Feature-Branch / PR | `ci.yml` | Build, Tests, Code-Analyse (Android Lint, SwiftLint), Coverage-Gate |
+| `dev` | `dev-snapshot.yml` | Checks + Android-Entwicklungs-APK (Artifact) + iOS-TestFlight-Build |
+| `main` | `release-distribution.yml` | Checks + signiertes Release-AAB (Google Play) + App-Store-Build |
+
+`main` ist der Release-Branch: keine direkten Pushes, Änderungen nur über
+Pull Requests mit mindestens einer genehmigenden Review und grünen CI-Checks.
+`dev` ist ebenfalls geschützt (nur über Pull Requests). Die iOS-Builds für
+TestFlight bzw. App Store werden mit dem zugehörigen Apple-Zertifikat
+signiert; die Store-Zugangsdaten (Apple-Zertifikate, App-Store-Connect-API-Key,
+Play-Kredenziale) leben ausschließlich als Umgebungs-Secrets der GitHub-
+Environments `dev` bzw. `main` und werden von den Workflows nur dort gelesen.
+Details in `AGENTS.md` (§12, Entscheidungen D-29 … D-31).
+
 Stand: Release 1 implementiert (FR-01 … FR-07), Test-Suiten grün.

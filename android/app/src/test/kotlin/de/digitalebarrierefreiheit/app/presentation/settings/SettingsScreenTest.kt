@@ -20,13 +20,19 @@ import org.junit.Assert.assertEquals
 import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
+import android.annotation.SuppressLint
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 
 /**
  * UI component specification for the settings screen (FR-05, AC-05).
+ *
+ * Constructing [SettingsViewModel] inside the composable is the standard
+ * way to inject the fake repository into a Compose test; the androidx
+ * lint check is aimed at production composables and is suppressed here.
  */
+@SuppressLint("ViewModelConstructorInComposable")
 @OptIn(ExperimentalCoroutinesApi::class)
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [34], qualifiers = "w360dp-h640dp")

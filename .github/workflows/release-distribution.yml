@@ -1,0 +1,236 @@
+name: release-distribution
+
+on:
+  push:
+    branches:
+      - main
+  workflow_dispatch:
+
+concurrency:
+  group: release-distribution-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  IOS_TEAM_ID: KJYQG6Z3Z5
+
+jobs:
+  android:
+    name: Android – checks + release AAB
+    runs-on: ubuntu-latest
+    environment: main
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up JDK
+        uses: actions/setup-java@v4
+        with:
+          distribution: zulu
+          java-version: "21"
+
+      - name: Lint, test and coverage gate
+        working-directory: android
+        run: ./gradlew lintDebug test jacocoTestReport jacocoCoverageGate
+
+      - name: Check Google Play credentials
+        id: googleplay
+        run: |
+          available=false
+          if [ -n "${{ secrets.GOOGLE_PLAY_SERVICE_ACCOUNT_JSON }}" ] \
+            && [ -n "${{ secrets.ANDROID_UPLOAD_KEYSTORE }}" ]; then
+            available=true
+          fi
+          echo "available=${available}" >> "$GITHUB_OUTPUT"
+          if [ "$available" = false ]; then
+            echo "::notice::Google Play credentials are incomplete – the release AAB is built unsigned. Set GOOGLE_PLAY_SERVICE_ACCOUNT_JSON, ANDROID_UPLOAD_KEYSTORE, ANDROID_UPLOAD_KEYSTORE_PASSWORD, ANDROID_UPLOAD_KEY_ALIAS and ANDROID_UPLOAD_KEY_PASSWORD in the 'main' environment."
+          fi
+
+      - name: Decode upload keystore
+        if: steps.googleplay.outputs.available == 'true'
+        run: echo "${{ secrets.ANDROID_UPLOAD_KEYSTORE }}" | base64 --decode > "$RUNNER_TEMP/upload.keystore"
+
+      - name: Build signed release AAB
+        if: steps.googleplay.outputs.available == 'true'
+        working-directory: android
+        env:
+          uploadKeystorePassword: ${{ secrets.ANDROID_UPLOAD_KEYSTORE_PASSWORD }}
+          uploadKeyAlias: ${{ secrets.ANDROID_UPLOAD_KEY_ALIAS }}
+          uploadKeyPassword: ${{ secrets.ANDROID_UPLOAD_KEY_PASSWORD }}
+        run: |
+          ./gradlew bundleRelease \
+            -PuploadKeystoreFile="$RUNNER_TEMP/upload.keystore" \
+            -PuploadKeystorePassword="$uploadKeystorePassword" \
+            -PuploadKeyAlias="$uploadKeyAlias" \
+            -PuploadKeyPassword="$uploadKeyPassword"
+
+      - name: Build unsigned release AAB
+        if: steps.googleplay.outputs.available == 'false'
+        working-directory: android
+        run: ./gradlew bundleRelease
+
+      - name: Collect version
+        id: version
+        run: |
+          version=$(sed -nE 's/.*versionName = "([^"]+)".*/\1/p' android/app/build.gradle.kts)
+          echo "name=${version}-${GITHUB_SHA:0:7}" >> "$GITHUB_OUTPUT"
+
+      - name: Upload release AAB
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: android-release-${{ steps.version.outputs.name }}
+          path: android/app/build/outputs/bundle/release/app-release.aab
+
+      - name: Install fastlane
+        if: steps.googleplay.outputs.available == 'true'
+        run: gem install fastlane --no-document
+
+      - name: Upload to Google Play (internal track, drafted)
+        if: steps.googleplay.outputs.available == 'true'
+        working-directory: android
+        env:
+          googlePlayServiceAccount: ${{ secrets.GOOGLE_PLAY_SERVICE_ACCOUNT_JSON }}
+        run: |
+          mkdir -p "$RUNNER_TEMP/play"
+          echo "$googlePlayServiceAccount" > "$RUNNER_TEMP/play/service_account.json"
+          fastlane supply \
+            --json_key "$RUNNER_TEMP/play/service_account.json" \
+            --aab "app/build/outputs/bundle/release/app-release.aab" \
+            --track internal \
+            --release_status drafted \
+            --changes "Automatischer Build aus main (Commit ${GITHUB_SHA:0:7})"
+
+  ios:
+    name: iOS – checks + App Store build
+    runs-on: macos-latest
+    environment: main
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Install SwiftLint
+        run: brew install swiftlint
+
+      - name: Analyze Swift sources
+        run: swiftlint lint --quiet ios/DigitaleBarrierefreiheit
+
+      - name: Build and run test suites on simulator
+        run: |
+          xcodebuild \
+            -project ios/DigitaleBarrierefreiheit.xcodeproj \
+            -scheme DigitaleBarrierefreiheit \
+            -destination 'platform=iOS Simulator,name=iPhone 17' \
+            -derivedDataPath ios/build/DerivedData \
+            -enableCodeCoverage YES \
+            -resultBundlePath ios/build/DigitaleBarrierefreiheit.xcresult \
+            test
+
+      - name: Upload test result bundle with coverage
+        uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: ios-test-results
+          path: ios/build/DigitaleBarrierefreiheit.xcresult
+
+      - name: Check App Store Connect credentials
+        id: appstoreconnect
+        run: |
+          available=false
+          if [ -n "${{ secrets.ASC_API_KEY_P8 }}" ] \
+            && [ -n "${{ secrets.ASC_API_KEY_ID }}" ] \
+            && [ -n "${{ secrets.ASC_API_ISSUER_ID }}" ]; then
+            available=true
+          fi
+          echo "available=${available}" >> "$GITHUB_OUTPUT"
+          if [ "$available" = false ]; then
+            echo "::notice::App Store Connect credentials are incomplete – the App Store build is skipped. Set ASC_API_KEY_P8, ASC_API_KEY_ID and ASC_API_ISSUER_ID in the 'main' environment."
+          fi
+
+      - name: Decode and import distribution certificate
+        if: steps.appstoreconnect.outputs.available == 'true'
+        env:
+          distributionCertificate: ${{ secrets.DISTRIBUTION_CERTIFICATE_P12 }}
+          distributionCertificatePassword: ${{ secrets.DISTRIBUTION_CERTIFICATE_PASSWORD }}
+        run: |
+          echo "$distributionCertificate" | base64 --decode > "$RUNNER_TEMP/distribution.p12"
+          security import "$RUNNER_TEMP/distribution.p12" \
+            -P "$distributionCertificatePassword" \
+            -k "$HOME/Library/Keychains/login.keychain-db" \
+            -T /usr/bin/codesign -T /usr/bin/xcodebuild
+
+      - name: Export App Store Connect credentials
+        if: steps.appstoreconnect.outputs.available == 'true'
+        env:
+          appStoreConnectKey: ${{ secrets.ASC_API_KEY_P8 }}
+        run: |
+          echo "$appStoreConnectKey" | base64 --decode > "$RUNNER_TEMP/AuthKey.p8"
+          chmod 600 "$RUNNER_TEMP/AuthKey.p8"
+          {
+            echo "ASC_API_KEY=$RUNNER_TEMP/AuthKey.p8"
+            echo "ASC_KEY_ID=${{ secrets.ASC_API_KEY_ID }}"
+            echo "ASC_ISSUER_ID=${{ secrets.ASC_API_ISSUER_ID }}"
+          } >> "$GITHUB_ENV"
+
+      - name: Archive for App Store
+        if: steps.appstoreconnect.outputs.available == 'true'
+        run: |
+          xcodebuild \
+            -project ios/DigitaleBarrierefreiheit.xcodeproj \
+            -scheme DigitaleBarrierefreiheit \
+            -configuration Release \
+            -destination 'generic/platform=iOS' \
+            -derivedDataPath ios/build/DerivedData \
+            -archivePath ios/build/DigitaleBarrierefreiheit.xcarchive \
+            -allowProvisioningUpdates \
+            CODE_SIGN_STYLE=Automatic \
+            DEVELOPMENT_TEAM="$IOS_TEAM_ID" \
+            archive
+
+      - name: Write export options
+        if: steps.appstoreconnect.outputs.available == 'true'
+        run: |
+          cat > ios/build/export_options.plist <<PLIST
+          <?xml version="1.0" encoding="UTF-8"?>
+          <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+          <plist version="1.0">
+          <dict>
+              <key>method</key>
+              <string>app-store</string>
+              <key>teamID</key>
+              <string>${IOS_TEAM_ID}</string>
+              <key>signingStyle</key>
+              <string>automatic</string>
+              <key>uploadToAppStore</key>
+              <true/>
+              <key>uploadSymbols</key>
+              <true/>
+              <key>destination</key>
+              <string>upload</string>
+          </dict>
+          </plist>
+          PLIST
+
+      - name: Export and upload to App Store Connect
+        if: steps.appstoreconnect.outputs.available == 'true'
+        run: |
+          xcodebuild -exportArchive \
+            -archivePath ios/build/DigitaleBarrierefreiheit.xcarchive \
+            -exportOptionsPlist ios/build/export_options.plist \
+            -outputPath ios/build/export
+
+      - name: Collect version
+        if: steps.appstoreconnect.outputs.available == 'true'
+        id: version
+        run: |
+          version=$(plutil -p ios/DigitaleBarrierefreiheit.xcodeproj/project.pbxproj \
+            | sed -nE 's/.*"MARKETING_VERSION"[^"]*"([0-9][0-9.]*)".*/\1/p' | head -n 1)
+          buildNumber=$(plutil -p ios/DigitaleBarrierefreiheit.xcodeproj/project.pbxproj \
+            | sed -nE 's/.*"CURRENT_PROJECT_VERSION"[^"]*"([0-9]+)".*/\1/p' | head -n 1)
+          echo "name=${version}-${buildNumber}-${GITHUB_SHA:0:7}" >> "$GITHUB_OUTPUT"
+
+      - name: Upload release IPA
+        if: steps.appstoreconnect.outputs.available == 'true'
+        uses: actions/upload-artifact@v4
+        with:
+          name: ios-release-${{ steps.version.outputs.name }}
+          path: ios/build/export/*.ipa

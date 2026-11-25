@@ -21,7 +21,7 @@ IOS_SIMULATOR ?= iPhone 17
 IOS_TABLET_SIMULATOR ?= iPad Pro 13-inch (M5)
 IOS_DERIVED_DATA ?= build/ios
 IOS_APP := $(IOS_DERIVED_DATA)/Build/Products/Debug-iphonesimulator/$(IOS_SCHEME).app
-BUNDLE_ID := de.digitalebarrierefreiheit.app
+BUNDLE_ID := org.digitale-barrierefreiheit.mobile.app
 XCODEBUILD := xcodebuild -project $(IOS_PROJECT) -scheme $(IOS_SCHEME) \
 	-destination 'platform=iOS Simulator,name=$(IOS_SIMULATOR)' \
 	-derivedDataPath $(IOS_DERIVED_DATA)

@@ -563,14 +563,40 @@ Ergebnis: bestanden / bestanden mit Bedenken / nicht bestanden
 - **Versioning:** marketing version `1.0.0` (Android `versionName` +
   `versionCode 1`; iOS `MARKETING_VERSION 1.0.0` + `CURRENT_PROJECT_VERSION
   1`). Bump minor for new user-visible features, patch for fixes.
-- **Bundle identifiers:** `de.digitalebarrierefreiheit.app` on both
-  platforms (decision D-03).
+- **Bundle identifiers:** Android `de.digitalebarrierefreiheit.app`; iOS
+  `org.digitale-barrierefreiheit.mobile.app` (decision D-30, superseding
+  D-03 for iOS — the ID registered in App Store Connect).
 - **Builds:** Release builds use the same code as Debug; no
   Debug-only feature flags that change behavior. R8/optimization stays
   off in Release 1 (app is small); enable after profiling.
+- **Branching model and CI/CD pipelines** (decision D-29):
+  - Feature branches: `ci.yml` checks quality — build, tests, code analysis
+    (Android Lint, SwiftLint) and the coverage gate.
+  - `dev`: `dev-snapshot.yml` re-runs the checks and builds a testable
+    snapshot — Android development APK (artifact) and iOS TestFlight
+    build (signed with the distribution certificate, uploaded to App Store
+    Connect via the `dev` environment secrets).
+  - `main`: `release-distribution.yml` re-runs the checks and builds the
+    distribution artifacts — signed release AAB (Play upload when the main
+    environment carries the Play secrets) and the App Store build
+    (upload to App Store Connect; the store release itself stays a manual
+    step in App Store Connect).
+  - Both special branches are protected: no direct pushes, changes only
+    via pull requests, required status checks (`android`, `ios`); merges
+    to `main` additionally require one approving review.
+- **Store credentials** live exclusively as branch-environment secrets
+  (decision D-31): the `dev` environment carries
+  `DEVELOPMENT_CERTIFICATE_P12`, `DISTRIBUTION_CERTIFICATE_P12` and the
+  App Store Connect API key secrets; the `main` environment carries
+  `DISTRIBUTION_CERTIFICATE_P12`, the App Store Connect API key secrets and
+  (once created) the Android upload keystore and the Google Play
+  service-account secrets. File-based secrets are stored base64-encoded;
+  the workflows decode them at runtime. A TestFlight build requires the
+  distribution certificate (Apple requirement), which is why it exists in
+  both environments; the App Store release build is produced from `main`.
 - **Store assets** (icons, screenshots, description in German) are prepared
-  during the implementation phase per §4; CI workflow
-  (`.github/workflows/ci.yml`) must stay green for both platforms.
+  during the implementation phase per §4; the CI workflows must stay green
+  for both platforms.
 - **Review reports** for Release 1 live in `docs/reviews/`.
 
 ## 13. Roadmap (after Release 1)
@@ -597,7 +623,10 @@ dbf-app/
 ├── docs/
 │   ├── news-sources.md            ← provenance of the static Release 1 news
 │   └── reviews/                   ← multi-perspective review reports
-├── .github/workflows/ci.yml       ← Android + iOS build & test jobs
+├── .github/workflows/
+│   ├── ci.yml                     ← feature branches + PRs: build, test, analyze, coverage gate
+│   ├── dev-snapshot.yml           ← dev: checks + Android dev APK + iOS TestFlight build
+│   └── release-distribution.yml   ← main: checks + release AAB + App Store build
 ├── android/                       ← native Android sub-project (Kotlin/Compose)
 │   ├── settings.gradle.kts, build.gradle.kts, gradle.properties, gradlew …
 │   └── app/                       ← single app module, package
@@ -641,6 +670,9 @@ dbf-app/
  | D-26 | 2026-11-24 | Landscape orientation stays enabled on both platforms; usability in landscape is verified by `AccessibilityUITests` (iOS) and the Compose layout tests (Android) | review finding M16: disabling landscape would be a UX regression for users who rotate their device; accessibility in both orientations is tested instead |
  | D-27 | 2026-11-24 | `surfaceBlack` (`#000000`) added as a brand token; the high-contrast dark variant uses it as surface on both platforms | review finding M18: the high-contrast dark surface `surfaceDark` (`#151210`) is a warm near-black; pure black gives the strongest possible background (white on it 21:1) for the low-vision audience of the high-contrast variant; token added to §4.1 and pinned by the contrast specification |
  | D-28 | 2026-11-24 | The normal dark variant uses `brandMagentaDeep` as primary accent with `surfaceLight` on it (both platforms), not `brandMagenta` | review finding M19: white on `brandMagenta` is 4.1:1, below the 4.5:1 gate for button content; white on `brandMagentaDeep` reaches 7.4:1 while keeping the brand hue; the pair is pinned by the contrast specification |
+ | D-29 | 2026-11-25 | Branching model with three CI pipelines: feature branches run `ci.yml` (build, tests, code analysis, coverage gate); `dev` runs `dev-snapshot.yml` (checks + Android development APK + iOS TestFlight build); `main` runs `release-distribution.yml` (checks + signed release AAB + App Store build). Both `dev` and `main` are protected: no direct pushes, PR-only, required status checks (`android`, `ios`); merges to `main` require one approving review. Store-credential steps activate conditionally only when the corresponding environment secrets are present | human decision (25.11.2026): release integrity — store artifacts are always built from verified code; conditional credential steps keep the pipelines green before all store credentials exist |
+ | D-30 | 2026-11-25 | iOS bundle identifier changed from `de.digitalebarrierefreiheit.app` to `org.digitale-barrierefreiheit.mobile.app` (supersedes D-03 for iOS); Android keeps `de.digitalebarrierefreiheit.app` | the App Store Connect app is registered under `org.digitale-barrierefreiheit.mobile.app` (human decision, 25.11.2026); automatic provisioning in CI can only create profiles for the registered ID |
+ | D-31 | 2026-11-25 | Store credentials are branch-environment secrets: environment `dev` carries `DEVELOPMENT_CERTIFICATE_P12`, `DISTRIBUTION_CERTIFICATE_P12` and the App Store Connect API key secrets; environment `main` carries `DISTRIBUTION_CERTIFICATE_P12`, the App Store Connect API key secrets and (once created) the Android upload keystore + Google Play service-account secrets. File-based secrets are stored base64-encoded and decoded at runtime | the TestFlight build on `dev` requires the distribution certificate (Apple requirement: App Store Connect only accepts distribution-signed builds), so it lives in both environments; a development-signed TestFlight upload is not possible, hence `DEVELOPMENT_CERTIFICATE_P12` in `dev` stays available for development-profile exports without ever reaching App Store Connect; `DISTRIBUTION_CERTIFICATE_P12` never leaves the two branch environments |
 
 <!-- END OF AGENTS.md -->
 

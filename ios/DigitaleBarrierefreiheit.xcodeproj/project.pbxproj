@@ -761,7 +761,7 @@ F000000000000000000005E /* OnboardingColorSchemeUITests.swift */ = {isa = PBXFil
 					"@executable_path/Frameworks",
 				);
 				MARKETING_VERSION = 1.0.0;
-				PRODUCT_BUNDLE_IDENTIFIER = de.digitalebarrierefreiheit.app;
+				PRODUCT_BUNDLE_IDENTIFIER = org.digitale-barrierefreiheit.mobile.app;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SWIFT_EMIT_LOC_STRINGS = YES;
 				SWIFT_VERSION = 6.0;
@@ -785,7 +785,7 @@ F000000000000000000005E /* OnboardingColorSchemeUITests.swift */ = {isa = PBXFil
 					"@executable_path/Frameworks",
 				);
 				MARKETING_VERSION = 1.0.0;
-				PRODUCT_BUNDLE_IDENTIFIER = de.digitalebarrierefreiheit.app;
+				PRODUCT_BUNDLE_IDENTIFIER = org.digitale-barrierefreiheit.mobile.app;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SWIFT_EMIT_LOC_STRINGS = YES;
 				SWIFT_VERSION = 6.0;
@@ -807,7 +807,7 @@ F000000000000000000005E /* OnboardingColorSchemeUITests.swift */ = {isa = PBXFil
 					"@loader_path/Frameworks",
 				);
 				MARKETING_VERSION = 1.0.0;
-				PRODUCT_BUNDLE_IDENTIFIER = de.digitalebarrierefreiheit.app.unittests;
+				PRODUCT_BUNDLE_IDENTIFIER = org.digitale-barrierefreiheit.mobile.app.unittests;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SWIFT_EMIT_LOC_STRINGS = YES;
 				SWIFT_VERSION = 6.0;
@@ -830,7 +830,7 @@ F000000000000000000005E /* OnboardingColorSchemeUITests.swift */ = {isa = PBXFil
 					"@loader_path/Frameworks",
 				);
 				MARKETING_VERSION = 1.0.0;
-				PRODUCT_BUNDLE_IDENTIFIER = de.digitalebarrierefreiheit.app.unittests;
+				PRODUCT_BUNDLE_IDENTIFIER = org.digitale-barrierefreiheit.mobile.app.unittests;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SWIFT_EMIT_LOC_STRINGS = YES;
 				SWIFT_VERSION = 6.0;
@@ -852,7 +852,7 @@ F000000000000000000005E /* OnboardingColorSchemeUITests.swift */ = {isa = PBXFil
 					"@loader_path/Frameworks",
 				);
 				MARKETING_VERSION = 1.0.0;
-				PRODUCT_BUNDLE_IDENTIFIER = de.digitalebarrierefreiheit.app.uitests;
+				PRODUCT_BUNDLE_IDENTIFIER = org.digitale-barrierefreiheit.mobile.app.uitests;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SWIFT_EMIT_LOC_STRINGS = YES;
 				SWIFT_VERSION = 6.0;
@@ -874,7 +874,7 @@ F000000000000000000005E /* OnboardingColorSchemeUITests.swift */ = {isa = PBXFil
 					"@loader_path/Frameworks",
 				);
 				MARKETING_VERSION = 1.0.0;
-				PRODUCT_BUNDLE_IDENTIFIER = de.digitalebarrierefreiheit.app.uitests;
+				PRODUCT_BUNDLE_IDENTIFIER = org.digitale-barrierefreiheit.mobile.app.uitests;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SWIFT_EMIT_LOC_STRINGS = YES;
 				SWIFT_VERSION = 6.0;

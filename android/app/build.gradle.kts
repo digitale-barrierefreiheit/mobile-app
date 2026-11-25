@@ -6,6 +6,15 @@ plugins {
     id("jacoco")
 }
 
+/**
+ * Location of the Play upload keystore, passed by the release pipeline
+ * (release-distribution.yml) as `-PuploadKeystoreFile=...` when the main
+ * environment carries the upload keystore secrets. Null in every other
+ * build, which then produces an unsigned release bundle that Play App
+ * Signing rejects until an upload key is supplied at build time.
+ */
+val uploadKeystoreFile: String? = project.findProperty("uploadKeystoreFile") as String?
+
 android {
     namespace = "de.digitalebarrierefreiheit.app"
     compileSdk = 37
@@ -19,6 +28,17 @@ android {
         versionName = "1.0.0"
     }
 
+    signingConfigs {
+        if (uploadKeystoreFile != null) {
+            create("upload") {
+                storeFile = file(uploadKeystoreFile)
+                storePassword = project.findProperty("uploadKeystorePassword") as String?
+                keyAlias = project.findProperty("uploadKeyAlias") as String?
+                keyPassword = project.findProperty("uploadKeyPassword") as String?
+            }
+        }
+    }
+
     buildTypes {
         release {
             isMinifyEnabled = false
@@ -26,6 +46,9 @@ android {
                 getDefaultProguardFile("proguard-android-optimize.txt"),
                 "proguard-rules.pro",
             )
+            signingConfig = uploadKeystoreFile?.let {
+                signingConfigs.getByName("upload")
+            }
         }
     }
 

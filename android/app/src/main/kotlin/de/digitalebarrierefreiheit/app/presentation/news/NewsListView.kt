@@ -64,11 +64,12 @@ fun NewsListView(
                 accessibilityManager != null &&
                 accessibilityManager.isTouchExplorationEnabled
             ) {
-                val event = AccessibilityEvent().apply {
-                    eventType = AccessibilityEvent.TYPE_NOTIFICATION_STATE_CHANGED
-                    packageName = context.packageName
-                    contentDescription = errorMessage
-                }
+                val event =
+                    AccessibilityEvent.obtain(AccessibilityEvent.TYPE_NOTIFICATION_STATE_CHANGED)
+                        .apply {
+                            packageName = context.packageName
+                            contentDescription = errorMessage
+                        }
                 accessibilityManager.sendAccessibilityEvent(event)
             }
         }

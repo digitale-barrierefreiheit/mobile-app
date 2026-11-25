@@ -2,6 +2,8 @@ package de.digitalebarrierefreiheit.app.presentation.app
 
 import android.content.Intent
 import android.net.Uri
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Newspaper
 import androidx.compose.material.icons.outlined.Settings
@@ -69,24 +71,26 @@ fun MainScreen(
         },
     ) { paddingValues ->
         val selectedArticle = uiState.selectedNewsArticle
-        when (selectedArticle) {
-            null -> when (uiState.mainSection) {
-                MainSection.News ->
-                    NewsListView(
-                        viewModel = newsListViewModel,
-                        onNewsArticleSelected = { navigationState.openNewsArticle(it) },
-                    )
-                MainSection.Settings ->
-                    SettingsScreen(
-                        viewModel = settingsViewModel,
-                        onOpenExternalLink = { url -> openInExternalBrowser(context, url) },
+        Box(modifier = Modifier.padding(paddingValues)) {
+            when (selectedArticle) {
+                null -> when (uiState.mainSection) {
+                    MainSection.News ->
+                        NewsListView(
+                            viewModel = newsListViewModel,
+                            onNewsArticleSelected = { navigationState.openNewsArticle(it) },
+                        )
+                    MainSection.Settings ->
+                        SettingsScreen(
+                            viewModel = settingsViewModel,
+                            onOpenExternalLink = { url -> openInExternalBrowser(context, url) },
+                        )
+                }
+                else ->
+                    NewsDetailView(
+                        newsArticle = selectedArticle,
+                        onBack = { navigationState.closeNewsArticle() },
                     )
             }
-            else ->
-                NewsDetailView(
-                    newsArticle = selectedArticle,
-                    onBack = { navigationState.closeNewsArticle() },
-                )
         }
     }
 }
