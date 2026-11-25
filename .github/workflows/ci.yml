@@ -15,6 +15,7 @@ jobs:
     name: Android – build, test, analyze
     if: github.ref != 'refs/heads/main' && github.ref != 'refs/heads/dev'
     runs-on: ubuntu-latest
+    timeout-minutes: 30
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -40,6 +41,7 @@ jobs:
     name: iOS – build, test, analyze
     if: github.ref != 'refs/heads/main' && github.ref != 'refs/heads/dev'
     runs-on: macos-latest
+    timeout-minutes: 45
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -49,6 +51,11 @@ jobs:
 
       - name: Analyze Swift sources
         run: swiftlint lint --quiet ios/DigitaleBarrierefreiheit
+
+      - name: Ensure iOS simulator platform is installed
+        run: |
+          xcrun simctl list devices available
+          xcodebuild -downloadPlatform iOS
 
       - name: Build and run test suites on simulator
         run: |
