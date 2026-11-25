@@ -64,7 +64,9 @@ jobs:
         run: swiftlint lint --quiet ios/DigitaleBarrierefreiheit
 
       - name: Ensure iOS simulator platform is installed
-        run: xcodebuild -downloadPlatform iOS
+        run: |
+          xcrun simctl list devices available
+          xcodebuild -downloadPlatform iOS
 
       - name: Build and run test suites on simulator
         run: |
