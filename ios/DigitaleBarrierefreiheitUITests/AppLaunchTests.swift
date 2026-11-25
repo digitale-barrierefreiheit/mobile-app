@@ -39,11 +39,20 @@ final class AppLaunchTests: XCTestCase {
     /// (user feedback 24.11.2026; the iOS 26.5 simulator renders
     /// truncated home-screen labels without word spaces, which is why
     /// this test asserts on the untruncated accessibility label).
+    ///
+    /// Springboard renders the home-screen label with a non-breaking
+    /// space (U+00A0) instead of a word space, so the assertion
+    /// accepts both variants of the spaced name.
     func testHomeScreenIconUsesTheSpacedApplicationName() {
         application.terminate()
         let springBoard = XCUIApplication(bundleIdentifier: "com.apple.springboard")
+        let spacedName = UITestSupport.applicationNameLabel
+        let nonBreakingSpacedName = spacedName.replacingOccurrences(
+            of: " ",
+            with: "\u{00A0}"
+        )
         let icon = springBoard.descendants(matching: .any).matching(
-            NSPredicate(format: "label == %@", "Digitale Barrierefreiheit")
+            NSPredicate(format: "label == %@ OR label == %@", spacedName, nonBreakingSpacedName)
         ).firstMatch
         XCTAssertTrue(
             icon.waitForExistence(timeout: 10),
