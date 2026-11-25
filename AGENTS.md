@@ -635,7 +635,9 @@ dbf-app/
     ├── DigitaleBarrierefreiheit.xcodeproj
     ├── DigitaleBarrierefreiheit/          ← App · Core · Domain · Data · Presentation · Resources
     ├── DigitaleBarrierefreiheitTests/
-    └── DigitaleBarrierefreiheitUITests/
+    ├── DigitaleBarrierefreiheitUITests/
+    └── ci/                                ← asc-client.js: App Store Connect REST client
+                                             for CI signing and build upload (D-32)
 ```
 
 ## 15. Decision log
@@ -673,6 +675,7 @@ dbf-app/
  | D-29 | 2026-11-25 | Branching model with three CI pipelines: feature branches run `ci.yml` (build, tests, code analysis, coverage gate); `dev` runs `dev-snapshot.yml` (checks + Android development APK + iOS TestFlight build); `main` runs `release-distribution.yml` (checks + signed release AAB + App Store build). Both `dev` and `main` are protected: no direct pushes, PR-only, required status checks (`android`, `ios`); merges to `main` require one approving review. Store-credential steps activate conditionally only when the corresponding environment secrets are present | human decision (25.11.2026): release integrity — store artifacts are always built from verified code; conditional credential steps keep the pipelines green before all store credentials exist |
  | D-30 | 2026-11-25 | iOS bundle identifier changed from `de.digitalebarrierefreiheit.app` to `org.digitale-barrierefreiheit.mobile.app` (supersedes D-03 for iOS); Android keeps `de.digitalebarrierefreiheit.app` | the App Store Connect app is registered under `org.digitale-barrierefreiheit.mobile.app` (human decision, 25.11.2026); automatic provisioning in CI can only create profiles for the registered ID |
  | D-31 | 2026-11-25 | Store credentials are branch-environment secrets: environment `dev` carries `DEVELOPMENT_CERTIFICATE_P12`, `DISTRIBUTION_CERTIFICATE_P12` and the App Store Connect API key secrets; environment `main` carries `DISTRIBUTION_CERTIFICATE_P12`, the App Store Connect API key secrets and (once created) the Android upload keystore + Google Play service-account secrets. File-based secrets are stored base64-encoded and decoded at runtime | the TestFlight build on `dev` requires the distribution certificate (Apple requirement: App Store Connect only accepts distribution-signed builds), so it lives in both environments; a development-signed TestFlight upload is not possible, hence `DEVELOPMENT_CERTIFICATE_P12` in `dev` stays available for development-profile exports without ever reaching App Store Connect; `DISTRIBUTION_CERTIFICATE_P12` never leaves the two branch environments |
+ | D-32 | 2026-11-25 | iOS CI signing uses **manual signing** plus App Store Connect REST API uploads: `ios/ci/asc-client.js` (zero-dependency Node.js) resolves the app, finds or creates the App Store provisioning profile, installs it into the Xcode provisioning profiles directory, and uploads the exported IPA via `POST /v1/builds` + the presigned upload URL, polling until the build finishes processing; the workflows archive with `CODE_SIGN_STYLE=Manual` + the environment keychain distribution certificate and export with `uploadToAppStore=false` | automatic signing (`-allowProvisioningUpdates`) requires an Apple ID account inside Xcode, which headless GitHub runners cannot provide (failed with „No Accounts"/„No profiles" on 25.11.2026); the REST API works with only the existing admin API key (no new credentials, no third-party tooling, §10 stays true — the only network calls are to Apple's App Store Connect API) |
 
 <!-- END OF AGENTS.md -->
 
