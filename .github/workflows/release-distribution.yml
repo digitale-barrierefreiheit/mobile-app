@@ -115,6 +115,9 @@ jobs:
       - name: Analyze Swift sources
         run: swiftlint lint --quiet ios/DigitaleBarrierefreiheit
 
+      - name: Ensure iOS simulator platform is installed
+        run: xcodebuild -downloadPlatform iOS
+
       - name: Build and run test suites on simulator
         run: |
           xcodebuild \
