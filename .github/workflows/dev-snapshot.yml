@@ -126,6 +126,11 @@ jobs:
             echo "ASC_ISSUER_ID=${{ secrets.ASC_API_ISSUER_ID }}"
           } >> "$GITHUB_ENV"
 
+      - name: Prepare App Store Connect signing
+        if: steps.appstoreconnect.outputs.available == 'true'
+        id: signing
+        run: node ios/ci/asc-client.js prepare-signing --bundle-id org.digitale-barrierefreiheit.mobile.app
+
       - name: Archive for TestFlight
         if: steps.appstoreconnect.outputs.available == 'true'
         run: |
@@ -136,8 +141,9 @@ jobs:
             -destination 'generic/platform=iOS' \
             -derivedDataPath ios/build/DerivedData \
             -archivePath ios/build/DigitaleBarrierefreiheit.xcarchive \
-            -allowProvisioningUpdates \
-            CODE_SIGN_STYLE=Automatic \
+            CODE_SIGN_STYLE=Manual \
+            CODE_SIGN_IDENTITY="Apple Distribution" \
+            PROVISIONING_PROFILE_SPECIFIER="${{ steps.signing.outputs.provisioningProfileName }}" \
             DEVELOPMENT_TEAM="$IOS_TEAM_ID" \
             archive
 
@@ -154,24 +160,45 @@ jobs:
               <key>teamID</key>
               <string>${IOS_TEAM_ID}</string>
               <key>signingStyle</key>
-              <string>automatic</string>
+              <string>manual</string>
               <key>uploadToAppStore</key>
-              <true/>
+              <false/>
               <key>uploadSymbols</key>
-              <true/>
+              <false/>
               <key>destination</key>
-              <string>upload</string>
+              <string>export</string>
+              <key>provisioningProfiles</key>
+              <dict>
+                  <key>org.digitale-barrierefreiheit.mobile.app</key>
+                  <string>${{ steps.signing.outputs.provisioningProfileName }}</string>
+              </dict>
           </dict>
           </plist>
           PLIST
 
-      - name: Export and upload to TestFlight
+      - name: Export App Store package
         if: steps.appstoreconnect.outputs.available == 'true'
         run: |
           xcodebuild -exportArchive \
             -archivePath ios/build/DigitaleBarrierefreiheit.xcarchive \
             -exportOptionsPlist ios/build/export_options.plist \
-            -outputPath ios/build/export
+            -exportPath ios/build/export
+
+      - name: Upload build to App Store Connect
+        if: steps.appstoreconnect.outputs.available == 'true'
+        run: |
+          shopt -s nullglob
+          ipaFiles=(ios/build/export/*.ipa)
+          if [ "${#ipaFiles[@]}" -eq 0 ]; then
+            echo "::error::no IPA was produced in ios/build/export"
+            exit 1
+          fi
+          ipaPath="${ipaFiles[0]}"
+          node ios/ci/asc-client.js upload-build \
+            --ipa "$ipaPath" \
+            --bundle-id org.digitale-barrierefreiheit.mobile.app \
+            --beta-token "digitale-barrierefreiheit" \
+            --project-path ios/DigitaleBarrierefreiheit.xcodeproj/project.pbxproj
 
       - name: Collect version
         if: steps.appstoreconnect.outputs.available == 'true'
