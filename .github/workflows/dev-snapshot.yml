@@ -10,9 +10,6 @@ concurrency:
   group: dev-snapshot-${{ github.ref }}
   cancel-in-progress: true
 
-env:
-  IOS_TEAM_ID: KJYQG6Z3Z5
-
 jobs:
   android:
     name: Android – checks + development APK
@@ -54,6 +51,8 @@ jobs:
     runs-on: macos-latest
     timeout-minutes: 45
     environment: dev
+    env:
+      IOS_TEAM_ID: ${{ vars.IOS_TEAM_ID }}
     steps:
       - name: Checkout
         uses: actions/checkout@v4
