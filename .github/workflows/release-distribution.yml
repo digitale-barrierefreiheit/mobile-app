@@ -87,10 +87,15 @@ jobs:
 
       - name: Fetch Workload Identity Federation token
         if: steps.googleplay.outputs.available == 'true'
+        env:
+          PLAY_GCP_PROJECT: "527145143196"
+          PLAY_WIF_POOL: github-actions
+          PLAY_WIF_PROVIDER: github-actions-dbf-app
         run: |
+          wifAudience="projects/${PLAY_GCP_PROJECT}/locations/global/workloadIdentityPools/${PLAY_WIF_POOL}/providers/${PLAY_WIF_PROVIDER}"
           curl -sS -f \
             -H "Authorization: bearer $ACTIONS_ID_TOKEN_REQUEST_TOKEN" \
-            "$ACTIONS_ID_TOKEN_REQUEST_URL" \
+            "${ACTIONS_ID_TOKEN_REQUEST_URL}?audience=${wifAudience}" \
             > "$RUNNER_TEMP/oidc-token.json"
           oidcToken=$(node -e "console.log(JSON.parse(require('fs').readFileSync(process.argv[1], 'utf8')).value)" "$RUNNER_TEMP/oidc-token.json")
           rm -f "$RUNNER_TEMP/oidc-token.json"
