@@ -15,6 +15,16 @@ plugins {
  */
 val uploadKeystoreFile: String? = project.findProperty("uploadKeystoreFile") as String?
 
+/**
+ * Version code of the release build. Google Play rejects every upload
+ * whose version code is not greater than the previous one, so the
+ * release pipeline (release-distribution.yml) passes
+ * `-PciVersionCode=<run number>` to keep the sequence strictly
+ * increasing. Builds without the property (local builds, CI checks, the
+ * dev snapshot) keep the initial version code.
+ */
+val ciVersionCode: Int = (project.findProperty("ciVersionCode") as String? ?: "1").toInt()
+
 android {
     namespace = "org.digitale_barrierefreiheit.mobile.app"
     compileSdk = 37
@@ -24,7 +34,7 @@ android {
         applicationId = "org.digitale_barrierefreiheit.mobile.app"
         minSdk = 24
         targetSdk = 37
-        versionCode = 1
+        versionCode = ciVersionCode
         versionName = "1.0.0"
     }
 

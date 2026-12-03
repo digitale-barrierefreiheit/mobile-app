@@ -16,6 +16,9 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 30
     environment: main
+    permissions:
+      contents: read
+      id-token: write
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -30,17 +33,19 @@ jobs:
         working-directory: android
         run: ./gradlew lintDebug test jacocoTestReport jacocoCoverageGate
 
-      - name: Check Google Play credentials
+      - name: Check upload keystore credentials
         id: googleplay
         run: |
           available=false
-          if [ -n "${{ secrets.GOOGLE_PLAY_SERVICE_ACCOUNT_JSON }}" ] \
-            && [ -n "${{ secrets.ANDROID_UPLOAD_KEYSTORE }}" ]; then
+          if [ -n "${{ secrets.ANDROID_UPLOAD_KEYSTORE }}" ] \
+            && [ -n "${{ secrets.ANDROID_UPLOAD_KEYSTORE_PASSWORD }}" ] \
+            && [ -n "${{ secrets.ANDROID_UPLOAD_KEY_ALIAS }}" ] \
+            && [ -n "${{ secrets.ANDROID_UPLOAD_KEY_PASSWORD }}" ]; then
             available=true
           fi
           echo "available=${available}" >> "$GITHUB_OUTPUT"
           if [ "$available" = false ]; then
-            echo "::notice::Google Play credentials are incomplete – the release AAB is built unsigned. Set GOOGLE_PLAY_SERVICE_ACCOUNT_JSON, ANDROID_UPLOAD_KEYSTORE, ANDROID_UPLOAD_KEYSTORE_PASSWORD, ANDROID_UPLOAD_KEY_ALIAS and ANDROID_UPLOAD_KEY_PASSWORD in the 'main' environment."
+            echo "::notice::The upload keystore is incomplete – the release AAB is built unsigned and the Google Play upload is skipped. Set ANDROID_UPLOAD_KEYSTORE, ANDROID_UPLOAD_KEYSTORE_PASSWORD, ANDROID_UPLOAD_KEY_ALIAS and ANDROID_UPLOAD_KEY_PASSWORD in the 'main' environment."
           fi
 
       - name: Decode upload keystore
@@ -59,12 +64,13 @@ jobs:
             -PuploadKeystoreFile="$RUNNER_TEMP/upload.keystore" \
             -PuploadKeystorePassword="$uploadKeystorePassword" \
             -PuploadKeyAlias="$uploadKeyAlias" \
-            -PuploadKeyPassword="$uploadKeyPassword"
+            -PuploadKeyPassword="$uploadKeyPassword" \
+            -PciVersionCode="${{ github.run_number }}"
 
       - name: Build unsigned release AAB
         if: steps.googleplay.outputs.available == 'false'
         working-directory: android
-        run: ./gradlew bundleRelease
+        run: ./gradlew bundleRelease -PciVersionCode="${{ github.run_number }}"
 
       - name: Collect version
         id: version
@@ -79,24 +85,30 @@ jobs:
           name: android-release-${{ steps.version.outputs.name }}
           path: android/app/build/outputs/bundle/release/app-release.aab
 
-      - name: Install fastlane
+      - name: Fetch Workload Identity Federation token
         if: steps.googleplay.outputs.available == 'true'
-        run: gem install fastlane --no-document
+        run: |
+          curl -sS -f \
+            -H "Authorization: bearer $GITHUB_TOKEN" \
+            "$GITHUB_SERVER_URL/_auth/oidc_token" \
+            > "$RUNNER_TEMP/oidc-token.json"
+          oidcToken=$(node -e "console.log(JSON.parse(require('fs').readFileSync(process.argv[1], 'utf8')).id_token)" "$RUNNER_TEMP/oidc-token.json")
+          rm -f "$RUNNER_TEMP/oidc-token.json"
+          echo "PLAY_OIDC_TOKEN=$oidcToken" >> "$GITHUB_ENV"
 
-      - name: Upload to Google Play (internal track, drafted)
+      - name: Upload to Google Play (internal track)
         if: steps.googleplay.outputs.available == 'true'
         working-directory: android
         env:
-          googlePlayServiceAccount: ${{ secrets.GOOGLE_PLAY_SERVICE_ACCOUNT_JSON }}
+          PLAY_GCP_PROJECT: "527145143196"
+          PLAY_WIF_POOL: github-actions
+          PLAY_WIF_PROVIDER: github-actions-dbf-app
         run: |
-          mkdir -p "$RUNNER_TEMP/play"
-          echo "$googlePlayServiceAccount" > "$RUNNER_TEMP/play/service_account.json"
-          fastlane supply \
-            --json_key "$RUNNER_TEMP/play/service_account.json" \
+          node ci/play-client.js upload-release \
             --aab "app/build/outputs/bundle/release/app-release.aab" \
+            --version-code "${{ github.run_number }}" \
             --track internal \
-            --release_status drafted \
-            --changes "Automatischer Build aus main (Commit ${GITHUB_SHA:0:7})"
+            --release-notes "Automatischer Build aus main (Commit ${GITHUB_SHA:0:7})"
 
   ios:
     name: iOS – checks + App Store build
@@ -152,17 +164,28 @@ jobs:
             echo "::notice::App Store Connect credentials are incomplete – the App Store build is skipped. Set ASC_API_KEY_P8, ASC_API_KEY_ID and ASC_API_ISSUER_ID in the 'main' environment."
           fi
 
-      - name: Decode and import distribution certificate
+      - name: Set up distribution signing keychain
         if: steps.appstoreconnect.outputs.available == 'true'
         env:
           distributionCertificate: ${{ secrets.DISTRIBUTION_CERTIFICATE_P12 }}
           distributionCertificatePassword: ${{ secrets.DISTRIBUTION_CERTIFICATE_PASSWORD }}
         run: |
+          keychainFile="$RUNNER_TEMP/dbf-signing.keychain-db"
+          keychainPassword="$(openssl rand -base64 12)"
+          security create-keychain -p "$keychainPassword" "$keychainFile"
+          security set-keychain-settings -lut 7200 "$keychainFile"
+          security unlock-keychain -p "$keychainPassword" "$keychainFile"
           echo "$distributionCertificate" | base64 --decode > "$RUNNER_TEMP/distribution.p12"
           security import "$RUNNER_TEMP/distribution.p12" \
             -P "$distributionCertificatePassword" \
-            -k "$HOME/Library/Keychains/login.keychain-db" \
-            -T /usr/bin/codesign -T /usr/bin/xcodebuild
+            -f pkcs12 \
+            -A \
+            -T /usr/bin/codesign \
+            -T /usr/bin/xcodebuild \
+            -k "$keychainFile"
+          security set-key-partition-list -S apple-tool:,apple:,codesign: -s -k "$keychainPassword" "$keychainFile"
+          security list-keychains -d user -s "$keychainFile" $(security list-keychains -d user | tr -d '"')
+          security find-identity -v -p codesigning "$keychainFile"
 
       - name: Export App Store Connect credentials
         if: steps.appstoreconnect.outputs.available == 'true'

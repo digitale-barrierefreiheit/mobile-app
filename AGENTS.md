@@ -591,11 +591,15 @@ Ergebnis: bestanden / bestanden mit Bedenken / nicht bestanden
   `DEVELOPMENT_CERTIFICATE_P12`, `DISTRIBUTION_CERTIFICATE_P12` and the
   App Store Connect API key secrets; the `main` environment carries
   `DISTRIBUTION_CERTIFICATE_P12`, the App Store Connect API key secrets and
-  (once created) the Android upload keystore and the Google Play
-  service-account secrets. File-based secrets are stored base64-encoded;
-  the workflows decode them at runtime. A TestFlight build requires the
-  distribution certificate (Apple requirement), which is why it exists in
-  both environments; the App Store release build is produced from `main`.
+  the Android upload keystore
+  (`ANDROID_UPLOAD_KEYSTORE`, `ANDROID_UPLOAD_KEYSTORE_PASSWORD`,
+  `ANDROID_UPLOAD_KEY_ALIAS`, `ANDROID_UPLOAD_KEY_PASSWORD`). The Google
+  Play upload authenticates through Workload Identity Federation — no
+  service-account key file is stored anywhere (decision D-35). File-based
+  secrets are stored base64-encoded; the workflows decode them at runtime.
+  A TestFlight build requires the distribution certificate (Apple
+  requirement), which is why it exists in both environments; the App Store
+  release build is produced from `main`.
 - **Store assets** (icons, screenshots, description in German) are prepared
   during the implementation phase per §4; the CI workflows must stay green
   for both platforms.
@@ -631,8 +635,10 @@ dbf-app/
 │   └── release-distribution.yml   ← main: checks + release AAB + App Store build
 ├── android/                       ← native Android sub-project (Kotlin/Compose)
 │   ├── settings.gradle.kts, build.gradle.kts, gradle.properties, gradlew …
-│   └── app/                       ← single app module, package
-│       └── src/{main,test,androidTest}/kotlin/org/digitale_barrierefreiheit/mobile/app/
+│   ├── app/                       ← single app module, package
+│   │   └── src/{main,test,androidTest}/kotlin/org/digitale_barrierefreiheit/mobile/app/
+│   └── ci/                        ← play-client.js: Google Play Developer API client for
+│                                    the Workload-Identity-Federation release upload (D-35)
 └── ios/                           ← native iOS sub-project (Swift/SwiftUI)
     ├── DigitaleBarrierefreiheit.xcodeproj
     ├── DigitaleBarrierefreiheit/          ← App · Core · Domain · Data · Presentation · Resources
@@ -679,6 +685,8 @@ dbf-app/
  | D-31 | 2026-11-25 | Store credentials are branch-environment secrets: environment `dev` carries `DEVELOPMENT_CERTIFICATE_P12`, `DISTRIBUTION_CERTIFICATE_P12` and the App Store Connect API key secrets; environment `main` carries `DISTRIBUTION_CERTIFICATE_P12`, the App Store Connect API key secrets and (once created) the Android upload keystore + Google Play service-account secrets. File-based secrets are stored base64-encoded and decoded at runtime | the TestFlight build on `dev` requires the distribution certificate (Apple requirement: App Store Connect only accepts distribution-signed builds), so it lives in both environments; a development-signed TestFlight upload is not possible, hence `DEVELOPMENT_CERTIFICATE_P12` in `dev` stays available for development-profile exports without ever reaching App Store Connect; `DISTRIBUTION_CERTIFICATE_P12` never leaves the two branch environments |
   | D-32 | 2026-11-25 | iOS CI signing uses **manual signing** plus App Store Connect REST API uploads: `ios/ci/asc-client.js` (zero-dependency Node.js) resolves the app, finds or creates the App Store provisioning profile, installs it into the Xcode provisioning profiles directory, and uploads the exported IPA via `POST /v1/builds` + the presigned upload URL, polling until the build finishes processing; the workflows archive with `CODE_SIGN_STYLE=Manual` + the environment keychain distribution certificate and export with `uploadToAppStore=false` | automatic signing (`-allowProvisioningUpdates`) requires an Apple ID account inside Xcode, which headless GitHub runners cannot provide (failed with „No Accounts"/„No profiles" on 25.11.2026); the REST API works with only the existing admin API key (no new credentials, no third-party tooling, §10 stays true — the only network calls are to Apple's App Store Connect API) |
   | D-33 | 2026-11-25 | Android namespace and application ID changed from `de.digitalebarrierefreiheit.app` to `org.digitale_barrierefreiheit.mobile.app` (Kotlin/Java package `org.digitale_barrierefreiheit.mobile.app`, source tree `org/digitale_barrierefreiheit/mobile/app/`); supersedes D-03 for Android. The association's domain is `digitale-barrierefreiheit.org`, so the old country-prefixed `de.digitalebarrierefreiheit` namespace no longer appears in any identifier on either platform | human decision (25.11.2026): brand consistency — both platforms now use the domain-derived identifier; Android package names follow Java identifier rules, so the Android ID uses underscores (AAPT rejects dashes) while the iOS bundle ID keeps the dashes from the domain; the Google Play app must be registered under `org.digitale_barrierefreiheit.mobile.app` before the first AAB upload |
+ | D-34 | 2026-12-03 | Distribution signing on GitHub-hosted runners (iOS jobs of `dev-snapshot` and `release-distribution`) imports the certificates into a dedicated throwaway keychain with the key partition list `apple-tool:,apple:,codesign:` and a 2-hour unlock timeout, and verifies the identities with `security find-identity` before archiving | three consecutive archive runs (03.12.2026, main and dev) failed identically: the build finished in ~20 s, then the final app-level `codesign --force --sign …` invocation with the imported Apple Distribution identity hung silently until the 45-minute job timeout; on the macOS 26 arm64 runner images `codesign` blocks on a keychain-access prompt that never appears when the key's partition list lacks the `codesign:` entry (ad-hoc test signing in the same runs worked); the dedicated unlocked keychain with the full partition list is the established CI pattern and removes the prompt path entirely |
+ | D-35 | 2026-12-03 | The Android release upload runs through Workload Identity Federation: the `release-distribution` workflow fetches the GitHub OIDC token (`id-token: write`), and the zero-dependency `android/ci/play-client.js` exchanges it via the Security Token Service for a short-lived access token (GCP project `chrome-sensor-516611-e0`, pool `github-actions`, provider `github-actions-dbf-app`, restricted to this repository by an attribute condition) and uploads the AAB through the Play Developer API v3 to the internal track as an in-progress release with German release notes; no service-account key file is stored anywhere (supersedes the service-account part of D-31); the version code is passed from CI as the run number (`-PciVersionCode`) because Play requires strictly increasing version codes | human decision (03.12.2026): federated identity instead of a JSON service-account secret — the credential's lifetime is a one-hour token instead of a long-lived key, and the Play authorization itself stays on the Play Console side (service account added as an app user there) |
 
 <!-- END OF AGENTS.md -->
 

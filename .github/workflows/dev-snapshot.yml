@@ -100,7 +100,7 @@ jobs:
             echo "::notice::App Store Connect credentials are incomplete – the TestFlight snapshot is skipped. Set ASC_API_KEY_P8, ASC_API_KEY_ID and ASC_API_ISSUER_ID in the 'dev' environment."
           fi
 
-      - name: Decode and import certificates
+      - name: Set up signing keychain
         if: steps.appstoreconnect.outputs.available == 'true'
         env:
           developmentCertificate: ${{ secrets.DEVELOPMENT_CERTIFICATE_P12 }}
@@ -108,16 +108,30 @@ jobs:
           distributionCertificate: ${{ secrets.DISTRIBUTION_CERTIFICATE_P12 }}
           distributionCertificatePassword: ${{ secrets.DISTRIBUTION_CERTIFICATE_PASSWORD }}
         run: |
+          keychainFile="$RUNNER_TEMP/dbf-signing.keychain-db"
+          keychainPassword="$(openssl rand -base64 12)"
+          security create-keychain -p "$keychainPassword" "$keychainFile"
+          security set-keychain-settings -lut 7200 "$keychainFile"
+          security unlock-keychain -p "$keychainPassword" "$keychainFile"
           echo "$developmentCertificate" | base64 --decode > "$RUNNER_TEMP/development.p12"
           echo "$distributionCertificate" | base64 --decode > "$RUNNER_TEMP/distribution.p12"
           security import "$RUNNER_TEMP/development.p12" \
             -P "$developmentCertificatePassword" \
-            -k "$HOME/Library/Keychains/login.keychain-db" \
-            -T /usr/bin/codesign -T /usr/bin/xcodebuild
+            -f pkcs12 \
+            -A \
+            -T /usr/bin/codesign \
+            -T /usr/bin/xcodebuild \
+            -k "$keychainFile"
           security import "$RUNNER_TEMP/distribution.p12" \
             -P "$distributionCertificatePassword" \
-            -k "$HOME/Library/Keychains/login.keychain-db" \
-            -T /usr/bin/codesign -T /usr/bin/xcodebuild
+            -f pkcs12 \
+            -A \
+            -T /usr/bin/codesign \
+            -T /usr/bin/xcodebuild \
+            -k "$keychainFile"
+          security set-key-partition-list -S apple-tool:,apple:,codesign: -s -k "$keychainPassword" "$keychainFile"
+          security list-keychains -d user -s "$keychainFile" $(security list-keychains -d user | tr -d '"')
+          security find-identity -v -p codesigning "$keychainFile"
 
       - name: Export App Store Connect credentials
         if: steps.appstoreconnect.outputs.available == 'true'
