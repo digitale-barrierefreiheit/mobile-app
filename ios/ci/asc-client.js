@@ -377,11 +377,11 @@ async function prepareSigning(bundleIdentifier) {
  */
 function readMarketingVersion(projectFilePath) {
   const projectFileContent = fs.readFileSync(projectFilePath, 'utf8');
-  const versionMatch = projectFileContent.match(/"MARKETING_VERSION"\s*=\s*"([^"]+)"/);
+  const versionMatch = projectFileContent.match(/MARKETING_VERSION\s*=\s*"?([^";]+)"?\s*;/);
   if (versionMatch === null) {
     throw new Error('MARKETING_VERSION not found in the Xcode project file');
   }
-  return versionMatch[1];
+  return versionMatch[1].trim();
 }
 
 /**
