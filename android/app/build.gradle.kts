@@ -16,12 +16,12 @@ plugins {
 val uploadKeystoreFile: String? = project.findProperty("uploadKeystoreFile") as String?
 
 android {
-    namespace = "de.digitalebarrierefreiheit.app"
+    namespace = "org.digitale_barrierefreiheit.mobile.app"
     compileSdk = 37
     compileSdkMinor = 2
 
     defaultConfig {
-        applicationId = "de.digitalebarrierefreiheit.app"
+        applicationId = "org.digitale_barrierefreiheit.mobile.app"
         minSdk = 24
         targetSdk = 37
         versionCode = 1
@@ -154,7 +154,7 @@ tasks.register("jacocoCoverageGate") {
                 packageName.contains("/data/") -> "data"
                 packageName.contains("/core/") -> "core"
                 packageName.contains("/presentation/") ||
-                    packageName == "de/digitalebarrierefreiheit/app" -> "presentation"
+                    packageName == "org/digitale_barrierefreiheit/mobile/app" -> "presentation"
                 else -> continue
             }
             val entry = layerLines.getOrPut(layer) { IntArray(2) }

@@ -9,7 +9,7 @@ MAKEFLAGS += --no-print-directory
 
 ANDROID_DIR := android
 GRADLE := cd $(ANDROID_DIR) && ./gradlew
-ANDROID_APP_ID := de.digitalebarrierefreiheit.app
+ANDROID_APP_ID := org.digitale_barrierefreiheit.mobile.app
 ANDROID_MIN_SDK := 24
 ANDROID_AVD ?=
 ANDROID_TABLET_AVD ?=

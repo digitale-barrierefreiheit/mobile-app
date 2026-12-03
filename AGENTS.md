@@ -293,7 +293,7 @@ core          theming tokens, typography, small pure utilities (e.g. contrast)
   standard language runtime. `core` may use platform UI libraries. Any
   import violating this rule is a blocker in review.
 - **Composition root:** exactly one per platform — `AppDependencies`
-  (Android: `digitalebarrierefreiheit.app.presentation.app`, iOS:
+   (Android: `org.digitale_barrierefreiheit.mobile.app.presentation.app`, iOS:
   `App/AppDependencies.swift`). Manual dependency construction, **no DI
   framework** (decision D-06). Repositories are injected as interfaces, so
   every layer is testable in isolation.
@@ -309,7 +309,7 @@ core          theming tokens, typography, small pure utilities (e.g. contrast)
 
 ### 5.2 Module map
 
-Android package `de.digitalebarrierefreiheit.app` (identical shape on iOS,
+Android package `org.digitale_barrierefreiheit.mobile.app` (identical shape on iOS,
 folder `DigitaleBarrierefreiheit/`):
 
 ```
@@ -563,9 +563,11 @@ Ergebnis: bestanden / bestanden mit Bedenken / nicht bestanden
 - **Versioning:** marketing version `1.0.0` (Android `versionName` +
   `versionCode 1`; iOS `MARKETING_VERSION 1.0.0` + `CURRENT_PROJECT_VERSION
   1`). Bump minor for new user-visible features, patch for fixes.
-- **Bundle identifiers:** Android `de.digitalebarrierefreiheit.app`; iOS
-  `org.digitale-barrierefreiheit.mobile.app` (decision D-30, superseding
-  D-03 for iOS — the ID registered in App Store Connect).
+- **Bundle identifiers:** Android `org.digitale_barrierefreiheit.mobile.app`;
+  iOS `org.digitale-barrierefreiheit.mobile.app` (decisions D-30 and D-33 —
+  both IDs registered in their stores; Android package names follow Java
+  identifier rules, so the Android ID uses underscores where the iOS bundle
+  ID uses dashes).
 - **Builds:** Release builds use the same code as Debug; no
   Debug-only feature flags that change behavior. R8/optimization stays
   off in Release 1 (app is small); enable after profiling.
@@ -630,7 +632,7 @@ dbf-app/
 ├── android/                       ← native Android sub-project (Kotlin/Compose)
 │   ├── settings.gradle.kts, build.gradle.kts, gradle.properties, gradlew …
 │   └── app/                       ← single app module, package
-│       └── src/{main,test,androidTest}/kotlin/de/digitalebarrierefreiheit/app/
+│       └── src/{main,test,androidTest}/kotlin/org/digitale_barrierefreiheit/mobile/app/
 └── ios/                           ← native iOS sub-project (Swift/SwiftUI)
     ├── DigitaleBarrierefreiheit.xcodeproj
     ├── DigitaleBarrierefreiheit/          ← App · Core · Domain · Data · Presentation · Resources
@@ -676,6 +678,7 @@ dbf-app/
  | D-30 | 2026-11-25 | iOS bundle identifier changed from `de.digitalebarrierefreiheit.app` to `org.digitale-barrierefreiheit.mobile.app` (supersedes D-03 for iOS); Android keeps `de.digitalebarrierefreiheit.app` | the App Store Connect app is registered under `org.digitale-barrierefreiheit.mobile.app` (human decision, 25.11.2026); automatic provisioning in CI can only create profiles for the registered ID |
  | D-31 | 2026-11-25 | Store credentials are branch-environment secrets: environment `dev` carries `DEVELOPMENT_CERTIFICATE_P12`, `DISTRIBUTION_CERTIFICATE_P12` and the App Store Connect API key secrets; environment `main` carries `DISTRIBUTION_CERTIFICATE_P12`, the App Store Connect API key secrets and (once created) the Android upload keystore + Google Play service-account secrets. File-based secrets are stored base64-encoded and decoded at runtime | the TestFlight build on `dev` requires the distribution certificate (Apple requirement: App Store Connect only accepts distribution-signed builds), so it lives in both environments; a development-signed TestFlight upload is not possible, hence `DEVELOPMENT_CERTIFICATE_P12` in `dev` stays available for development-profile exports without ever reaching App Store Connect; `DISTRIBUTION_CERTIFICATE_P12` never leaves the two branch environments |
  | D-32 | 2026-11-25 | iOS CI signing uses **manual signing** plus App Store Connect REST API uploads: `ios/ci/asc-client.js` (zero-dependency Node.js) resolves the app, finds or creates the App Store provisioning profile, installs it into the Xcode provisioning profiles directory, and uploads the exported IPA via `POST /v1/builds` + the presigned upload URL, polling until the build finishes processing; the workflows archive with `CODE_SIGN_STYLE=Manual` + the environment keychain distribution certificate and export with `uploadToAppStore=false` | automatic signing (`-allowProvisioningUpdates`) requires an Apple ID account inside Xcode, which headless GitHub runners cannot provide (failed with „No Accounts"/„No profiles" on 25.11.2026); the REST API works with only the existing admin API key (no new credentials, no third-party tooling, §10 stays true — the only network calls are to Apple's App Store Connect API) |
+  | D-33 | 2026-11-25 | Android namespace and application ID changed from `de.digitalebarrierefreiheit.app` to `org.digitale_barrierefreiheit.mobile.app` (Kotlin/Java package `org.digitale_barrierefreiheit.mobile.app`, source tree `org/digitale_barrierefreiheit/mobile/app/`); supersedes D-03 for Android. The association's domain is `digitale-barrierefreiheit.org`, so the old country-prefixed `de.digitalebarrierefreiheit` namespace no longer appears in any identifier on either platform | human decision (25.11.2026): brand consistency — both platforms now use the domain-derived identifier; Android package names follow Java identifier rules, so the Android ID uses underscores (AAPT rejects dashes) while the iOS bundle ID keeps the dashes from the domain; the Google Play app must be registered under `org.digitale_barrierefreiheit.mobile.app` before the first AAB upload |
 
 <!-- END OF AGENTS.md -->
 
