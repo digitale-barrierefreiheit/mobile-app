@@ -108,6 +108,7 @@ jobs:
           PLAY_GCP_PROJECT: "527145143196"
           PLAY_WIF_POOL: github-actions
           PLAY_WIF_PROVIDER: github-actions-dbf-app
+          PLAY_SERVICE_ACCOUNT: dbf-googleplay-ci@chrome-sensor-516611-e0.iam.gserviceaccount.com
         run: |
           node ci/play-client.js upload-release \
             --aab "app/build/outputs/bundle/release/app-release.aab" \

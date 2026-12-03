@@ -5,13 +5,16 @@
  *
  * The release pipeline (release-distribution.yml) uploads the signed
  * release bundle to the association's Google Play application. The
- * runners carry no service account key file; they exchange the GitHub
- * Actions OIDC token for a short-lived Google access token through
- * Workload Identity Federation and upload through the Play Developer
- * API v3 (decision D-35). The federation target is selected by the
- * environment variables `PLAY_GCP_PROJECT`, `PLAY_WIF_POOL` and
- * `PLAY_WIF_PROVIDER` (set by the pipeline); `PLAY_OIDC_TOKEN` carries
- * the token the pipeline fetched from the `/_auth/oidc_token` endpoint.
+ * runners carry no service account key file; the upload runs in two
+ * token steps (decision D-35, D-36): the GitHub Actions OIDC token is
+ * exchanged through Workload Identity Federation for a short-lived
+ * token of the federation principal, and that token generates the
+ * upload token of the service account registered as a user in the
+ * Google Play Console. The federation target is selected by the
+ * environment variables `PLAY_GCP_PROJECT`, `PLAY_WIF_POOL`,
+ * `PLAY_WIF_PROVIDER` and `PLAY_SERVICE_ACCOUNT` (set by the pipeline);
+ * `PLAY_OIDC_TOKEN` carries the token the pipeline fetched from the
+ * runner's OIDC endpoint.
  *
  * Subcommand:
  * - `upload-release` uploads the .aab with a resumable upload, attaches
@@ -26,7 +29,10 @@ const fs = require('node:fs');
 
 const androidPublisherBaseUrl = 'https://androidpublisher.googleapis.com/androidpublisher/v3';
 const securityTokenServiceUrl = 'https://sts.googleapis.com/v1/token';
+const iamCredentialsBaseUrl = 'https://iamcredentials.googleapis.com/v1';
 const androidPublisherScope = 'https://www.googleapis.com/auth/androidpublisher';
+const cloudPlatformScope = 'https://www.googleapis.com/auth/cloud-platform';
+const serviceAccountTokenLifetimeSeconds = 3600;
 const defaultPackageName = 'org.digitale_barrierefreiheit.mobile.app';
 const releaseNoteLanguageCode = 'de-DE';
 const defaultTrack = 'internal';
@@ -105,18 +111,20 @@ async function failOnHttpError(response, operation) {
 }
 
 /**
- * Exchanges the GitHub Actions OIDC token for a short-lived Google
- * access token with the Android Publisher scope.
+ * Exchanges the GitHub Actions OIDC token for a short-lived access
+ * token of the Workload Identity Federation principal. The token
+ * carries the cloud-platform scope because it is used to generate the
+ * service account token in the next step, not to call the Play API.
  *
  * @param {string} oidcToken The OIDC token fetched by the pipeline.
- * @returns {Promise<string>} The Google access token.
+ * @returns {Promise<string>} The federation principal access token.
  */
-async function exchangeOidcTokenForAccessToken(oidcToken) {
+async function exchangeOidcTokenForFederationToken(oidcToken) {
   const tokenForm = new URLSearchParams({
     audience: workloadIdentityAudience(),
     grant_type: 'urn:ietf:params:oauth:grant-type:token-exchange',
     requested_token_type: 'urn:ietf:params:oauth:token-type:access_token',
-    scope: androidPublisherScope,
+    scope: cloudPlatformScope,
     subject_token: oidcToken,
     subject_token_type: 'urn:ietf:params:oauth:token-type:jwt',
   });
@@ -131,6 +139,54 @@ async function exchangeOidcTokenForAccessToken(oidcToken) {
     throw new Error('the token exchange response does not contain an access token');
   }
   return body.access_token;
+}
+
+/**
+ * Reads the e-mail address of the service account the pipeline uploads
+ * with from the pipeline environment.
+ *
+ * @returns {string} The service account e-mail address.
+ */
+function serviceAccountEmail() {
+  const email = process.env.PLAY_SERVICE_ACCOUNT;
+  if (typeof email !== 'string' || email.length === 0) {
+    throw new Error('PLAY_SERVICE_ACCOUNT must be set');
+  }
+  return email;
+}
+
+/**
+ * Generates an access token that acts as the Play service account,
+ * scoped to the Android Publisher API. The federation principal may
+ * generate these tokens because the workload identity pool is bound to
+ * the service account with the Workload Identity User role.
+ *
+ * @param {string} federationToken The federation principal access token.
+ * @param {string} email The service account e-mail address.
+ * @returns {Promise<string>} The service account access token.
+ */
+async function exchangeFederationTokenForServiceAccountToken(federationToken, email) {
+  const tokenBody = {
+    scope: [androidPublisherScope],
+    lifetime: `${serviceAccountTokenLifetimeSeconds}s`,
+  };
+  const response = await fetch(
+    `${iamCredentialsBaseUrl}/projects/-/serviceAccounts/${email}:generateAccessToken`,
+    {
+      method: 'POST',
+      headers: {
+        Authorization: `Bearer ${federationToken}`,
+        'Content-Type': 'application/json',
+      },
+      body: JSON.stringify(tokenBody),
+    },
+  );
+  await failOnHttpError(response, 'service account token generation');
+  const body = parseJsonOrRaw(await response.text());
+  if (typeof body !== 'object' || body === null || typeof body.accessToken !== 'string') {
+    throw new Error('the token generation response does not contain an access token');
+  }
+  return body.accessToken;
 }
 
 /**
@@ -227,7 +283,7 @@ async function uploadRelease(parsedOptions) {
     throw new Error(`the release bundle was not found at ${bundlePath}`);
   }
   const packageName = parsedOptions.package ?? defaultPackageName;
-  const versionCode = Number.parseInt(parsedOptions.version_code ?? '', 10);
+  const versionCode = Number.parseInt(parsedOptions['version-code'] ?? '', 10);
   if (!Number.isSafeInteger(versionCode) || versionCode <= 0) {
     throw new Error('--version-code must be a positive integer');
   }
@@ -238,8 +294,13 @@ async function uploadRelease(parsedOptions) {
   if (typeof oidcToken !== 'string' || oidcToken.length === 0) {
     throw new Error('PLAY_OIDC_TOKEN must be set');
   }
+  const email = serviceAccountEmail();
 
-  const accessToken = await exchangeOidcTokenForAccessToken(oidcToken);
+  const federationToken = await exchangeOidcTokenForFederationToken(oidcToken);
+  const accessToken = await exchangeFederationTokenForServiceAccountToken(
+    federationToken,
+    email,
+  );
   const bundleBytes = fs.readFileSync(bundlePath);
 
   const edit = await playRequest(accessToken, 'POST', `/applications/${packageName}/edits`, {});
