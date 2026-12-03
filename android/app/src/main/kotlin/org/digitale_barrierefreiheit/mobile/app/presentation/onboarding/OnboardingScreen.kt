@@ -15,6 +15,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
@@ -156,6 +157,11 @@ private fun OnboardingContent(
 
 /**
  * The bottom navigation row: "Zurueck" and "Weiter" / "Fertig".
+ *
+ * The row reserves the system navigation bar area through the navigation
+ * bar window inset. A plain row — unlike a Material [NavigationBar] — does
+ * not do this on its own, so without it the buttons would end up behind the
+ * system navigation bar in edge-to-edge mode (targetSdk 35 and up).
  */
 @Composable
 private fun OnboardingBottomBar(
@@ -166,7 +172,10 @@ private fun OnboardingBottomBar(
     onFinish: () -> Unit,
 ) {
     Row(
-        modifier = Modifier.fillMaxWidth().padding(16.dp),
+        modifier = Modifier
+            .fillMaxWidth()
+            .navigationBarsPadding()
+            .padding(16.dp),
         horizontalArrangement = Arrangement.SpaceBetween,
     ) {
         TextButton(
