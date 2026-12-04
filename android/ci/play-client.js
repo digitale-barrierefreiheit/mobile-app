@@ -37,7 +37,7 @@ const serviceAccountTokenLifetimeSeconds = 3600;
 const defaultPackageName = 'org.digitale_barrierefreiheit.mobile.app';
 const releaseNoteLanguageCode = 'de-DE';
 const defaultTrack = 'internal';
-const defaultReleaseStatus = 'inProgress';
+const defaultReleaseStatus = 'completed';
 
 /**
  * Parses command line arguments of the form `--name value`.
