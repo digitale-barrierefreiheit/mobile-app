@@ -25,6 +25,7 @@
  * (AGENTS.md section 10), mirroring `ios/ci/asc-client.js`.
  */
 
+const crypto = require('node:crypto');
 const fs = require('node:fs');
 
 const androidPublisherBaseUrl = 'https://androidpublisher.googleapis.com/androidpublisher/v3';
@@ -213,24 +214,35 @@ async function playRequest(accessToken, method, apiPath, jsonBody) {
 }
 
 /**
- * Starts a resumable bundle upload and returns its upload URL.
+ * Starts a resumable bundle upload and returns its upload URL. The
+ * Play JSON API expects the bundle metadata (SHA-256 hash) with the
+ * start request, before the bundle bytes are sent to the upload URL.
  *
  * @param {string} accessToken The access token from the token exchange.
  * @param {string} packageName The Play package name of the application.
  * @param {string} editId The active edit identifier.
+ * @param {string} bundleSha256Base64 Base64-encoded SHA-256 hash of the bundle.
  * @param {number} bundleByteSize The bundle size in bytes.
  * @returns {Promise<string>} The resumable upload URL.
  */
-async function startResumableBundleUpload(accessToken, packageName, editId, bundleByteSize) {
+async function startResumableBundleUpload(
+  accessToken,
+  packageName,
+  editId,
+  bundleSha256Base64,
+  bundleByteSize,
+) {
   const response = await fetch(
     `${androidPublisherBaseUrl}/applications/${packageName}/edits/${editId}/bundles?uploadType=resumable`,
     {
       method: 'POST',
       headers: {
         Authorization: `Bearer ${accessToken}`,
+        'Content-Type': 'application/json',
         'X-Goog-Upload-Protocol': 'resumable',
         'X-Goog-Upload-Header-Content-Length': String(bundleByteSize),
       },
+      body: JSON.stringify({ sha256: bundleSha256Base64 }),
     },
   );
   await failOnHttpError(response, 'resumable upload start');
@@ -309,7 +321,14 @@ async function uploadRelease(parsedOptions) {
     throw new Error('the edit response does not contain an edit id');
   }
 
-  const uploadUrl = await startResumableBundleUpload(accessToken, packageName, editId, bundleBytes.length);
+  const bundleSha256Base64 = crypto.createHash('sha256').update(bundleBytes).digest('base64');
+  const uploadUrl = await startResumableBundleUpload(
+    accessToken,
+    packageName,
+    editId,
+    bundleSha256Base64,
+    bundleBytes.length,
+  );
   await uploadBundleChunk(uploadUrl, bundleBytes);
 
   const release = {
