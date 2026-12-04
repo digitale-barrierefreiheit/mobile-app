@@ -95,7 +95,7 @@ jobs:
           wifAudience="projects/${PLAY_GCP_PROJECT}/locations/global/workloadIdentityPools/${PLAY_WIF_POOL}/providers/${PLAY_WIF_PROVIDER}"
           curl -sS -f \
             -H "Authorization: bearer $ACTIONS_ID_TOKEN_REQUEST_TOKEN" \
-            "${ACTIONS_ID_TOKEN_REQUEST_URL}?audience=${wifAudience}" \
+            "${ACTIONS_ID_TOKEN_REQUEST_URL}&audience=${wifAudience}" \
             > "$RUNNER_TEMP/oidc-token.json"
           oidcToken=$(node -e "console.log(JSON.parse(require('fs').readFileSync(process.argv[1], 'utf8')).value)" "$RUNNER_TEMP/oidc-token.json")
           rm -f "$RUNNER_TEMP/oidc-token.json"
