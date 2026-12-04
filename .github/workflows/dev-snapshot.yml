@@ -217,7 +217,6 @@ jobs:
           node ios/ci/asc-client.js upload-build \
             --ipa "$ipaPath" \
             --bundle-id org.digitale-barrierefreiheit.mobile.app \
-            --beta-token "digitale-barrierefreiheit" \
             --project-path ios/DigitaleBarrierefreiheit.xcodeproj/project.pbxproj
 
       - name: Collect version

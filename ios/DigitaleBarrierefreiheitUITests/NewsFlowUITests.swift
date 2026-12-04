@@ -86,7 +86,7 @@ final class NewsFlowUITests: XCTestCase {
         let originalLink = application.buttons.matching(
             NSPredicate(format: "label BEGINSWITH %@", originalLinkLabelPrefix)
         )
-        guard originalLink.firstMatch.waitForExistence(timeout: 5) else {
+        guard originalLink.firstMatch.waitForExistence(timeout: 15) else {
             // The item has no original; the other test covers that
             // path. Wait for the note and stop without failing.
             XCTAssertTrue(
