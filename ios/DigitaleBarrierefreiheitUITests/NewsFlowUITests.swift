@@ -83,6 +83,10 @@ final class NewsFlowUITests: XCTestCase {
     func testLinkedOriginalIsLabeledWithItsDestination() {
         let firstRow = waitForFirstNewsRow()
         firstRow.tap()
+        XCTAssertTrue(
+            application.staticTexts[detailTitleText].waitForExistence(timeout: 10),
+            "the detail screen must be reachable from the row"
+        )
         let originalLink = application.buttons.matching(
             NSPredicate(format: "label BEGINSWITH %@", originalLinkLabelPrefix)
         )
