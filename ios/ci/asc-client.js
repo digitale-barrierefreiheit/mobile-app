@@ -13,7 +13,11 @@
  *   profiles directory, so `xcodebuild archive` can sign manually.
  * - `upload-build` uploads the exported IPA to App Store Connect through
  *   the build uploads API (`buildUploads` + `buildUploadFiles`) and waits
- *   until the build has finished processing.
+ *   until the build has finished processing. The build number defaults to
+ *   `CURRENT_PROJECT_VERSION` from the project file; the optional
+ *   `--build-number` overrides it, so a pipeline can stamp a unique build
+ *   number per run (App Store Connect rejects a build whose number does
+ *   not exceed the previously uploaded one).
  *
  * Authentication uses a signed JWT (ES256) from the App Store Connect
  * admin API key. The required environment variables are `ASC_API_KEY`
@@ -601,9 +605,9 @@ async function main() {
     if (app === null) {
       throw new Error('the app was not found in App Store Connect');
     }
-    const { buildNumber, shortVersion } = readProjectVersionNumbers(
-      options.get('project-path')
-    );
+    const { buildNumber: projectBuildNumber, shortVersion } =
+      readProjectVersionNumbers(options.get('project-path'));
+    const buildNumber = options.get('build-number') ?? projectBuildNumber;
     await uploadBuild(app.id, options.get('ipa'), shortVersion, buildNumber);
     const finalState = await waitForBuildCompletion(app.id, buildNumber);
     console.log(
