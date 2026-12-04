@@ -11,7 +11,8 @@
  * - `prepare-signing` resolves the app, finds or creates the App Store
  *   provisioning profile and installs it into the Xcode provisioning
  *   profiles directory, so `xcodebuild archive` can sign manually.
- * - `upload-build` uploads the exported IPA to App Store Connect and waits
+ * - `upload-build` uploads the exported IPA to App Store Connect through
+ *   the build uploads API (`buildUploads` + `buildUploadFiles`) and waits
  *   until the build has finished processing.
  *
  * Authentication uses a signed JWT (ES256) from the App Store Connect
@@ -36,6 +37,12 @@ const tokenLifetimeSeconds = 900;
 const buildPollIntervalMilliseconds = 20000;
 const buildPollTimeoutMilliseconds = 15 * 60 * 1000;
 const profileListPageLimit = 200;
+const buildUploadPlatform = 'IOS';
+const buildUploadFileAssetType = 'ASSET';
+const ipaUniformTypeIdentifier = 'com.apple.ipa';
+const buildListPageSize = 20;
+const completedBuildProcessingStates = new Set(['PROCESSING_COMPLETE', 'VALID']);
+const failedBuildProcessingStates = new Set(['INVALID', 'PROCESSING_FAILED']);
 
 /**
  * Converts a base64 signature component to the URL-safe base64 encoding
@@ -141,7 +148,9 @@ async function callAppStoreConnect(method, requestPath, body) {
     try {
       const errors = JSON.parse(responseBody).errors;
       if (errors && errors.length > 0) {
-        errorDetail = `${errors[0].code}: ${errors[0].title} – ${errors[0].detail}`;
+        errorDetail = errors
+          .map((error) => `${error.code}: ${error.title} – ${error.detail}`)
+          .join('; ');
       }
     } catch (decodeFailure) {
       errorDetail = `unparsable API error response: ${responseBody}`;
@@ -370,79 +379,191 @@ async function prepareSigning(bundleIdentifier) {
 }
 
 /**
- * Reads the marketing version from the Xcode project file.
+ * Reads the marketing version and the build number from the Xcode
+ * project file.
  *
  * @param {string} projectFilePath Absolute path to the project.pbxproj file.
- * @returns {string} The MARKETING_VERSION value.
+ * @returns {{shortVersion: string, buildNumber: string}} The version strings.
  */
-function readMarketingVersion(projectFilePath) {
+function readProjectVersionNumbers(projectFilePath) {
   const projectFileContent = fs.readFileSync(projectFilePath, 'utf8');
-  const versionMatch = projectFileContent.match(/MARKETING_VERSION\s*=\s*"?([^";]+)"?\s*;/);
-  if (versionMatch === null) {
+  const shortVersionMatch = projectFileContent.match(
+    /MARKETING_VERSION\s*=\s*"?([^";]+)"?\s*;/
+  );
+  if (shortVersionMatch === null) {
     throw new Error('MARKETING_VERSION not found in the Xcode project file');
   }
-  return versionMatch[1].trim();
+  const buildNumberMatch = projectFileContent.match(
+    /CURRENT_PROJECT_VERSION\s*=\s*"?([^";]+)"?\s*;/
+  );
+  if (buildNumberMatch === null) {
+    throw new Error('CURRENT_PROJECT_VERSION not found in the Xcode project file');
+  }
+  return {
+    buildNumber: buildNumberMatch[1].trim(),
+    shortVersion: shortVersionMatch[1].trim()
+  };
 }
 
 /**
- * Registers a new build with App Store Connect and uploads the IPA to the
- * returned presigned upload URL.
+ * Creates a build upload record in App Store Connect for one app version.
+ *
+ * @param {string} appId The numeric App Store Connect app identifier.
+ * @param {string} shortVersion The marketing version (CFBundleShortVersionString).
+ * @param {string} buildNumber The build number (CFBundleVersion).
+ * @returns {Promise<string>} The build upload resource identifier.
+ */
+async function createBuildUpload(appId, shortVersion, buildNumber) {
+  const response = await callAppStoreConnect('POST', '/buildUploads', {
+    data: {
+      attributes: {
+        cfBundleShortVersionString: shortVersion,
+        cfBundleVersion: buildNumber,
+        platform: buildUploadPlatform
+      },
+      relationships: {
+        app: { data: { id: appId, type: 'apps' } }
+      },
+      type: 'buildUploads'
+    }
+  });
+  return response.data.id;
+}
+
+/**
+ * Reserves an upload file slot on a build upload and returns the
+ * presigned upload operations for the IPA.
+ *
+ * @param {string} buildUploadId The build upload resource identifier.
+ * @param {string} fileName The IPA file name.
+ * @param {number} fileSize The IPA size in bytes.
+ * @returns {Promise<{fileId: string, uploadOperations: object[]}>} The file slot and its upload operations.
+ */
+async function reserveBuildUploadFile(buildUploadId, fileName, fileSize) {
+  const response = await callAppStoreConnect('POST', '/buildUploadFiles', {
+    data: {
+      attributes: {
+        assetType: buildUploadFileAssetType,
+        fileName,
+        fileSize,
+        uti: ipaUniformTypeIdentifier
+      },
+      relationships: {
+        buildUpload: { data: { id: buildUploadId, type: 'buildUploads' } }
+      },
+      type: 'buildUploadFiles'
+    }
+  });
+  return {
+    fileId: response.data.id,
+    uploadOperations: response.data.attributes.uploadOperations
+  };
+}
+
+/**
+ * Uploads one part of the IPA to its presigned Apple storage URL.
+ *
+ * @param {object} uploadOperation One entry from the file reservation response.
+ * @param {Buffer} fileContent The full IPA content.
+ */
+async function uploadFilePart(uploadOperation, fileContent) {
+  const partContent = fileContent.subarray(
+    uploadOperation.offset,
+    uploadOperation.offset + uploadOperation.length
+  );
+  const partHeaders = {};
+  for (const requestHeader of uploadOperation.requestHeaders) {
+    partHeaders[requestHeader.name] = requestHeader.value;
+  }
+  const response = await fetch(uploadOperation.url, {
+    body: partContent,
+    headers: partHeaders,
+    method: 'PUT'
+  });
+  if (!response.ok) {
+    throw new Error(
+      `uploading build file part ${uploadOperation.partNumber} failed with ` +
+        `HTTP ${response.status}: ${await response.text()}`
+    );
+  }
+}
+
+/**
+ * Marks the upload file as fully uploaded so that App Store Connect
+ * starts processing the build.
+ *
+ * @param {string} fileId The build upload file resource identifier.
+ */
+async function commitBuildUploadFile(fileId) {
+  await callAppStoreConnect('PATCH', `/buildUploadFiles/${fileId}`, {
+    data: {
+      attributes: { uploaded: true },
+      id: fileId,
+      type: 'buildUploadFiles'
+    }
+  });
+}
+
+/**
+ * Registers a new build upload, streams the IPA to the presigned upload
+ * URLs and commits the file.
  *
  * @param {string} appId The numeric App Store Connect app identifier.
  * @param {string} ipaFilePath Absolute path to the exported IPA.
- * @param {string} version The marketing version of the build.
- * @param {string} betaToken The TestFlight beta token.
- * @returns {Promise<{buildId: string, uploadStatus: string}>}
+ * @param {string} shortVersion The marketing version of the build.
+ * @param {string} buildNumber The build number of the build.
  */
-async function uploadBuild(appId, ipaFilePath, version, betaToken) {
-  const creationResponse = await callAppStoreConnect('POST', '/builds', {
-    data: {
-      attributes: { betaToken, version },
-      relationships: { app: { data: { id: appId, type: 'apps' } } },
-      type: 'builds'
-    }
-  });
-  const buildId = creationResponse.data.id;
-  const uploadOperationUrl = creationResponse.data.links.uploadOperation;
-  const ipaContent = fs.readFileSync(ipaFilePath);
-  const uploadResponse = await fetch(uploadOperationUrl, {
-    body: ipaContent,
-    headers: { 'Content-Type': 'application/octet-stream' },
-    method: 'PUT'
-  });
-  if (!uploadResponse.ok) {
-    throw new Error(
-      `uploading the IPA failed with HTTP ${uploadResponse.status}: ` +
-        `${await uploadResponse.text()}`
-    );
+async function uploadBuild(appId, ipaFilePath, shortVersion, buildNumber) {
+  const buildUploadId = await createBuildUpload(appId, shortVersion, buildNumber);
+  const fileName = path.basename(ipaFilePath);
+  const fileSize = fs.statSync(ipaFilePath).size;
+  const { fileId, uploadOperations } = await reserveBuildUploadFile(
+    buildUploadId,
+    fileName,
+    fileSize
+  );
+  const fileContent = fs.readFileSync(ipaFilePath);
+  for (const uploadOperation of uploadOperations) {
+    await uploadFilePart(uploadOperation, fileContent);
   }
-  return { buildId, uploadStatus: `HTTP ${uploadResponse.status}` };
+  await commitBuildUploadFile(fileId);
 }
 
 /**
- * Waits until the build status leaves the `RECEIVED` state and reports
- * the terminal processing state.
+ * Waits until the build matching the given build number appears and its
+ * processing state reaches a terminal state.
  *
- * @param {string} buildId The numeric build identifier.
- * @returns {Promise<string>} The final build status string.
+ * @param {string} appId The numeric App Store Connect app identifier.
+ * @param {string} buildNumber The build number (CFBundleVersion).
+ * @returns {Promise<string>} The final build processing state.
  */
-async function waitForBuildCompletion(buildId) {
+async function waitForBuildCompletion(appId, buildNumber) {
   const deadline = Date.now() + buildPollTimeoutMilliseconds;
-  let currentStatus = 'RECEIVED';
+  let latestState = 'AWAITING_PROCESSING';
   while (Date.now() < deadline) {
-    const response = await callAppStoreConnect('GET', `/builds/${buildId}`);
-    currentStatus = response.data.attributes.status;
-    if (currentStatus === 'PROCESSING_COMPLETE' || currentStatus === 'VALID') {
-      return currentStatus;
-    }
-    if (currentStatus === 'PROCESSING_FAILED') {
-      throw new Error(`the build failed processing in App Store Connect (${currentStatus})`);
+    const response = await callAppStoreConnect(
+      'GET',
+      `/builds?filter[app]=${appId}&limit=${buildListPageSize}&sort=-uploadedDate`
+    );
+    const build = response.data.find(
+      (candidate) => candidate.attributes.cfBundleVersion === buildNumber
+    );
+    if (build !== undefined) {
+      latestState = build.attributes.processingState;
+      if (completedBuildProcessingStates.has(latestState)) {
+        return latestState;
+      }
+      if (failedBuildProcessingStates.has(latestState)) {
+        throw new Error(
+          `the build failed processing in App Store Connect (${latestState})`
+        );
+      }
     }
     await new Promise((resolve) => setTimeout(resolve, buildPollIntervalMilliseconds));
   }
   throw new Error(
     `timed out while waiting for the build to finish processing ` +
-      `(last status: ${currentStatus})`
+      `(last state: ${latestState})`
   );
 }
 
@@ -480,15 +601,15 @@ async function main() {
     if (app === null) {
       throw new Error('the app was not found in App Store Connect');
     }
-    const version = readMarketingVersion(options.get('project-path'));
-    const { buildId } = await uploadBuild(
-      app.id,
-      options.get('ipa'),
-      version,
-      options.get('beta-token')
+    const { buildNumber, shortVersion } = readProjectVersionNumbers(
+      options.get('project-path')
     );
-    const finalStatus = await waitForBuildCompletion(buildId);
-    console.log(`build ${buildId} uploaded, final status: ${finalStatus}`);
+    await uploadBuild(app.id, options.get('ipa'), shortVersion, buildNumber);
+    const finalState = await waitForBuildCompletion(app.id, buildNumber);
+    console.log(
+      `build ${buildNumber} (version ${shortVersion}) uploaded, ` +
+        `final state: ${finalState}`
+    );
   } else {
     throw new Error(
       `unknown subcommand "${subcommand}"; expected prepare-signing or upload-build`
