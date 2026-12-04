@@ -17,18 +17,18 @@
  * runner's OIDC endpoint.
  *
  * Subcommand:
- * - `upload-release` uploads the .aab with a resumable upload, attaches
- *   it to the given track as a release with German release notes and
- *   commits the edit.
+ * - `upload-release` uploads the .aab through the Play media upload
+ *   endpoint, attaches it to the given track as a release with German
+ *   release notes and commits the edit.
  *
  * The script is written without third-party dependencies on purpose
  * (AGENTS.md section 10), mirroring `ios/ci/asc-client.js`.
  */
 
-const crypto = require('node:crypto');
 const fs = require('node:fs');
 
 const androidPublisherBaseUrl = 'https://androidpublisher.googleapis.com/androidpublisher/v3';
+const androidPublisherMediaBaseUrl = 'https://androidpublisher.googleapis.com/upload/androidpublisher/v3';
 const securityTokenServiceUrl = 'https://sts.googleapis.com/v1/token';
 const iamCredentialsBaseUrl = 'https://iamcredentials.googleapis.com/v1';
 const androidPublisherScope = 'https://www.googleapis.com/auth/androidpublisher';
@@ -214,66 +214,31 @@ async function playRequest(accessToken, method, apiPath, jsonBody) {
 }
 
 /**
- * Starts a resumable bundle upload and returns its upload URL. The
- * Play JSON API expects the bundle metadata (SHA-256 hash) with the
- * start request, before the bundle bytes are sent to the upload URL.
+ * Uploads the bundle in one request through the Play media upload
+ * endpoint. The JSON API endpoint of the same method only accepts
+ * metadata; the bundle bytes must be sent to the `/upload` prefix
+ * endpoint, matching the behavior of the official Google API client
+ * libraries.
  *
  * @param {string} accessToken The access token from the token exchange.
  * @param {string} packageName The Play package name of the application.
  * @param {string} editId The active edit identifier.
- * @param {string} bundleSha256Base64 Base64-encoded SHA-256 hash of the bundle.
- * @param {number} bundleByteSize The bundle size in bytes.
- * @returns {Promise<string>} The resumable upload URL.
+ * @param {Buffer} bundleBytes The bundle file bytes.
+ * @returns {Promise<*>} The bundle response of the Play API.
  */
-async function startResumableBundleUpload(
-  accessToken,
-  packageName,
-  editId,
-  bundleSha256Base64,
-  bundleByteSize,
-) {
+async function uploadBundle(accessToken, packageName, editId, bundleBytes) {
   const response = await fetch(
-    `${androidPublisherBaseUrl}/applications/${packageName}/edits/${editId}/bundles?uploadType=resumable`,
+    `${androidPublisherMediaBaseUrl}/applications/${packageName}/edits/${editId}/bundles?uploadType=media`,
     {
       method: 'POST',
       headers: {
         Authorization: `Bearer ${accessToken}`,
-        'Content-Type': 'application/json',
-        'X-Goog-Upload-Protocol': 'resumable',
-        'X-Goog-Upload-Header-Content-Length': String(bundleByteSize),
+        'Content-Type': 'application/octet-stream',
+        'Content-Length': String(bundleBytes.length),
       },
-      body: JSON.stringify({ sha256: bundleSha256Base64 }),
+      body: bundleBytes,
     },
   );
-  await failOnHttpError(response, 'resumable upload start');
-  const uploadUrl = response.headers.get('x-goog-upload-url') ?? response.headers.get('location');
-  if (typeof uploadUrl !== 'string') {
-    throw new Error('the upload start response does not contain an upload URL');
-  }
-  return uploadUrl;
-}
-
-/**
- * Uploads the bundle in a single chunk and finalizes the upload.
- *
- * @param {string} uploadUrl The upload URL from the upload start.
- * @param {Buffer} bundleBytes The bundle file bytes.
- * @returns {Promise<*>} The bundle response of the Play API.
- */
-async function uploadBundleChunk(uploadUrl, bundleBytes) {
-  const byteCount = bundleBytes.length;
-  const response = await fetch(uploadUrl, {
-    method: 'PUT',
-    headers: {
-      'Content-Length': String(byteCount),
-      'Content-Range': `bytes 0-${byteCount - 1}/${byteCount}`,
-      'Content-Type': 'application/octet-stream',
-      'X-Goog-Upload-Command': 'upload, finalize',
-      'X-Goog-Upload-Offset': '0',
-      'X-Goog-Upload-Protocol': 'resumable',
-    },
-    body: bundleBytes,
-  });
   await failOnHttpError(response, 'bundle upload');
   const text = await response.text();
   return text === '' ? undefined : parseJsonOrRaw(text);
@@ -321,15 +286,7 @@ async function uploadRelease(parsedOptions) {
     throw new Error('the edit response does not contain an edit id');
   }
 
-  const bundleSha256Base64 = crypto.createHash('sha256').update(bundleBytes).digest('base64');
-  const uploadUrl = await startResumableBundleUpload(
-    accessToken,
-    packageName,
-    editId,
-    bundleSha256Base64,
-    bundleBytes.length,
-  );
-  await uploadBundleChunk(uploadUrl, bundleBytes);
+  await uploadBundle(accessToken, packageName, editId, bundleBytes);
 
   const release = {
     versionCodes: [versionCode],
