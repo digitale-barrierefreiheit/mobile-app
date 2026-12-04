@@ -27,6 +27,10 @@ final class SettingsFlowUITests: XCTestCase {
             containing: "Digitale Barrierefreiheit geht uns alle an",
             in: application
         )
+        XCTAssertTrue(
+            row.firstMatch.waitForExistence(timeout: 15),
+            "the news list must show its first feed row after the tab switch"
+        )
         XCTAssertEqual(row.count, 1)
     }
 
