@@ -295,12 +295,14 @@ async function uploadRelease(parsedOptions) {
   if (typeof releaseNotes === 'string' && releaseNotes.length > 0) {
     release.releaseNotes = [{ languageCode: releaseNoteLanguageCode, text: releaseNotes }];
   }
-  await playRequest(accessToken, 'POST', `/applications/${packageName}/edits/${editId}/tracks`, {
-    track,
-    releases: [release],
-  });
+  await playRequest(
+    accessToken,
+    'PUT',
+    `/applications/${packageName}/edits/${editId}/tracks/${track}`,
+    { track, releases: [release] },
+  );
 
-  await playRequest(accessToken, 'POST', `/applications/${packageName}/edits/${editId}/commit`, {});
+  await playRequest(accessToken, 'POST', `/applications/${packageName}/edits/${editId}:commit`, {});
 
   console.log(`uploaded version code ${versionCode} to track '${track}' (status '${releaseStatus}')`);
 }
