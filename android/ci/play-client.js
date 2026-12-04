@@ -304,7 +304,7 @@ async function uploadRelease(parsedOptions) {
   const bundleBytes = fs.readFileSync(bundlePath);
 
   const edit = await playRequest(accessToken, 'POST', `/applications/${packageName}/edits`, {});
-  const editId = typeof edit === 'object' && edit !== null ? edit.editId : undefined;
+  const editId = typeof edit === 'object' && edit !== null ? edit.id : undefined;
   if (typeof editId !== 'string') {
     throw new Error('the edit response does not contain an edit id');
   }
