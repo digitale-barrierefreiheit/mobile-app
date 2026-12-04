@@ -289,11 +289,11 @@ async function uploadRelease(parsedOptions) {
   await uploadBundle(accessToken, packageName, editId, bundleBytes);
 
   const release = {
-    versionCodes: [versionCode],
+    versionCodes: [String(versionCode)],
     status: releaseStatus,
   };
   if (typeof releaseNotes === 'string' && releaseNotes.length > 0) {
-    release.releaseNotes = [{ languageCode: releaseNoteLanguageCode, text: releaseNotes }];
+    release.releaseNotes = [{ language: releaseNoteLanguageCode, text: releaseNotes }];
   }
   await playRequest(
     accessToken,
