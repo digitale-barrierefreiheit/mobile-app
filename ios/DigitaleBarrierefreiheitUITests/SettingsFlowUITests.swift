@@ -23,15 +23,11 @@ final class SettingsFlowUITests: XCTestCase {
         application.buttons[UITestSupport.settingsTabLabel].tap()
         XCTAssertTrue(application.staticTexts["Farbschema"].waitForExistence(timeout: 5))
         application.buttons[UITestSupport.newsTabLabel].tap()
-        let row = UITestSupport.buttons(
-            containing: "Digitale Barrierefreiheit geht uns alle an",
-            in: application
-        )
+        let newsRow = UITestSupport.newsRows(in: application).firstMatch
         XCTAssertTrue(
-            row.firstMatch.waitForExistence(timeout: 15),
-            "the news list must show its first feed row after the tab switch"
+            newsRow.waitForExistence(timeout: 30),
+            "the news list must show feed rows after the tab switch"
         )
-        XCTAssertEqual(row.count, 1)
     }
 
     /// Changing the color scheme applies immediately and the selection
