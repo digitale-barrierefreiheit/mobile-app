@@ -1,10 +1,16 @@
 package org.digitale_barrierefreiheit.mobile.app.core.theming
 
+import android.view.Window
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
+import androidx.core.view.WindowInsetsControllerCompat
 import org.digitale_barrierefreiheit.mobile.app.domain.model.AppearanceSettings
 import org.digitale_barrierefreiheit.mobile.app.domain.model.ColorSchemeMode
 import org.digitale_barrierefreiheit.mobile.app.domain.model.TextSizeLevel
@@ -87,6 +93,36 @@ class AppearanceThemeTest {
             requireNotNull(themedFontScale) { "the themed density was not observed" },
             0.0001f,
         )
+    }
+
+    @Test
+    fun should_align_the_system_navigation_bar_with_a_dark_theme() {
+        val window = windowFor(AppearanceSettings(colorSchemeMode = ColorSchemeMode.Dark))
+        val controller = WindowInsetsControllerCompat(window, window.decorView)
+        assertFalse(controller.isAppearanceLightNavigationBars)
+        assertEquals(BrandColorPalette.surfaceDark.toArgb(), window.navigationBarColor)
+    }
+
+    @Test
+    fun should_align_the_system_navigation_bar_with_a_light_theme() {
+        val window = windowFor(AppearanceSettings(colorSchemeMode = ColorSchemeMode.Light))
+        val controller = WindowInsetsControllerCompat(window, window.decorView)
+        assertTrue(controller.isAppearanceLightNavigationBars)
+        assertEquals(BrandColorPalette.surfaceLight.toArgb(), window.navigationBarColor)
+    }
+
+    /**
+     * Composes [AppearanceTheme] with [settings] on the test activity and
+     * returns its window once the theme is applied.
+     */
+    private fun windowFor(settings: AppearanceSettings): Window {
+        composeRule.setContent {
+            AppearanceTheme(appearanceSettings = settings) {
+                Box(Modifier.fillMaxSize())
+            }
+        }
+        composeRule.waitForIdle()
+        return composeRule.activity.window
     }
 
     /**

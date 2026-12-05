@@ -18,7 +18,8 @@ import org.digitale_barrierefreiheit.mobile.app.domain.model.VisualStyle
  * single place where appearance settings become a theme: the root screen
  * applies it with the persisted settings (FR-05) and the onboarding
  * screen applies it with the in-memory draft (FR-02), so every selection
- * is reflected across the whole screen immediately.
+ * is reflected across the whole screen immediately. The system status and
+ * navigation bars are aligned with the same variant (FR-07).
  */
 @Composable
 fun AppearanceTheme(
@@ -40,6 +41,7 @@ fun AppearanceTheme(
             ),
             highContrast = appearanceSettings.visualStyle == VisualStyle.HighContrast,
         ) {
+            SystemBarAppearance(appearanceSettings)
             content()
         }
     }
