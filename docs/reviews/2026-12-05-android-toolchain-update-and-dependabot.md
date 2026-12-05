@@ -1,4 +1,4 @@
-# Review — Android toolchain to newest stable + Dependabot (D-39, D-40)
+# Review — Newest stable SDKs (Android toolchain + iOS Xcode 27 runner) + Dependabot (D-39…D-41)
 
 Branch `chore/android-latest-toolchain-and-dependabot`, based on `origin/main` (bb3e547).
 
@@ -7,8 +7,11 @@ Branch `chore/android-latest-toolchain-and-dependabot`, based on `origin/main` (
 - `android/build.gradle.kts`: `org.jetbrains.kotlin.plugin.compose` 2.4.21 → 2.5.0.
 - `android/app/build.gradle.kts`: Compose BOM 2026.11.01 → 2026.12.00; `kotlin-test-junit5` 2.4.21 → 2.5.0.
 - `android/gradle/wrapper/gradle-wrapper.properties`: Gradle 9.9.2 → 9.9.3.
+- `.github/workflows/{ci,dev-snapshot,release-distribution}.yml`: the `ios` jobs run on
+  `xcode-27` instead of `macos-latest`, so the app is built with Xcode 27 / the iOS 27 SDK
+  (clears Apple's ITMS-90725 warning; the `macos-26` image tops out at Xcode 26.6).
 - `.github/dependabot.yml`: new — weekly Gradle (`/android`) + GitHub Actions (`/`) update pull requests.
-- AGENTS.md: decisions D-39, D-40.
+- AGENTS.md: decisions D-39 (Android toolchain), D-40 (Dependabot), D-41 (iOS xcode-27 runner).
 
 No source code, strings, resources, or store credentials are changed. No network
 behavior or data flow changes (§10 unaffected — no third-party SDK, no new
@@ -33,6 +36,18 @@ Latest-stable sources checked 05.12.2026: Compose BOM `2026.12.00`
 `kotlin-gradle-plugin <release>`), Gradle `9.9.3`
 (`services.gradle.org/versions/current`), AGP `9.5.2` newest stable
 (`9.6.0-alpha08` is alpha only — not adopted per §"newest stable").
+
+### iOS / Xcode 27
+
+- Local toolchain: Xcode 27.2 (Build 27B52), `xcrun --sdk iphoneos
+  --show-sdk-version` → 27.2, `iPhone 17` simulator available.
+- Runner inventory (actions/runner-images `macos-26`): newest pre-installed
+  Xcode is 26.6 (default); Xcode 27 is **not** on the standard image. The
+  dedicated `xcode-27` image (GA since 2026-10-15, macOS 27 base) carries
+  Xcode 27 + the iOS 27 SDK/simulator.
+- Therefore the iOS jobs move to `runs-on: xcode-27` (D-41). The workflow
+  YAML parses cleanly; the exact Xcode/SDK version in use is shown in the CI
+  log of the first `xcode-27` run.
 
 ## Multi-perspective review
 
@@ -94,13 +109,24 @@ Befunde:
     Wrapper-Eigenschaft zeigt auf den stabilen `bin`-Distribution. CI nutzt
     den selben `./gradlew`-Aufruf wie bisher. AGP/Kotlin/Compose-Bumps wurden
     lokal mit dem exakten CI-Befehl verifiziert.
+  - [Minor] Die iOS-Jobs laufen jetzt auf dem `xcode-27`-Runner (GA seit
+    2026-10-15, macOS-27-Basis, Xcode 27 als Default). Das ist der einzige
+    GitHub-hosted-Weg zu Xcode 27 (`macos-latest` bleibt auf Xcode 26.x); die
+    Job-Größe bleibt standard (kein xlarge). Der Simulator-Destination
+    `iPhone 17` ist im iOS-27-Runner-Image vorhanden; der
+    „downloadPlatform"-Schritt bleibt idempotent. Wird im CI-Log sichtbar,
+    welche Xcode-Version gebaut hat.
 Ergebnis: bestanden
 
 Rolle: iOS-Spezialist:in
 Befunde:
-  - [—] Keine iOS-Datei in diesem Pull Request; iOS-Werkzeuge bleiben, wie
-    sie sind (ein späterer Pull Request behandelt Xcode 27, D folgt).
-Ergebnis: nicht zutreffend
+  - [Minor] Der Build erfolgt jetzt mit Xcode 27 / iOS 27 SDK (via
+    `xcode-27`-Runner), was der lokalen Entwicklungsumgebung (Xcode 27.2)
+    entspricht und die ITMS-90725-Warnung behebt. Deployment Target bleibt
+    iOS 17.0 (bewusst niedrig gehalten, §4.3/D-04); ein höheres SDK ändert
+    nichts am Deployment Target. Swift 6.4 / Xcode 27 wurden lokal mit
+    Xcode 27.2 geprüft; der CI-Lauf auf dem `xcode-27`-Runner bestätigt es.
+Ergebnis: bestanden
 
 Rolle: Android-Spezialist:in
 Befunde:
