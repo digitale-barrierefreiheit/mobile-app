@@ -118,7 +118,7 @@ jobs:
 
   ios:
     name: iOS – checks + App Store build
-    runs-on: macos-latest
+    runs-on: xcode-27
     timeout-minutes: 45
     environment: main
     env:
