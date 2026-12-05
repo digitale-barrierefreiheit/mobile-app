@@ -151,6 +151,11 @@ jobs:
         id: signing
         run: node ios/ci/asc-client.js prepare-signing --bundle-id org.digitale-barrierefreiheit.mobile.app
 
+      - name: Determine next iOS build number
+        if: steps.appstoreconnect.outputs.available == 'true'
+        id: buildnumber
+        run: node ios/ci/asc-client.js next-build-number --bundle-id org.digitale-barrierefreiheit.mobile.app
+
       - name: Archive for TestFlight
         if: steps.appstoreconnect.outputs.available == 'true'
         run: |
@@ -165,7 +170,7 @@ jobs:
             CODE_SIGN_IDENTITY="Apple Distribution" \
              PROVISIONING_PROFILE_SPECIFIER="${{ steps.signing.outputs.provisioningProfileName }}" \
              DEVELOPMENT_TEAM="$IOS_TEAM_ID" \
-             CURRENT_PROJECT_VERSION="${{ github.run_number }}" \
+             CURRENT_PROJECT_VERSION="${{ steps.buildnumber.outputs.buildNumber }}" \
              archive
 
       - name: Write export options
@@ -219,7 +224,7 @@ jobs:
             --ipa "$ipaPath" \
             --bundle-id org.digitale-barrierefreiheit.mobile.app \
             --project-path ios/DigitaleBarrierefreiheit.xcodeproj/project.pbxproj \
-            --build-number "${{ github.run_number }}"
+            --build-number "${{ steps.buildnumber.outputs.buildNumber }}"
 
       - name: Collect version
         if: steps.appstoreconnect.outputs.available == 'true'
@@ -227,7 +232,7 @@ jobs:
         run: |
           version=$(plutil -p ios/DigitaleBarrierefreiheit.xcodeproj/project.pbxproj \
             | sed -nE 's/.*"MARKETING_VERSION"[^"]*"([0-9][0-9.]*)".*/\1/p' | head -n 1)
-          buildNumber="${{ github.run_number }}"
+          buildNumber="${{ steps.buildnumber.outputs.buildNumber }}"
           echo "name=${version}-${buildNumber}-${GITHUB_SHA:0:7}" >> "$GITHUB_OUTPUT"
 
       - name: Upload snapshot IPA
