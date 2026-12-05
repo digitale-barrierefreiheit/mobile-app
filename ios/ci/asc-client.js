@@ -18,6 +18,10 @@
  *   `--build-number` overrides it, so a pipeline can stamp a unique build
  *   number per run (App Store Connect rejects a build whose number does
  *   not exceed the previously uploaded one).
+ * - `next-build-number` reports the highest build number that App Store
+ *   Connect already knows for the app plus one, so pipelines that share
+ *   one app (for example the `dev` and `main` pipelines) cannot stamp
+ *   colliding build numbers (see decision D-38).
  *
  * Authentication uses a signed JWT (ES256) from the App Store Connect
  * admin API key. The required environment variables are `ASC_API_KEY`
@@ -534,6 +538,71 @@ async function uploadBuild(appId, ipaFilePath, shortVersion, buildNumber) {
 }
 
 /**
+ * Looks up the build with the given build number and returns its
+ * attributes.
+ *
+ * The build resource exposes the build number in the `version`
+ * attribute; `cfBundleVersion` is only the request field of the
+ * `buildUploads` creation endpoint.
+ *
+ * @param {string} appId The numeric App Store Connect app identifier.
+ * @param {string} buildNumber The build number (CFBundleVersion).
+ * @returns {Promise<object | null>} The build attributes, or null when the build does not exist yet.
+ */
+async function findBuildByNumber(appId, buildNumber) {
+  const response = await callAppStoreConnect(
+    'GET',
+    `/builds?filter[app]=${appId}&limit=${buildListPageSize}&sort=-uploadedDate`
+  );
+  const build = response.data.find(
+    (candidate) => candidate.attributes.version === buildNumber
+  );
+  return build === undefined ? null : build.attributes;
+}
+
+/**
+ * Extracts the relative path of the next result page from an API
+ * response, or null when the list is complete.
+ *
+ * @param {object} response The decoded API response document.
+ * @returns {string | null} The next page path relative to the API base URL.
+ */
+function nextBuildsPagePath(response) {
+  const nextPageUrl =
+    response.pagination && response.pagination.next;
+  if (typeof nextPageUrl !== 'string') {
+    return null;
+  }
+  if (!nextPageUrl.startsWith(appStoreConnectBaseUrl)) {
+    return null;
+  }
+  return nextPageUrl.slice(appStoreConnectBaseUrl.length);
+}
+
+/**
+ * Lists all builds of the app and returns the highest build number
+ * among them.
+ *
+ * @param {string} appId The numeric App Store Connect app identifier.
+ * @returns {Promise<number>} The highest build number, or 0 when the app has no builds.
+ */
+async function readHighestBuildNumber(appId) {
+  let highestBuildNumber = 0;
+  let requestPath = `/builds?filter[app]=${appId}&limit=${buildListPageSize}&sort=-uploadedDate`;
+  while (requestPath !== null) {
+    const response = await callAppStoreConnect('GET', requestPath);
+    for (const build of response.data) {
+      const buildNumber = Number.parseInt(build.attributes.version, 10);
+      if (Number.isInteger(buildNumber) && buildNumber > highestBuildNumber) {
+        highestBuildNumber = buildNumber;
+      }
+    }
+    requestPath = nextBuildsPagePath(response);
+  }
+  return highestBuildNumber;
+}
+
+/**
  * Waits until the build matching the given build number appears and its
  * processing state reaches a terminal state.
  *
@@ -545,15 +614,9 @@ async function waitForBuildCompletion(appId, buildNumber) {
   const deadline = Date.now() + buildPollTimeoutMilliseconds;
   let latestState = 'AWAITING_PROCESSING';
   while (Date.now() < deadline) {
-    const response = await callAppStoreConnect(
-      'GET',
-      `/builds?filter[app]=${appId}&limit=${buildListPageSize}&sort=-uploadedDate`
-    );
-    const build = response.data.find(
-      (candidate) => candidate.attributes.cfBundleVersion === buildNumber
-    );
-    if (build !== undefined) {
-      latestState = build.attributes.processingState;
+    const buildAttributes = await findBuildByNumber(appId, buildNumber);
+    if (buildAttributes !== null) {
+      latestState = buildAttributes.processingState;
       if (completedBuildProcessingStates.has(latestState)) {
         return latestState;
       }
@@ -614,9 +677,22 @@ async function main() {
       `build ${buildNumber} (version ${shortVersion}) uploaded, ` +
         `final state: ${finalState}`
     );
+  } else if (subcommand === 'next-build-number') {
+    const app = await findAppByBundleId(options.get('bundle-id'));
+    if (app === null) {
+      throw new Error('the app was not found in App Store Connect');
+    }
+    const highestBuildNumber = await readHighestBuildNumber(app.id);
+    const nextBuildNumber = String(highestBuildNumber + 1);
+    console.log(
+      `highest uploaded build number is ${highestBuildNumber}; ` +
+        `the next build number is ${nextBuildNumber}`
+    );
+    writeStepOutput('buildNumber', nextBuildNumber);
   } else {
     throw new Error(
-      `unknown subcommand "${subcommand}"; expected prepare-signing or upload-build`
+      `unknown subcommand "${subcommand}"; expected prepare-signing, ` +
+        'upload-build or next-build-number'
     );
   }
 }
