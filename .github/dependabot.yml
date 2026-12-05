@@ -1,0 +1,19 @@
+# Automated dependency and CI-action updates (decision D-40).
+# Dependabot opens pull requests for newer stable versions; each one must
+# pass the full CI pipeline (build, tests, code analysis, coverage gate)
+# before it can merge, so an updated version is never introduced unverified
+# and the human review step of §12 is preserved.
+version: 2
+updates:
+  - package-ecosystem: "gradle"
+    directory: "/android"
+    schedule:
+      interval: "weekly"
+    labels:
+      - "dependencies"
+  - package-ecosystem: "github-actions"
+    directory: "/"
+    schedule:
+      interval: "weekly"
+    labels:
+      - "dependencies"
