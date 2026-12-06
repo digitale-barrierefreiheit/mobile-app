@@ -15,11 +15,15 @@ import kotlinx.coroutines.launch
  * Immutable state of the news list screen (FR-04, D-21).
  *
  * The content loads over the network, so the screen shows loading, a
- * loaded list, or a failure with a retry action (AGENTS.md §8).
+ * loaded list, or a failure with a retry action (AGENTS.md §8). A
+ * refresh keeps the loaded list visible and reports its outcome
+ * separately, so a failed refresh never removes the content.
  */
 data class NewsListUiState(
     val isContentLoading: Boolean = false,
+    val isContentRefreshing: Boolean = false,
     val hasContentLoadFailed: Boolean = false,
+    val hasRefreshFailed: Boolean = false,
     val articles: List<NewsArticle> = emptyList(),
 )
 
@@ -39,6 +43,9 @@ class NewsListViewModel(
 
     /** The in-flight load job, cancelled before a new load starts. */
     private var loadJob: Job? = null
+
+    /** The in-flight refresh job, cancelled before a new refresh starts. */
+    private var refreshJob: Job? = null
 
     /** The current news list state. */
     val uiState: StateFlow<NewsListUiState> = mutableUiState.asStateFlow()
@@ -64,6 +71,44 @@ class NewsListViewModel(
                 mutableUiState.value = NewsListUiState(articles = articles)
             } catch (error: Exception) {
                 mutableUiState.value = NewsListUiState(hasContentLoadFailed = true)
+            }
+        }
+    }
+
+    /**
+     * Refreshes the content while the loaded articles stay visible (FR-04).
+     *
+     * This is the pull-to-refresh action of the loaded list. The
+     * repository resolves the fresh feed with its cache fallback (D-24),
+     * so a refresh delivers new or last-known content. When nothing can
+     * be resolved, the loaded articles stay and [NewsListUiState.hasRefreshFailed]
+     * reports the outcome so the screen can announce it (FR-07, §8).
+     * Refreshes are ignored while a load or a refresh is in flight or
+     * when no content is loaded at all.
+     */
+    fun refreshNewsArticles() {
+        val currentState = mutableUiState.value
+        if (
+            currentState.isContentLoading ||
+            currentState.isContentRefreshing ||
+            currentState.articles.isEmpty()
+        ) {
+            return
+        }
+        refreshJob?.cancel()
+        mutableUiState.value = currentState.copy(
+            isContentRefreshing = true,
+            hasRefreshFailed = false,
+        )
+        refreshJob = viewModelScope.launch {
+            try {
+                val articles = newsRepository.loadNewsArticles()
+                mutableUiState.value = NewsListUiState(articles = articles)
+            } catch (error: Exception) {
+                mutableUiState.value = mutableUiState.value.copy(
+                    isContentRefreshing = false,
+                    hasRefreshFailed = true,
+                )
             }
         }
     }

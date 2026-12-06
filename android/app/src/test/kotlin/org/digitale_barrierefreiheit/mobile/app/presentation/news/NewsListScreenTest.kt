@@ -5,7 +5,10 @@ import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performTouchInput
+import androidx.compose.ui.test.swipeDown
 import org.digitale_barrierefreiheit.mobile.app.domain.model.NewsLoadError
 import org.digitale_barrierefreiheit.mobile.app.testsupport.FakeNewsRepository
 import org.digitale_barrierefreiheit.mobile.app.testsupport.sampleNewsArticle
@@ -110,6 +113,21 @@ class NewsListScreenTest {
         composeRule.onNodeWithText("Die Nachrichten konnten nicht geladen werden.")
             .assertIsDisplayed()
         composeRule.onNodeWithText("Erneut versuchen").assertIsDisplayed()
+    }
+
+    @Test
+    fun should_refresh_the_content_when_the_list_is_pulled_down() {
+        val repository = FakeNewsRepository(listOf(sampleNewsArticle(title = "Vorher")))
+        val viewModel = NewsListViewModel(repository)
+        composeRule.setContent {
+            NewsListView(viewModel = viewModel, onNewsArticleSelected = { })
+        }
+        composeRule.waitForIdle()
+        composeRule.onRoot().performTouchInput {
+            swipeDown(100f, 450f, 200L)
+        }
+        composeRule.waitForIdle()
+        assertEquals(2, repository.loadCalls)
     }
 
     @Test
