@@ -8,7 +8,9 @@ import SwiftUI
 /// row opens the detail screen through the shared navigation state.
 /// Loading and failure are shown with their own content, and the
 /// failure offers a retry action that is announced to VoiceOver
-/// (FR-07, AGENTS.md §8).
+/// (FR-07, AGENTS.md §8). The loaded list can be pulled down to refresh
+/// the content, and a failed refresh is announced so a VoiceOver user
+/// always perceives the outcome (FR-07).
 public struct NewsListView: View {
     /// The news content of this screen.
     public let newsListViewModel: NewsListViewModel
@@ -47,6 +49,14 @@ public struct NewsListView: View {
         .onChange(of: newsListViewModel.contentState) { _, state in
             announceStateChange(state)
         }
+        .onChange(of: newsListViewModel.hasRefreshFailed) { _, hasRefreshFailed in
+            guard hasRefreshFailed else {
+                return
+            }
+            AccessibilityNotification.Announcement(
+                String(localized: "news_list_refresh_failed")
+            ).post()
+        }
     }
 
     /// The content while the feed is loading (FR-04).
@@ -81,6 +91,10 @@ public struct NewsListView: View {
     }
 
     /// The list of loaded feed items (FR-04).
+    ///
+    /// Pulling the list down refreshes the content through the view
+    /// model; SwiftUI keeps the rows visible and shows the system
+    /// progress indicator until the refresh finishes (FR-04, FR-07).
     private func articleList(_ articles: [NewsArticle]) -> some View {
         List {
             ForEach(articles) { article in
@@ -88,6 +102,9 @@ public struct NewsListView: View {
                     navigationState.openNewsArticle(article)
                 }
             }
+        }
+        .refreshable {
+            newsListViewModel.refreshNewsArticles()
         }
     }
 

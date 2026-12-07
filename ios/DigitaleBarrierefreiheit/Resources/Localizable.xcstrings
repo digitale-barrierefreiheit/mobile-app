@@ -760,6 +760,17 @@
     }
    }
   },
+  "news_list_refresh_failed": {
+   "extractionState": "manual",
+   "localizations": {
+    "de": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Die Nachrichten konnten nicht aktualisiert werden."
+     }
+    }
+   }
+  },
   "onboarding_notifications_ask_again": {
    "extractionState": "manual",
    "localizations": {

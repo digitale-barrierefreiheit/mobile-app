@@ -48,6 +48,7 @@
     <string name="news_list_error">Die Nachrichten konnten nicht geladen werden.</string>
     <string name="news_list_retry">Erneut versuchen</string>
     <string name="news_list_retry_hint">Lädt die Nachrichten neu</string>
+    <string name="news_list_refresh_failed">Die Nachrichten konnten nicht aktualisiert werden.</string>
     <string name="news_detail_title">Nachricht</string>
     <string name="news_detail_back">Zurück zur Liste</string>
     <string name="news_detail_open_original">Original öffnen: %1$s</string>
