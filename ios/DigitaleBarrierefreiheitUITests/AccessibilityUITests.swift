@@ -103,12 +103,16 @@ final class AccessibilityUITests: XCTestCase {
     /// The main screen stays usable in landscape, so the app respects
     /// the supported orientations of the device (AGENTS.md §7.6,
     /// Info.plist decision D-26).
+    ///
+    /// The app is launched in portrait and then rotated, so the test
+    /// covers a live rotation of the running app in addition to the
+    /// landscape layout.
     func testMainScreenIsUsableInLandscape() {
-        XCUIDevice.shared.orientation = .landscapeLeft
         application.launch()
         guard application.staticTexts[UITestSupport.onboardingTitle].waitForExistence(timeout: 10) else {
             return
         }
+        XCUIDevice.shared.orientation = .landscapeLeft
         application.buttons[UITestSupport.skipLabel].tap()
         XCTAssertTrue(
             application.buttons[UITestSupport.newsTabLabel].waitForExistence(timeout: 10),
