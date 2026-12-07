@@ -18,6 +18,8 @@ import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
+import androidx.compose.material3.pulltorefresh.PullToRefreshBox
+import androidx.compose.material3.pulltorefresh.rememberPullToRefreshState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -44,7 +46,9 @@ import org.digitale_barrierefreiheit.mobile.app.presentation.components.highCont
  * teaser is a shortened form of the body. While the content loads, a
  * progress indication is shown; when it fails, an error text with a
  * retry action is shown and announced (FR-07, AGENTS.md §8). Tapping
- * an item opens its detail (FR-04).
+ * an item opens its detail (FR-04). The loaded list can be pulled down
+ * to refresh the content; the refresh failure is announced so a
+ * screen reader user always perceives the outcome (FR-07).
  */
 @Composable
 fun NewsListView(
@@ -54,24 +58,18 @@ fun NewsListView(
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
     val context = LocalContext.current
 
-    val errorMessage = stringResource(id = R.string.news_list_error)
+    val loadErrorMessage = stringResource(id = R.string.news_list_error)
+    val refreshErrorMessage = stringResource(id = R.string.news_list_refresh_failed)
 
     LaunchedEffect(uiState.hasContentLoadFailed) {
         if (uiState.hasContentLoadFailed) {
-            val accessibilityManager =
-                context.getSystemService(Context.ACCESSIBILITY_SERVICE) as? AccessibilityManager
-            if (
-                accessibilityManager != null &&
-                accessibilityManager.isTouchExplorationEnabled
-            ) {
-                val event =
-                    AccessibilityEvent.obtain(AccessibilityEvent.TYPE_NOTIFICATION_STATE_CHANGED)
-                        .apply {
-                            packageName = context.packageName
-                            contentDescription = errorMessage
-                        }
-                accessibilityManager.sendAccessibilityEvent(event)
-            }
+            announceToScreenReader(context, loadErrorMessage)
+        }
+    }
+
+    LaunchedEffect(uiState.hasRefreshFailed) {
+        if (uiState.hasRefreshFailed) {
+            announceToScreenReader(context, refreshErrorMessage)
         }
     }
 
@@ -89,10 +87,30 @@ fun NewsListView(
             when {
                 uiState.isContentLoading -> loadingContent()
                 uiState.hasContentLoadFailed -> failedContent(viewModel::loadNewsArticles)
-                else -> articleList(uiState.articles, onNewsArticleSelected)
+                else -> refreshableArticleList(
+                    uiState = uiState,
+                    onRefresh = viewModel::refreshNewsArticles,
+                    onNewsArticleSelected = onNewsArticleSelected,
+                )
             }
         }
     }
+}
+
+/**
+ * Sends a notification-state announcement to the screen reader
+ * (FR-07); without touch exploration there is nothing to announce to.
+ */
+private fun announceToScreenReader(context: Context, message: String) {
+    val accessibilityManager =
+        context.getSystemService(Context.ACCESSIBILITY_SERVICE) as? AccessibilityManager ?: return
+    if (!accessibilityManager.isTouchExplorationEnabled) return
+    val event =
+        AccessibilityEvent.obtain(AccessibilityEvent.TYPE_NOTIFICATION_STATE_CHANGED).apply {
+            packageName = context.packageName
+            contentDescription = message
+        }
+    accessibilityManager.sendAccessibilityEvent(event)
 }
 
 /**
@@ -134,6 +152,33 @@ private fun failedContent(onRetry: () -> Unit) {
 }
 
 /**
+ * The loaded list with its pull-to-refresh gesture (FR-04).
+ *
+ * The gesture is disabled while a refresh is in flight; the indicator
+ * follows the view model state, so it stays visible until the refresh
+ * finishes, independent of the gesture (FR-07, AGENTS.md §4.5).
+ */
+@Composable
+private fun refreshableArticleList(
+    uiState: NewsListUiState,
+    onRefresh: () -> Unit,
+    onNewsArticleSelected: (NewsArticle) -> Unit,
+) {
+    PullToRefreshBox(
+        isRefreshing = uiState.isContentRefreshing,
+        onRefresh = onRefresh,
+        enabled = !uiState.isContentRefreshing,
+        modifier = Modifier.fillMaxSize(),
+        state = rememberPullToRefreshState(),
+    ) {
+        articleList(
+            articles = uiState.articles,
+            onNewsArticleSelected = onNewsArticleSelected,
+        )
+    }
+}
+
+/**
  * The list of loaded feed items (FR-04).
  */
 @Composable
@@ -142,7 +187,9 @@ private fun articleList(
     onNewsArticleSelected: (NewsArticle) -> Unit,
 ) {
     Column(
-        modifier = Modifier.verticalScroll(rememberScrollState()),
+        modifier = Modifier
+            .fillMaxSize()
+            .verticalScroll(rememberScrollState()),
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
         articles.forEach { newsArticle ->
