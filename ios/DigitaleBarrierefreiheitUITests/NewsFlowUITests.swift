@@ -41,6 +41,18 @@ final class NewsFlowUITests: XCTestCase {
         return firstRow
     }
 
+    /// The query for the labeled original link, matched by its label
+    /// (FR-04, D-02).
+    ///
+    /// The match ignores the element type because the runtimes expose
+    /// the SwiftUI link differently: iOS 26 and earlier report it as a
+    /// button, iOS 27 as a dedicated link element.
+    private func originalLinkQuery() -> XCUIElementQuery {
+        application.descendants(matching: .any).matching(
+            NSPredicate(format: "label BEGINSWITH %@", originalLinkLabelPrefix)
+        )
+    }
+
     /// The news list shows the feed items with title and German date
     /// (FR-04, D-21).
     func testNewsListShowsFeedItems() {
@@ -67,9 +79,7 @@ final class NewsFlowUITests: XCTestCase {
             application.staticTexts[detailTitleText].waitForExistence(timeout: 10),
             "the detail screen must be reachable from the row"
         )
-        let originalLink = application.buttons.matching(
-            NSPredicate(format: "label BEGINSWITH %@", originalLinkLabelPrefix)
-        )
+        let originalLink = originalLinkQuery()
         let noLinkNote = application.staticTexts[noLinkNoteText]
         XCTAssertTrue(
             originalLink.firstMatch.waitForExistence(timeout: 5)
@@ -87,9 +97,7 @@ final class NewsFlowUITests: XCTestCase {
             application.staticTexts[detailTitleText].waitForExistence(timeout: 10),
             "the detail screen must be reachable from the row"
         )
-        let originalLink = application.buttons.matching(
-            NSPredicate(format: "label BEGINSWITH %@", originalLinkLabelPrefix)
-        )
+        let originalLink = originalLinkQuery()
         guard originalLink.firstMatch.waitForExistence(timeout: 15) else {
             // The item has no original; the other test covers that
             // path. Wait for the note and stop without failing.
