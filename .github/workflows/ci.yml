@@ -40,7 +40,7 @@ jobs:
   ios:
     name: iOS – build, test, analyze
     if: github.ref != 'refs/heads/main' && github.ref != 'refs/heads/dev'
-    runs-on: macos-latest
+    runs-on: xcode-27
     timeout-minutes: 45
     steps:
       - name: Checkout

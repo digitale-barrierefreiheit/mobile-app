@@ -92,11 +92,32 @@ final class OnboardingColorSchemeUITests: XCTestCase {
 
     /// The average brightness (0…255) of the current screen; the
     /// dominant surface of the onboarding is the themed surface, so
-    /// the value follows the effective color scheme.
+    /// the value follows the effective color scheme. The screenshot
+    /// request can time out under CI load, so the capture is retried
+    /// a bounded number of times before giving up (FR-02).
     private func screenAverageBrightness() -> CGFloat {
-        let cgImage = XCUIScreen.main.screenshot().image.cgImage
+        var remainingAttempts = screenshotAttempts
+        while remainingAttempts > 0 {
+            remainingAttempts -= 1
+            if let cgImage = XCUIScreen.main.screenshot().image.cgImage {
+                return averageBrightness(of: cgImage)
+            }
+            Thread.sleep(forTimeInterval: 1)
+        }
+        return -1
+    }
+
+    /// The number of screenshot captures attempted before the
+    /// brightness measurement gives up (FR-02).
+    private var screenshotAttempts: Int {
+        3
+    }
+
+    /// The average brightness (0…255) of a captured screen image; the
+    /// image is scaled to a single pixel, whose color is the average
+    /// of the whole screen.
+    private func averageBrightness(of cgImage: CGImage) -> CGFloat {
         guard
-            let cgImage,
             let colorSpace = CGColorSpace(name: CGColorSpace.sRGB),
             let context = CGContext(
                 data: nil,
