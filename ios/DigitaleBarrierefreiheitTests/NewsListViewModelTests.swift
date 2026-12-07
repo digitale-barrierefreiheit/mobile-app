@@ -60,16 +60,15 @@ struct NewsListViewModelTests {
     /// A refresh keeps the loaded articles visible while it runs (FR-04).
     @Test
     func shouldKeepTheLoadedArticlesWhileTheRefreshIsInFlight() async {
-        let newsRepository = FakeNewsRepository(
-            articles: SampleNewsArticle.newestFirst,
-            loadDelay: .milliseconds(300)
-        )
+        let newsRepository = GatedNewsRepository(articles: SampleNewsArticle.newestFirst)
+        let refreshGate = newsRepository.gate(forCall: 2)
         let viewModel = NewsListViewModel(newsRepository: newsRepository)
         await viewModel.showsLoadedState()
         viewModel.refreshNewsArticles()
         #expect(viewModel.isRefreshing)
         #expect(viewModel.hasRefreshFailed == false)
         #expect(viewModel.contentState == .loaded(SampleNewsArticle.newestFirst))
+        refreshGate.open()
         await viewModel.showsRefreshFinishedState()
         #expect(viewModel.isRefreshing == false)
         #expect(newsRepository.loadCount == 2)
@@ -109,13 +108,13 @@ struct NewsListViewModelTests {
     /// A refresh is ignored while the initial load is still running (FR-04).
     @Test
     func shouldIgnoreARefreshWhileTheInitialLoadIsInFlight() async {
-        let newsRepository = FakeNewsRepository(
-            articles: SampleNewsArticle.newestFirst,
-            loadDelay: .milliseconds(300)
-        )
+        let newsRepository = GatedNewsRepository(articles: SampleNewsArticle.newestFirst)
+        let initialLoadGate = newsRepository.gate(forCall: 1)
         let viewModel = NewsListViewModel(newsRepository: newsRepository)
         viewModel.refreshNewsArticles()
         #expect(viewModel.isRefreshing == false)
+        #expect(viewModel.contentState == .loading)
+        initialLoadGate.open()
         await viewModel.showsLoadedState()
         #expect(newsRepository.loadCount == 1)
     }
@@ -123,15 +122,14 @@ struct NewsListViewModelTests {
     /// A second refresh is ignored while one is already running (FR-04).
     @Test
     func shouldIgnoreASecondRefreshWhileOneIsRunning() async {
-        let newsRepository = FakeNewsRepository(
-            articles: SampleNewsArticle.newestFirst,
-            loadDelay: .milliseconds(300)
-        )
+        let newsRepository = GatedNewsRepository(articles: SampleNewsArticle.newestFirst)
+        let refreshGate = newsRepository.gate(forCall: 2)
         let viewModel = NewsListViewModel(newsRepository: newsRepository)
         await viewModel.showsLoadedState()
         viewModel.refreshNewsArticles()
         viewModel.refreshNewsArticles()
         #expect(viewModel.isRefreshing)
+        refreshGate.open()
         await viewModel.showsRefreshFinishedState()
         #expect(newsRepository.loadCount == 2)
     }
@@ -201,6 +199,89 @@ final class FailingRefreshNewsRepository: NewsRepository, @unchecked Sendable {
             return articles
         }
         throw NewsLoadError.feedUnreachable
+    }
+}
+
+/// A one-shot gate holding a repository load in flight until the test
+/// opens it, so in-flight states can be observed deterministically
+/// (FR-04).
+///
+/// Opening the gate before the load waits on it is safe: the waiting
+/// load is then let through immediately.
+final class LoadGate: @unchecked Sendable {
+    /// Whether the gate lets loads through.
+    private var isOpen = false
+
+    /// The load currently waiting at the gate.
+    private var waitingLoad: CheckedContinuation<Void, Never>?
+
+    /// Keeps the calling load in flight until the gate is opened (FR-04).
+    func waitForOpening() async {
+        guard !isOpen else {
+            return
+        }
+        await withCheckedContinuation { continuation in
+            waitingLoad = continuation
+            if isOpen {
+                waitingLoad = nil
+                continuation.resume()
+            }
+        }
+    }
+
+    /// Lets the waiting load through; calling it twice is harmless (FR-04).
+    func open() {
+        isOpen = true
+        waitingLoad?.resume()
+        waitingLoad = nil
+    }
+}
+
+/// A repository whose selected loads can be held in flight through
+/// per-call gates, so in-flight states can be observed deterministically
+/// (FR-04).
+final class GatedNewsRepository: NewsRepository, @unchecked Sendable {
+    /// The articles the repository delivers.
+    private let articles: [NewsArticle]
+
+    /// The error the repository throws on every load, when set.
+    private let loadError: NewsLoadError?
+
+    /// The gates holding the individual loads in flight.
+    private var loadGates: [Int: LoadGate] = [:]
+
+    /// The number of `loadNewsArticles` calls.
+    private(set) var loadCount = 0
+
+    /// Creates the repository with a fixed article list.
+    ///
+    /// - Parameters:
+    ///   - articles: The articles to deliver.
+    ///   - loadError: Error to throw on every load, or nil for success.
+    init(articles: [NewsArticle] = [], loadError: NewsLoadError? = nil) {
+        self.articles = articles
+        self.loadError = loadError
+    }
+
+    /// The gate keeping the given `loadNewsArticles` call in flight (FR-04).
+    ///
+    /// - Parameter callNumber: The call number to hold in flight.
+    func gate(forCall callNumber: Int) -> LoadGate {
+        let gate = LoadGate()
+        loadGates[callNumber] = gate
+        return gate
+    }
+
+    /// All available news items, newest first.
+    func loadNewsArticles() async throws -> [NewsArticle] {
+        loadCount += 1
+        if let gate = loadGates[loadCount] {
+            await gate.waitForOpening()
+        }
+        if let loadError {
+            throw loadError
+        }
+        return articles
     }
 }
 
