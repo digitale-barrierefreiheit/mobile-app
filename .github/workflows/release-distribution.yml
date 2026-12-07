@@ -80,7 +80,7 @@ jobs:
 
       - name: Upload release AAB
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: android-release-${{ steps.version.outputs.name }}
           path: android/app/build/outputs/bundle/release/app-release.aab
@@ -150,7 +150,7 @@ jobs:
             test
 
       - name: Upload test result bundle with coverage
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         if: always()
         with:
           name: ios-test-results
@@ -297,7 +297,7 @@ jobs:
 
       - name: Upload release IPA
         if: steps.appstoreconnect.outputs.available == 'true'
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: ios-release-${{ steps.version.outputs.name }}
           path: ios/build/export/*.ipa

@@ -40,7 +40,7 @@ jobs:
           echo "name=${version}-${GITHUB_SHA:0:7}" >> "$GITHUB_OUTPUT"
 
       - name: Upload development APK
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: android-dev-${{ steps.version.outputs.name }}
           path: android/app/build/outputs/apk/debug/app-debug.apk
@@ -80,7 +80,7 @@ jobs:
             test
 
       - name: Upload test result bundle with coverage
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         if: always()
         with:
           name: ios-test-results
@@ -237,7 +237,7 @@ jobs:
 
       - name: Upload snapshot IPA
         if: steps.appstoreconnect.outputs.available == 'true'
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: ios-dev-${{ steps.version.outputs.name }}
           path: ios/build/export/*.ipa
