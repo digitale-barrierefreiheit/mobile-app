@@ -161,3 +161,47 @@ Ergebnis: bestanden
 
 bestanden (mit dem dokumentierten Folgeauftrag: Compose-Testregeln von v1 auf
 das v2-API migrieren, sobald Compose 2.x es erfordert).
+
+## Nachtrag (07.12.2026) — iOS-27-UI-Test-Fehler und Fix
+
+Die ersten `xcode-27`-CI-Läufe (D-41) schlugen an zwei `NewsFlowUITests`-
+Tests fehl (`testOpeningANewsItemShowsTheDetail`,
+`testLinkedOriginalIsLabeledWithItsDestination`), während derselbe App-Code
+am selben Tag auf iOS 26.5 grün war. Lokale Reproduktion auf dem iOS-27.2-
+Simulator (07.12.2026) mit einem temporären Accessibility-Dump ergab: Das
+iOS-27-SDK nummeriert das `XCUIElementType`-Enum neu und führt den neuen
+Typ `XCUIElementTypeLink` ein — ein SwiftUI-`Link` wird auf iOS 27 als
+Link-Element statt als Button in den Accessibility-Baum gelegt. Der Link
+war im Dump unter seinem vollen Label („Original öffnen: …") sichtbar,
+aber nicht über `application.buttons` auffindbar.
+
+Fix (Commit `ded4c9d`): `NewsFlowUITests` sucht den Original-Link jetzt
+über sein Label (`descendants(matching: .any)` + `label BEGINSWITH`),
+typunabhängig; dokumentiert als D-43. Verifiziert lokal auf iOS 27.2
+(3/3 grün) und iOS 26.5 (3/3 grün). Die App selbst ist nicht betroffen;
+ihre Accessibility verbessert sich auf iOS 27 sogar (Link-Semantik für
+VoiceOver).
+
+Rolle: iOS-Spezialist:in (Nachtrag)
+Befunde:
+  - [Minor, behoben] `XCUIElementTypeLink` ist eine Accessibility-
+    Verbesserung der Plattform (VoiceOver meldet den Elementtyp „Link"
+    statt „Button"). Der UI-Test wurde an das geänderte Element-Mapping
+    angepasst; die App-Labels bleiben unverändert.
+Ergebnis: bestanden
+
+Rolle: Qualitätsingenieur:in (Nachtrag)
+Befunde:
+  - [Major, behoben] Der Fehler war auf dem `xcode-27`-Runner
+    deterministisch (beide iOS-Läufe fehlidentisch, App-Code grün auf
+    iOS 26.5). Reproduziert, Ursache nachgewiesen (Accessibility-Dump),
+    Fix auf beiden Runzeiten verifiziert; `NewsFlowUITests` ist
+    wiederhergestellt.
+Ergebnis: bestanden
+
+Rolle: Zugänglichkeits-Spezialist:in (Nachtrag)
+Befunde:
+  - [—] Keine App-Änderung; das geänderte Element-Mapping betrifft nur
+    den UI-Test. Die Label des Original-Links (Ziel-Host, „Original
+    öffnen: …") und die „nicht verlinkt"-Notiz bleiben unverändert.
+Ergebnis: bestanden
