@@ -102,7 +102,7 @@ dependencies {
     implementation("androidx.compose.material:material-icons-extended")
 
     testImplementation(composeBillOfMaterials)
-    testImplementation("org.junit.jupiter:junit-jupiter:5.14.4")
+    testImplementation("org.junit.jupiter:junit-jupiter:6.1.3")
     testImplementation("org.junit.vintage:junit-vintage-engine:6.1.3")
     testImplementation("org.jetbrains.kotlin:kotlin-test-junit5:2.5.0")
     testImplementation("app.cash.turbine:turbine:1.2.1")
