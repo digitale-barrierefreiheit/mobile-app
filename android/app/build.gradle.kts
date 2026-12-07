@@ -89,7 +89,7 @@ kotlin {
 }
 
 dependencies {
-    val composeBillOfMaterials = platform("androidx.compose:compose-bom:2026.11.01")
+    val composeBillOfMaterials = platform("androidx.compose:compose-bom:2026.12.00")
     coreLibraryDesugaring("com.android.tools:desugar_jdk_libs:2.1.5")
     implementation(composeBillOfMaterials)
     implementation("androidx.core:core-ktx:1.19.1")
@@ -104,7 +104,7 @@ dependencies {
     testImplementation(composeBillOfMaterials)
     testImplementation("org.junit.jupiter:junit-jupiter:5.14.4")
     testImplementation("org.junit.vintage:junit-vintage-engine:5.14.4")
-    testImplementation("org.jetbrains.kotlin:kotlin-test-junit5:2.4.21")
+    testImplementation("org.jetbrains.kotlin:kotlin-test-junit5:2.5.0")
     testImplementation("app.cash.turbine:turbine:1.2.1")
     testImplementation("org.jetbrains.kotlinx:kotlinx-coroutines-test:1.11.0")
     testImplementation("org.robolectric:robolectric:4.18.1")

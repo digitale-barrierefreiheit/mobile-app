@@ -48,7 +48,7 @@ jobs:
 
   ios:
     name: iOS – checks + TestFlight snapshot
-    runs-on: macos-latest
+    runs-on: xcode-27
     timeout-minutes: 45
     environment: dev
     env:
