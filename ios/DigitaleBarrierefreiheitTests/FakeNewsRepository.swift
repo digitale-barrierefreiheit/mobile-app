@@ -21,10 +21,7 @@ final class FakeNewsRepository: NewsRepository, @unchecked Sendable {
     /// - Parameters:
     ///   - articles: The articles to deliver.
     ///   - loadError: Error to throw on every load, or nil for success.
-    init(
-        articles: [NewsArticle] = [],
-        loadError: NewsLoadError? = nil
-    ) {
+    init(articles: [NewsArticle] = [], loadError: NewsLoadError? = nil) {
         self.articles = articles
         self.loadError = loadError
     }
