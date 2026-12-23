@@ -122,6 +122,15 @@ Later on 23.12.2026, the commits of this branch were replaced by ones with the
 same files and shorter messages. The runs on GitHub name the old numbers:
 252b77f is now 3db7ee5, and 96bd4bf is now af00619.
 
+The run for the commit after them (51324110036, 9b9cf29) passed on Android. On
+iOS, all 118 unit tests and 27 of the 28 UI tests passed. The audit of the news
+list gave up after 25 seconds („Audit failed to complete in time“), because the
+simulator had only just started and was still busy; in the run before, it took
+less than three seconds. An audit that does not finish has checked nothing, so
+the test now asks for it again, at most three times. A barrier that it finds
+still fails the test at the first attempt. This change has not run on GitHub
+yet.
+
 iOS — before that, without a Mac, with Swift 6.4.3 on Linux. SwiftUI, UIKit
 and XCTest do not exist there, so hand-written stand-ins took their place:
 
@@ -137,12 +146,12 @@ The iOS targets of the Makefile — on Linux, with stand-ins for the commands of
 Apple, the list of simulators of the Mac on GitHub and the versions of make
 and sh that come with macOS (GNU Make 3.81, bash 3.2): 39 situations, for
 example the simulators of Xcode 27.1, no iPhone 17, no simulator at all,
-another simulator running or an Xcode that refuses the simulator.
+another simulator running or an Xcode that refuses the simulator. On
+23.12.2026, `make ios-run` also started the app on a Mac.
 
 **Not verified:**
 
 - Any real device.
-- The iOS targets of the Makefile on a Mac, since their change.
 - TalkBack, VoiceOver, Switch Access and Voice Access themselves.
 - The iOS app with a keyboard.
 
@@ -220,6 +229,9 @@ Befunde:
   - [—] Behoben: Auf einem langsamen Rechner von GitHub gaben Tests der
     iOS-App zu früh auf, weil sie auf die Uhr sahen. Jetzt zählen sie, wie
     oft sie nachgesehen haben (`StateWaiting`).
+  - [—] Behoben: Auf einem Simulator, der gerade erst gestartet war, wurde
+    die Prüfung der Barrierefreiheit von Xcode nicht fertig. Der Test fragt
+    jetzt bis zu dreimal. Gefundene Barrieren zählen sofort als Fehler.
   - [—] Behoben: Es fehlte ein Test dafür, dass eine veraltete Antwort des
     Systems die Entscheidung im Dialog nicht überschreibt.
   - [—] Behoben: Auf dem virtuellen Gerät fehlte der Ring um einen Titel beim
