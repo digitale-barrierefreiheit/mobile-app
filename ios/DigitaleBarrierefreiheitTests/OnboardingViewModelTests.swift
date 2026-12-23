@@ -291,17 +291,11 @@ struct OnboardingViewModelTests {
         #expect(viewModel.notificationConsentState == .granted)
     }
 
-    /// Waits until a condition holds or the deadline is over.
+    /// Waits until a condition holds, and reports when it never does.
     ///
     /// - Parameter condition: What the test waits for.
     private func waitUntil(_ condition: () -> Bool) async {
-        let deadline = ContinuousClock.now + .seconds(5)
-        while !condition() {
-            guard ContinuousClock.now < deadline else {
-                Issue.record("The expected state was not reached in time.")
-                return
-            }
-            try? await Task.sleep(for: .milliseconds(5))
-        }
+        let isFulfilled = await StateWaiting.waitUntil(condition)
+        #expect(isFulfilled, "The expected state has not appeared.")
     }
 }

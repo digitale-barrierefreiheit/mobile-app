@@ -35,6 +35,7 @@ final class FakeNewsRepository: NewsRepository, @unchecked Sendable {
     /// Holds a load in flight until the returned gate opens (FR-04).
     ///
     /// - Parameter loadNumber: The load to hold, counted from one.
+    @MainActor
     func gate(forLoad loadNumber: Int) -> LoadGate {
         let gate = LoadGate()
         loadGates[loadNumber] = gate

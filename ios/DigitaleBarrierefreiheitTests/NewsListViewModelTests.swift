@@ -214,13 +214,9 @@ private extension NewsListViewModel {
     ///
     /// - Parameter expectedStatus: The status to wait for.
     func reaches(_ expectedStatus: NewsListStatus) async {
-        let deadline = ContinuousClock.now + .seconds(5)
-        while status != expectedStatus {
-            guard ContinuousClock.now < deadline else {
-                Issue.record("The list stays \(status) instead of \(expectedStatus).")
-                return
-            }
-            try? await Task.sleep(for: .milliseconds(5))
+        let isReached = await StateWaiting.waitUntil { status == expectedStatus }
+        if !isReached {
+            Issue.record("The list stays \(status) instead of \(expectedStatus).")
         }
     }
 }

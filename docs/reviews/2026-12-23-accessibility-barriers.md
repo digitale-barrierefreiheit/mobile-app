@@ -99,6 +99,14 @@ Both apps — the CI on GitHub, run 51293947637 of 23.12.2026 for the commit
   news list, an article and the settings. It checks names, roles, the size of
   the touch targets and text that VoiceOver does not reach.
 
+A second run for the same commit (51301554358, to build a version for
+TestFlight) failed: 13 of the 118 unit tests of the iOS app gave up after five
+seconds, because the simulator on GitHub was several times slower than in the
+first run. The 28 UI tests passed again. The app was not the cause. The tests
+now count how often they have looked, instead of watching the clock
+(`StateWaiting`). On Linux, with a main thread as slow as on GitHub, the old
+tests failed in the same place and the new ones passed.
+
 iOS — before that, without a Mac, with Swift 6.4.3 on Linux. SwiftUI, UIKit
 and XCTest do not exist there, so hand-written stand-ins took their place:
 
@@ -106,7 +114,7 @@ and XCTest do not exist there, so hand-written stand-ins took their place:
 - 34 further checks of the screens against the stand-ins, which are not part
   of the repository: what VoiceOver would receive, and in which order.
 - SwiftLint without SourceKit: 0 errors, 19 warnings (38 before).
-- `project.pbxproj` was compared with the files: all 99 are listed once.
+- `project.pbxproj` was compared with the files: all 100 are listed once.
 - 31 planted bugs: the tests noticed 30. The last one cannot be seen with the
   stand-ins: whether an announcement gets lost when the list appears.
 
@@ -186,7 +194,10 @@ Befunde:
   - [—] Behoben: Die UI-Tests der iOS-App waren mit diesem Stand noch nie
     gelaufen. Am 23.12.2026 liefen alle 28 auf GitHub und waren grün.
   - [—] Behoben: Ein Test konnte bei einem Fehler endlos warten statt
-    fehlzuschlagen. `LoadGate` meldet das jetzt nach 10 Sekunden.
+    fehlzuschlagen. `LoadGate` meldet das jetzt und lässt ihn weiterlaufen.
+  - [—] Behoben: Auf einem langsamen Rechner von GitHub gaben Tests der
+    iOS-App zu früh auf, weil sie auf die Uhr sahen. Jetzt zählen sie, wie
+    oft sie nachgesehen haben (`StateWaiting`).
   - [—] Behoben: Es fehlte ein Test dafür, dass eine veraltete Antwort des
     Systems die Entscheidung im Dialog nicht überschreibt.
   - [—] Behoben: Auf dem virtuellen Gerät fehlte der Ring um einen Titel beim
