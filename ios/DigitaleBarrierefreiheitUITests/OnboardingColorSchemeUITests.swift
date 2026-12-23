@@ -32,6 +32,7 @@ final class OnboardingColorSchemeUITests: XCTestCase {
             UIScreen.main.traitCollection.userInterfaceStyle == .dark
         let explicitChoice = deviceIsDark ? "Hell" : "Dunkel"
         tapColorSchemeOption(explicitChoice)
+        keepPicture(of: "Einrichtung, \(explicitChoice)")
         let forcedBrightness = screenAverageBrightness()
 
         tapColorSchemeOption("Systemstandard")
