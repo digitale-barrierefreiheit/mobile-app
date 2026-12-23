@@ -13,8 +13,8 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
-import org.digitale_barrierefreiheit.mobile.app.core.theming.LocalBrandHighContrast
-import org.digitale_barrierefreiheit.mobile.app.core.theming.highContrastBorderWidth
+import org.digitale_barrierefreiheit.design.DbfTokens
+import org.digitale_barrierefreiheit.ui.theme.DbfTheme
 
 /**
  * The height of the top bar as long as its content is not taller, which
@@ -28,9 +28,9 @@ private val minimumTopBarHeight = 64.dp
  *
  * The bar of Material squeezes the title when text is very large, until
  * only two letters fit on a line. This bar puts the action below the
- * title instead when both do not fit side by side (AC-02b). In the
- * high-contrast variant a visible line separates it from the content
- * (AGENTS.md §4.2).
+ * title instead when both do not fit side by side (AC-02b). For people who
+ * want more contrast, a line separates it from the content (AGENTS.md
+ * §4.2).
  */
 @Composable
 fun BrandTopAppBar(
@@ -59,10 +59,10 @@ fun BrandTopAppBar(
             }
             action()
         }
-        if (LocalBrandHighContrast.current) {
+        if (DbfTheme.hasMoreContrast) {
             HorizontalDivider(
-                thickness = highContrastBorderWidth,
-                color = MaterialTheme.colorScheme.onSurface,
+                thickness = DbfTokens.Sizes.borderControl,
+                color = DbfTheme.colors.borderControl,
             )
         }
     }

@@ -12,7 +12,7 @@ import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.requestFocus
-import org.digitale_barrierefreiheit.mobile.app.core.theming.BrandColorPalette
+import org.digitale_barrierefreiheit.design.DbfColors
 import org.digitale_barrierefreiheit.mobile.app.presentation.onboarding.OnboardingScreen
 import org.digitale_barrierefreiheit.mobile.app.presentation.onboarding.OnboardingViewModel
 import org.digitale_barrierefreiheit.mobile.app.testsupport.FakeAppearanceSettingsRepository
@@ -130,7 +130,7 @@ class KeyboardReadingTest {
     private fun SemanticsNodeInteraction.hasFocusRing(): Boolean {
         val picture = captureToImage().toPixelMap()
         return (0 until picture.width).any { x ->
-            (0 until picture.height).any { y -> picture[x, y] == BrandColorPalette.brandYellow }
+            (0 until picture.height).any { y -> picture[x, y] == DbfColors.Light.focusOuter }
         }
     }
 }

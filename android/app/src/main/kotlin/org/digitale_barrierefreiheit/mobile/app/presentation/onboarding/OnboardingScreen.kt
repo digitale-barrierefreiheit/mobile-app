@@ -51,6 +51,7 @@ import org.digitale_barrierefreiheit.mobile.app.presentation.components.BrandTex
 import org.digitale_barrierefreiheit.mobile.app.presentation.components.BrandTopAppBar
 import org.digitale_barrierefreiheit.mobile.app.presentation.components.StatusMessage
 import org.digitale_barrierefreiheit.mobile.app.presentation.components.keyboardStop
+import org.digitale_barrierefreiheit.ui.theme.DbfTheme
 
 /**
  * The onboarding workflow (FR-02, FR-03).
@@ -266,10 +267,11 @@ private fun OnboardingStepTitle(
                 step.ordinal + 1,
                 OnboardingStep.entries.size,
             ),
-            style = MaterialTheme.typography.bodyMedium,
+            style = MaterialTheme.typography.bodySmall,
         )
         Text(
             text = stringResource(id = stepTitle(step)),
+            color = DbfTheme.colors.heading,
             style = MaterialTheme.typography.headlineSmall,
         )
     }

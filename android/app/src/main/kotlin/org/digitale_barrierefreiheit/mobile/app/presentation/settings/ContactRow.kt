@@ -15,6 +15,7 @@ import org.digitale_barrierefreiheit.mobile.app.presentation.components.AddressT
 import org.digitale_barrierefreiheit.mobile.app.presentation.components.ExternalAddressLink
 import org.digitale_barrierefreiheit.mobile.app.presentation.components.minimumButtonTargetHeight
 import org.digitale_barrierefreiheit.mobile.app.presentation.components.withRoomForFocusRing
+import org.digitale_barrierefreiheit.ui.theme.DbfTheme
 
 /**
  * A mail address or phone number that the person can press instead of
@@ -65,7 +66,7 @@ internal fun ContactRow(
             AddressText(
                 text = value,
                 style = MaterialTheme.typography.bodyLarge,
-                color = MaterialTheme.colorScheme.primary,
+                color = DbfTheme.colors.link,
                 textDecoration = TextDecoration.Underline,
             )
         }

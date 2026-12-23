@@ -6,9 +6,11 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.TextStyle
+import org.digitale_barrierefreiheit.ui.theme.DbfTheme
 
 /**
- * A heading that screen readers offer as a heading (AGENTS.md §7.1).
+ * A heading in the color of headings that screen readers offer as a
+ * heading (AGENTS.md §7.1).
  *
  * Large text alone only shows a heading to people who see it. With the
  * heading semantics, people who use TalkBack can jump from one heading to
@@ -22,7 +24,8 @@ fun HeadingText(
 ) {
     Text(
         text = text,
-        style = style,
         modifier = modifier.semantics { heading() },
+        color = DbfTheme.colors.heading,
+        style = style,
     )
 }

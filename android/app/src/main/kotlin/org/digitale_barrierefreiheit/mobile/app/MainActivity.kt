@@ -6,15 +6,13 @@ import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.core.splashscreen.SplashScreen
 import org.digitale_barrierefreiheit.mobile.app.core.GermanLanguage
-import org.digitale_barrierefreiheit.mobile.app.core.theming.BrandTheme
 import org.digitale_barrierefreiheit.mobile.app.presentation.app.RootScreen
 
 /**
  * The single activity of the app.
  *
  * Installs the official splash screen (FR-01) and composes the root
- * screen inside the brand theme. The navigation state machine takes over
- * after the splash phase.
+ * screen. The navigation state machine takes over after the splash phase.
  */
 class MainActivity : ComponentActivity() {
 
@@ -37,10 +35,6 @@ class MainActivity : ComponentActivity() {
         val appDependencies =
             (application as DigitaleBarrierefreiheitApplication).dependencies
         splashScreen.setKeepOnScreenCondition { false }
-        setContent {
-            BrandTheme {
-                RootScreen(appDependencies = appDependencies)
-            }
-        }
+        setContent { RootScreen(appDependencies = appDependencies) }
     }
 }

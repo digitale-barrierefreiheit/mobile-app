@@ -1,12 +1,12 @@
 package org.digitale_barrierefreiheit.mobile.app.presentation.news
 
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
-import androidx.compose.material3.CardElevation
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -15,11 +15,11 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.onClick
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
+import org.digitale_barrierefreiheit.design.DbfTokens
 import org.digitale_barrierefreiheit.mobile.app.R
 import org.digitale_barrierefreiheit.mobile.app.core.NewsDateFormatter
-import org.digitale_barrierefreiheit.mobile.app.core.theming.LocalBrandBorder
-import org.digitale_barrierefreiheit.mobile.app.core.theming.LocalBrandHighContrast
 import org.digitale_barrierefreiheit.mobile.app.domain.model.NewsArticle
+import org.digitale_barrierefreiheit.ui.theme.DbfTheme
 
 /**
  * One news item, rendered as a card that opens its article (FR-04, D-21).
@@ -28,6 +28,9 @@ import org.digitale_barrierefreiheit.mobile.app.domain.model.NewsArticle
  * the date and the teaser and keeps the action of the card, so TalkBack,
  * Switch Access and Voice Access can open the article (FR-07, AC-04). The
  * semantics only add what happens when the card is pressed.
+ *
+ * The card is flat in every state and shows its edge with a line, because
+ * the design system has no blurred shadows (AGENTS.md §4.2).
  */
 @Composable
 internal fun NewsListItem(
@@ -40,8 +43,8 @@ internal fun NewsListItem(
         modifier = Modifier
             .fillMaxWidth()
             .semantics { onClick(label = openLabel, action = null) },
-        elevation = newsCardElevation(),
-        border = LocalBrandBorder.current,
+        elevation = CardDefaults.cardElevation(hoveredElevation = 0.dp),
+        border = BorderStroke(DbfTokens.Sizes.borderHairline, DbfTheme.colors.border),
     ) {
         Column(
             modifier = Modifier.padding(16.dp),
@@ -53,7 +56,7 @@ internal fun NewsListItem(
             )
             Text(
                 text = NewsDateFormatter.format(newsArticle.publishedAt),
-                style = MaterialTheme.typography.bodyMedium,
+                style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
             Text(
@@ -63,20 +66,3 @@ internal fun NewsListItem(
         }
     }
 }
-
-/**
- * The elevation of a news card; the high-contrast variant stays flat in
- * every state (AGENTS.md §4.2).
- */
-@Composable
-private fun newsCardElevation(): CardElevation =
-    if (LocalBrandHighContrast.current) {
-        CardDefaults.cardElevation(
-            defaultElevation = 0.dp,
-            pressedElevation = 0.dp,
-            focusedElevation = 0.dp,
-            hoveredElevation = 0.dp,
-        )
-    } else {
-        CardDefaults.cardElevation()
-    }

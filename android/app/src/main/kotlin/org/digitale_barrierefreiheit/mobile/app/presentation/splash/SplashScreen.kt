@@ -16,6 +16,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
@@ -32,6 +33,9 @@ import org.digitale_barrierefreiheit.mobile.app.R
  * Shows the brand logo and a subtle indeterminate progress indication
  * (Android variant per FR-01) and hands over to the next logical screen
  * as soon as the view model is ready (AC-01, AC-02).
+ *
+ * The progress bar has no track, because Material would give it the same
+ * color as the moving bar.
  */
 @Composable
 fun SplashScreen(
@@ -79,6 +83,7 @@ fun SplashScreen(
                 modifier = Modifier
                     .fillMaxWidth(0.4f)
                     .padding(top = 24.dp),
+                trackColor = Color.Transparent,
             )
         }
     }

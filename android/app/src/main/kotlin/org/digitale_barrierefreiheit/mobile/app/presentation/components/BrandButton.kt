@@ -4,14 +4,10 @@ import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Button
-import androidx.compose.material3.ButtonDefaults
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.dp
-import org.digitale_barrierefreiheit.mobile.app.core.theming.LocalBrandBorder
-import org.digitale_barrierefreiheit.mobile.app.core.theming.hasShortLines
 
 /**
  * The app's default touch target height (AGENTS.md §4.4, §7.4).
@@ -32,6 +28,12 @@ internal val minimumButtonTargetHeight = 56.dp
 internal val brandButtonShape = RoundedCornerShape(minimumButtonTargetHeight / 2)
 
 /**
+ * The text scale from which a line on a phone has room for only about
+ * twenty letters, so many German words do not fit on it.
+ */
+private const val SCALE_WITH_SHORT_LINES = 1.75f
+
+/**
  * The space between the label and the edges of a button, which is the one
  * of Material.
  */
@@ -45,11 +47,7 @@ private val shortLineButtonPadding = PaddingValues(horizontal = 16.dp, vertical 
 
 /**
  * A filled Material button with the app's default touch target
- * (AGENTS.md §4.4) and the border of the active variant (AGENTS.md §4.2).
- *
- * Every prominent action of the app uses this button, so the target size,
- * the colors and the border are single theme-level decisions instead of
- * per-view conditionals.
+ * (AGENTS.md §4.4), which every prominent action of the app uses.
  */
 @Composable
 fun BrandButton(
@@ -63,14 +61,17 @@ fun BrandButton(
         modifier = modifier.heightIn(min = minimumButtonTargetHeight),
         enabled = enabled,
         shape = brandButtonShape,
-        colors = ButtonDefaults.buttonColors(
-            containerColor = MaterialTheme.colorScheme.primaryContainer,
-            contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
-        ),
-        border = LocalBrandBorder.current,
-        contentPadding =
-            if (hasShortLines(LocalDensity.current.fontScale)) shortLineButtonPadding else usualButtonPadding,
+        contentPadding = buttonPadding(),
     ) {
         content()
     }
+}
+
+/**
+ * The space around the label of a button at the current text size.
+ */
+@Composable
+private fun buttonPadding(): PaddingValues {
+    val hasShortLines = LocalDensity.current.fontScale >= SCALE_WITH_SHORT_LINES
+    return if (hasShortLines) shortLineButtonPadding else usualButtonPadding
 }

@@ -20,10 +20,10 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import org.digitale_barrierefreiheit.design.DbfTokens
 import org.digitale_barrierefreiheit.mobile.app.R
-import org.digitale_barrierefreiheit.mobile.app.core.theming.LocalBrandBorder
+import org.digitale_barrierefreiheit.ui.theme.DbfTheme
 
 /**
  * The smallest size of a label, which it only takes when the text of the
@@ -36,7 +36,7 @@ private val smallestLabelSize = 12.dp
  * AGENTS.md §4.4).
  *
  * The selected section is recognizable without color: a filled shape lies
- * behind its symbol and its label is bold (AGENTS.md §7.5).
+ * behind its symbol and its label is semibold (AGENTS.md §7.5).
  */
 @Composable
 internal fun MainNavigationBar(
@@ -44,12 +44,10 @@ internal fun MainNavigationBar(
     onSectionSelected: (MainSection) -> Unit,
 ) {
     Column {
-        LocalBrandBorder.current?.let { border ->
-            HorizontalDivider(
-                thickness = border.width,
-                color = MaterialTheme.colorScheme.outline,
-            )
-        }
+        HorizontalDivider(
+            thickness = DbfTokens.Sizes.borderHairline,
+            color = DbfTheme.colors.border,
+        )
         NavigationBar {
             MainSection.entries.forEach { section ->
                 NavigationBarItem(
@@ -74,33 +72,34 @@ internal fun MainNavigationBar(
  */
 @Composable
 private fun SectionLabel(section: MainSection, isSelected: Boolean) {
-    val largestSize = MaterialTheme.typography.labelMedium.fontSize
+    val typography = MaterialTheme.typography
+    val style = if (isSelected) typography.labelMedium else typography.bodySmall
     val smallestSize = with(LocalDensity.current) { smallestLabelSize.toSp() }
     Text(
         text = stringResource(id = sectionTitle(section)),
         modifier = Modifier.padding(horizontal = 4.dp),
-        fontWeight = if (isSelected) FontWeight.Bold else null,
         maxLines = 1,
         autoSize = TextAutoSize.StepBased(
-            minFontSize = if (smallestSize < largestSize) smallestSize else largestSize,
-            maxFontSize = largestSize,
+            minFontSize = if (smallestSize < style.fontSize) smallestSize else style.fontSize,
+            maxFontSize = style.fontSize,
         ),
+        style = style,
     )
 }
 
 /**
- * The colors of the sections, all with at least 4.5:1 to the bar
- * (AGENTS.md §4.1).
+ * The colors of the sections, which are those of the navigation in the
+ * design system (AGENTS.md §4.1).
  */
 @Composable
 private fun sectionColors(): NavigationBarItemColors {
-    val colorScheme = MaterialTheme.colorScheme
+    val colors = DbfTheme.colors
     return NavigationBarItemDefaults.colors(
-        selectedIconColor = colorScheme.onPrimary,
-        selectedTextColor = colorScheme.onSurface,
-        indicatorColor = colorScheme.primary,
-        unselectedIconColor = colorScheme.onSurfaceVariant,
-        unselectedTextColor = colorScheme.onSurfaceVariant,
+        selectedIconColor = colors.onSelected,
+        selectedTextColor = colors.text,
+        indicatorColor = colors.selected,
+        unselectedIconColor = colors.text,
+        unselectedTextColor = colors.text,
     )
 }
 

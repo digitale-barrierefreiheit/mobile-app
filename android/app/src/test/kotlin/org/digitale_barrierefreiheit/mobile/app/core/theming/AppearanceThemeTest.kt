@@ -5,21 +5,23 @@ import android.graphics.drawable.ColorDrawable
 import android.view.Window
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
 import androidx.core.view.WindowInsetsControllerCompat
+import org.digitale_barrierefreiheit.design.DbfColors
 import org.digitale_barrierefreiheit.mobile.app.domain.model.AppearanceSettings
 import org.digitale_barrierefreiheit.mobile.app.domain.model.ColorSchemeMode
 import org.digitale_barrierefreiheit.mobile.app.domain.model.TextSizeLevel
 import org.digitale_barrierefreiheit.mobile.app.domain.model.VisualStyle
+import org.digitale_barrierefreiheit.mobile.app.testsupport.AppLook
 import org.digitale_barrierefreiheit.mobile.app.testsupport.TestActivity
+import org.digitale_barrierefreiheit.mobile.app.testsupport.looksFor
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertSame
 import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
@@ -36,56 +38,61 @@ import org.robolectric.annotation.Config
 @Config(sdk = [34], qualifiers = "w360dp-h640dp")
 class AppearanceThemeTest {
 
+    /** Hosts the theme. */
     @get:Rule
     val composeRule = createAndroidComposeRule(activityClass = TestActivity::class.java)
 
     @Test
-    fun should_apply_the_normal_light_variant_for_light_settings() {
-        val observed = observeThemeFor(
-            AppearanceSettings(colorSchemeMode = ColorSchemeMode.Light),
-        )
-        assertEquals(BrandColorPalette.surfaceLight, observed.background)
-        assertEquals(BrandColorPalette.onLightPrimary, observed.onBackground)
-        assertFalse(observed.highContrast)
+    fun should_show_the_usual_light_colors_for_light_settings() {
+        val look = lookFor(AppearanceSettings(colorSchemeMode = ColorSchemeMode.Light))
+        assertSame(DbfColors.Light, look.colors)
+        assertFalse(look.hasMoreContrast)
     }
 
     @Test
-    fun should_apply_the_normal_dark_variant_for_dark_settings() {
-        val observed = observeThemeFor(
-            AppearanceSettings(colorSchemeMode = ColorSchemeMode.Dark),
-        )
-        assertEquals(BrandColorPalette.surfaceDark, observed.background)
-        assertEquals(BrandColorPalette.onDarkPrimary, observed.onBackground)
-        assertFalse(observed.highContrast)
+    fun should_show_the_usual_dark_colors_for_dark_settings() {
+        val look = lookFor(AppearanceSettings(colorSchemeMode = ColorSchemeMode.Dark))
+        assertSame(DbfColors.Dark, look.colors)
+        assertFalse(look.hasMoreContrast)
     }
 
     @Test
-    fun should_apply_the_high_contrast_dark_variant_for_high_contrast_settings() {
-        val observed = observeThemeFor(
-            AppearanceSettings(
-                colorSchemeMode = ColorSchemeMode.Dark,
-                visualStyle = VisualStyle.HighContrast,
-            ),
-        )
-        assertEquals(BrandColorPalette.surfaceBlack, observed.background)
-        assertEquals(BrandColorPalette.surfaceLight, observed.onBackground)
-        assertEquals(BrandColorPalette.brandMagentaBright, observed.primary)
-        assertTrue(observed.highContrast)
+    @Config(qualifiers = "night")
+    fun should_follow_the_dark_mode_of_the_device_without_a_choice_in_the_app() {
+        val look = lookFor(AppearanceSettings(colorSchemeMode = ColorSchemeMode.SystemDefault))
+        assertSame(DbfColors.Dark, look.colors)
     }
 
     @Test
-    fun should_apply_high_contrast_when_the_device_asks_for_more_contrast() {
+    @Config(qualifiers = "night")
+    fun should_stay_light_on_a_dark_device_when_the_person_has_chosen_light() {
+        val look = lookFor(AppearanceSettings(colorSchemeMode = ColorSchemeMode.Light))
+        assertSame(DbfColors.Light, look.colors)
+    }
+
+    @Test
+    fun should_show_stronger_colors_for_high_contrast_settings() {
+        val light = AppearanceSettings(ColorSchemeMode.Light, visualStyle = VisualStyle.HighContrast)
+        val (lightLook, darkLook) =
+            composeRule.looksFor(listOf(light, light.copy(colorSchemeMode = ColorSchemeMode.Dark)))
+        assertSame(DbfColors.LightMoreContrast, lightLook.colors)
+        assertSame(DbfColors.DarkMoreContrast, darkLook.colors)
+        assertTrue(lightLook.hasMoreContrast)
+    }
+
+    @Test
+    fun should_show_stronger_colors_when_the_device_asks_for_more_contrast() {
         shadowOf(uiModeManager()).setContrast(1.0f)
-        val observed = observeThemeFor(AppearanceSettings(colorSchemeMode = ColorSchemeMode.Dark))
-        assertTrue(observed.highContrast)
-        assertEquals(BrandColorPalette.surfaceBlack, observed.background)
+        val look = lookFor(AppearanceSettings(colorSchemeMode = ColorSchemeMode.Dark))
+        assertSame(DbfColors.DarkMoreContrast, look.colors)
+        assertTrue(look.hasMoreContrast)
     }
 
     @Test
     @Config(sdk = [26])
-    fun should_keep_the_normal_variant_on_devices_without_a_contrast_setting() {
-        val observed = observeThemeFor(AppearanceSettings(colorSchemeMode = ColorSchemeMode.Light))
-        assertFalse(observed.highContrast)
+    fun should_show_the_usual_colors_on_devices_without_a_contrast_setting() {
+        val look = lookFor(AppearanceSettings(colorSchemeMode = ColorSchemeMode.Light))
+        assertSame(DbfColors.Light, look.colors)
     }
 
     @Test
@@ -114,19 +121,21 @@ class AppearanceThemeTest {
     }
 
     @Test
-    fun should_align_the_system_navigation_bar_with_a_dark_theme() {
+    fun should_give_the_system_bars_the_look_of_a_dark_screen() {
         val window = windowFor(AppearanceSettings(colorSchemeMode = ColorSchemeMode.Dark))
         val controller = WindowInsetsControllerCompat(window, window.decorView)
+        assertFalse(controller.isAppearanceLightStatusBars)
         assertFalse(controller.isAppearanceLightNavigationBars)
-        assertEquals(BrandColorPalette.surfaceDark.toArgb(), window.navigationBarColor)
+        assertEquals(DbfColors.Dark.background.toArgb(), window.navigationBarColor)
     }
 
     @Test
-    fun should_align_the_system_navigation_bar_with_a_light_theme() {
+    fun should_give_the_system_bars_the_look_of_a_light_screen() {
         val window = windowFor(AppearanceSettings(colorSchemeMode = ColorSchemeMode.Light))
         val controller = WindowInsetsControllerCompat(window, window.decorView)
+        assertTrue(controller.isAppearanceLightStatusBars)
         assertTrue(controller.isAppearanceLightNavigationBars)
-        assertEquals(BrandColorPalette.surfaceLight.toArgb(), window.navigationBarColor)
+        assertEquals(DbfColors.Light.background.toArgb(), window.navigationBarColor)
     }
 
     @Test
@@ -138,12 +147,16 @@ class AppearanceThemeTest {
             ),
         )
         val windowBackground = window.decorView.background as ColorDrawable
-        assertEquals(BrandColorPalette.surfaceBlack.toArgb(), windowBackground.color)
+        assertEquals(DbfColors.DarkMoreContrast.background.toArgb(), windowBackground.color)
     }
 
     /** The service that knows the contrast setting of the device. */
     private fun uiModeManager(): UiModeManager =
         composeRule.activity.getSystemService(UiModeManager::class.java)
+
+    /** What the screens look like when the person has chosen [settings]. */
+    private fun lookFor(settings: AppearanceSettings): AppLook =
+        composeRule.looksFor(listOf(settings)).single()
 
     /**
      * Composes [AppearanceTheme] with [settings] on the test activity and
@@ -157,39 +170,5 @@ class AppearanceThemeTest {
         }
         composeRule.waitForIdle()
         return composeRule.activity.window
-    }
-
-    /**
-     * The theme tokens observed inside [AppearanceTheme] for [settings].
-     */
-    private data class ObservedTheme(
-        val background: Color,
-        val onBackground: Color,
-        val primary: Color,
-        val highContrast: Boolean,
-    )
-
-    /**
-     * Composes [AppearanceTheme] with [settings] and captures the tokens
-     * of the provided theme.
-     */
-    private fun observeThemeFor(settings: AppearanceSettings): ObservedTheme {
-        var observed: ObservedTheme? = null
-        composeRule.setContent {
-            AppearanceTheme(appearanceSettings = settings) {
-                val colorScheme = MaterialTheme.colorScheme
-                val highContrast = LocalBrandHighContrast.current
-                LaunchedEffect(colorScheme.background, highContrast) {
-                    observed = ObservedTheme(
-                        background = colorScheme.background,
-                        onBackground = colorScheme.onBackground,
-                        primary = colorScheme.primary,
-                        highContrast = highContrast,
-                    )
-                }
-            }
-        }
-        composeRule.waitForIdle()
-        return requireNotNull(observed) { "the theme was not observed in the composition" }
     }
 }

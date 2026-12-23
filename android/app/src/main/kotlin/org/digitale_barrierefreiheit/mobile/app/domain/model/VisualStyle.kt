@@ -1,11 +1,11 @@
 package org.digitale_barrierefreiheit.mobile.app.domain.model
 
 /**
- * Design variant of the app (AGENTS.md §4.2).
+ * How strong the colors of the app are (AGENTS.md §4.2).
  *
- * [Normal] keeps the standard visual language (shadows, accents).
- * [HighContrast] switches to a flat variant without shadows, gradients or
- * other effects, using the strongest token pairs.
+ * [Normal] shows the usual colors, or the stronger ones if the person has
+ * asked the device for more contrast. [HighContrast] always shows the
+ * stronger colors, with more lines around elements.
  */
 enum class VisualStyle {
 

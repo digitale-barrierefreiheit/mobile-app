@@ -16,7 +16,7 @@ import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.unit.roundToIntRect
-import org.digitale_barrierefreiheit.mobile.app.core.theming.BrandColorPalette
+import org.digitale_barrierefreiheit.design.DbfColors
 import org.digitale_barrierefreiheit.mobile.app.testsupport.DeviceFontScale
 import org.digitale_barrierefreiheit.mobile.app.testsupport.MainScreenScenario
 import org.digitale_barrierefreiheit.mobile.app.testsupport.TestActivity
@@ -119,7 +119,7 @@ class LargestTextTest {
         val button = composeRule.onNode(hasLinkLabel).performScrollTo()
         val label = composeRule.onNode(hasLinkLabel, useUnmergedTree = true)
         assertTrue("the label must need several lines", label.textLayout().lineCount > 1)
-        assertEquals(setOf(BrandColorPalette.brandMagentaDeep), button.colorsAtCornersOf(label))
+        assertEquals(setOf(DbfColors.Light.action), button.colorsAtCornersOf(label))
     }
 
     @Test

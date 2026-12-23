@@ -29,9 +29,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
-import org.digitale_barrierefreiheit.mobile.app.core.theming.LocalBrandBorder
-import org.digitale_barrierefreiheit.mobile.app.core.theming.LocalBrandHighContrast
-import org.digitale_barrierefreiheit.mobile.app.core.theming.asGermanTitle
+import org.digitale_barrierefreiheit.design.DbfTokens
+import org.digitale_barrierefreiheit.ui.theme.DbfTheme
 
 /**
  * A list of mutually exclusive appearance options (FR-02, FR-05).
@@ -40,8 +39,8 @@ import org.digitale_barrierefreiheit.mobile.app.core.theming.asGermanTitle
  * tells screen readers the role, the position in the group and whether an
  * option is selected, also at the moment when the selection changes
  * (AGENTS.md §7.5). For everybody else the filled symbol shows the
- * selection, never color alone. The high-contrast variant draws a visible
- * border around each row (AGENTS.md §4.2).
+ * selection, never color alone. For people who want more contrast, each
+ * row has a visible border (AGENTS.md §4.2).
  *
  * @param options the choices from top to bottom.
  * @param selectedIdentifier the identifier of the chosen option.
@@ -116,7 +115,7 @@ private fun AppearanceOptionText(option: AppearanceOption) {
     Column {
         Text(
             text = option.title,
-            style = MaterialTheme.typography.bodyLarge.asGermanTitle(),
+            style = MaterialTheme.typography.bodyLarge,
         )
         if (option.description.isNotBlank()) {
             Text(
@@ -150,11 +149,11 @@ private fun Modifier.staysInView(isActive: Boolean): Modifier {
 }
 
 /**
- * The border around an option row, which only the high-contrast variant
- * has (AGENTS.md §4.2).
+ * The border around an option row, which only appears for people who want
+ * more contrast (AGENTS.md §4.2).
  */
 @Composable
 private fun Modifier.optionBorder(): Modifier {
-    val border = LocalBrandBorder.current
-    return if (border != null && LocalBrandHighContrast.current) border(border) else this
+    if (!DbfTheme.hasMoreContrast) return this
+    return border(width = DbfTokens.Sizes.borderControl, color = DbfTheme.colors.borderControl)
 }

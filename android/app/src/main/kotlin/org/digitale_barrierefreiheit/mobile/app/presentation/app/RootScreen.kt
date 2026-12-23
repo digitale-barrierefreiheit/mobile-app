@@ -16,10 +16,10 @@ import org.digitale_barrierefreiheit.mobile.app.presentation.splash.SplashViewMo
 /**
  * The root screen composed by the main activity (AGENTS.md §5.1).
  *
- * Owns the navigation state machine and applies the brand theme with
- * the user's appearance settings: the color scheme, the app-level text
- * factor (multiplied on top of the system scale, AGENTS.md §4.3) and
- * the high-contrast variant (AGENTS.md §4.2).
+ * Owns the navigation state machine and applies the look of the design
+ * system with the user's appearance settings: the color scheme, the
+ * app-level text factor (multiplied on top of the system scale, AGENTS.md
+ * §4.3) and more contrast (AGENTS.md §4.2).
  *
  * During onboarding the theme is applied only once, by the onboarding
  * screen itself with the in-memory draft (FR-02, D-22); applying the
