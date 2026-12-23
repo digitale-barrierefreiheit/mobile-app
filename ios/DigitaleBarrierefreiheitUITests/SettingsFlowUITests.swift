@@ -44,6 +44,23 @@ final class SettingsFlowUITests: XCTestCase {
         XCTAssertFalse(application.buttons["Hell"].isSelected)
     }
 
+    /// „Hoher Kontrast“ takes effect at once: every row gets a border, so
+    /// that nobody needs spaces or colors to tell the rows apart (FR-05,
+    /// AC-05, AGENTS.md §4.2).
+    func testHighContrastShowsBordersAroundTheRows() {
+        application.buttons[UITestSupport.settingsTabLabel].tap()
+        let option = UITestSupport.buttons(containing: "Hoher Kontrast", in: application).firstMatch
+        UITestSupport.scroll(to: option, in: application)
+        XCTAssertFalse(RowBorder.isVisible(around: option))
+
+        option.tap()
+        XCTAssertTrue(option.isSelected)
+        XCTAssertTrue(
+            RowBorder.waitUntilVisible(around: option),
+            "the person must see at once that the app shows more contrast"
+        )
+    }
+
     /// Selecting a color scheme persists it: after a restart the
     /// selection is restored (FR-05, AC-05).
     func testChangingTheColorSchemePersistsAcrossRestart() {

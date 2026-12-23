@@ -30,7 +30,8 @@ struct AppLook {
     /// Shows a screen in the look of the app and reads what it gets.
     ///
     /// - Parameter settings: What the person has chosen.
-    /// - Throws: An error if the app has no window scene or shows nothing.
+    /// - Throws: An error if the app has no window scene or shows nothing,
+    ///   or if the screen never takes over the contrast of its window.
     init(for settings: AppearanceSettings) async throws {
         let scene = try await AppScene.find()
         let notes = SurroundingsNotes()
@@ -41,6 +42,8 @@ struct AppLook {
         window.isHidden = false
         window.layoutIfNeeded()
         window.updateTraitsIfNeeded()
+        let hasFollowedTheWindow = await StateWaiting.waitUntil { notes.haveTheContrast(of: window) }
+        try #require(hasFollowedTheWindow, "The screen never took over the contrast of its window.")
         surroundings = try #require(notes.surroundings)
         textSizeOfTheWindow = DynamicTypeSize(window.traitCollection.preferredContentSizeCategory)
         textSizeOfTheDevice = try #require(
@@ -55,6 +58,17 @@ struct AppLook {
 private final class SurroundingsNotes {
     /// The surroundings of the view; nil before it has appeared.
     var surroundings: EnvironmentValues?
+
+    /// Whether the view already knows the contrast of its window.
+    ///
+    /// The window hears of a choice first. The views in it only follow when
+    /// the screen is drawn the next time.
+    ///
+    /// - Parameter window: The window around the view.
+    func haveTheContrast(of window: UIWindow) -> Bool {
+        let windowHasMoreContrast = window.traitCollection.accessibilityContrast == .high
+        return surroundings?.hasMoreContrast == windowHasMoreContrast
+    }
 }
 
 /// A screen without content that notes down what it knows about its
