@@ -111,6 +111,22 @@ class OnboardingViewModel(
     }
 
     /**
+     * Reads the notification permission from the system again (FR-03).
+     *
+     * The person can change it in the system settings while the app waits
+     * in the background; without this, the step would keep saying that
+     * notifications are not allowed. An open system dialog is left alone,
+     * because it reports its result itself.
+     */
+    fun refreshNotificationConsentState() {
+        val knownState = mutableUiState.value.notificationConsentState
+        if (knownState == NotificationConsentState.RequestPending) return
+        mutableUiState.value = mutableUiState.value.copy(
+            notificationConsentState = resolvedConsentState(knownState),
+        )
+    }
+
+    /**
      * Ends the workflow without further questions (D-08): persists the
      * current draft and marks onboarding completed (AC-02a).
      */
@@ -162,16 +178,30 @@ class OnboardingViewModel(
      */
     private fun seedNotificationConsentState() {
         viewModelScope.launch {
-            val systemState = notificationPermissionRepository.readCurrentState()
             val persistedState = notificationConsentStateRepository.persistedConsentState()
-            val consentState = when (systemState) {
-                NotificationPermissionState.Granted -> NotificationConsentState.Granted
-                else -> persistedState ?: NotificationConsentState.NotRequested
-            }
-            if (consentState != mutableUiState.value.notificationConsentState) {
-                mutableUiState.value =
-                    mutableUiState.value.copy(notificationConsentState = consentState)
-            }
+            mutableUiState.value = mutableUiState.value.copy(
+                notificationConsentState = resolvedConsentState(
+                    knownState = persistedState ?: NotificationConsentState.NotRequested,
+                ),
+            )
+        }
+    }
+
+    /**
+     * The consent state that fits [knownState], the last decision the app
+     * knows of, and what the system allows right now.
+     *
+     * The system has the last word: a consent that the person has taken
+     * back in the system settings counts as not given.
+     */
+    private fun resolvedConsentState(
+        knownState: NotificationConsentState,
+    ): NotificationConsentState {
+        val systemState = notificationPermissionRepository.readCurrentState()
+        return when {
+            systemState == NotificationPermissionState.Granted -> NotificationConsentState.Granted
+            knownState == NotificationConsentState.Granted -> NotificationConsentState.Denied
+            else -> knownState
         }
     }
 

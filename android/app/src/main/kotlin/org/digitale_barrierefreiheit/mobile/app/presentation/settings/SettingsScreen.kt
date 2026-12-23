@@ -2,33 +2,32 @@ package org.digitale_barrierefreiheit.mobile.app.presentation.settings
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import org.digitale_barrierefreiheit.mobile.app.R
+import org.digitale_barrierefreiheit.mobile.app.domain.model.AppearanceSettings
 import org.digitale_barrierefreiheit.mobile.app.domain.model.ColorSchemeMode
 import org.digitale_barrierefreiheit.mobile.app.domain.model.TextSizeLevel
 import org.digitale_barrierefreiheit.mobile.app.domain.model.VisualStyle
+import org.digitale_barrierefreiheit.mobile.app.presentation.components.AddressText
 import org.digitale_barrierefreiheit.mobile.app.presentation.components.AppearanceOption
 import org.digitale_barrierefreiheit.mobile.app.presentation.components.AppearanceOptionList
 import org.digitale_barrierefreiheit.mobile.app.presentation.components.BrandButton
+import org.digitale_barrierefreiheit.mobile.app.presentation.components.BrandScreen
 import org.digitale_barrierefreiheit.mobile.app.presentation.components.BrandTopAppBar
+import org.digitale_barrierefreiheit.mobile.app.presentation.components.ExternalAddressLink
+import org.digitale_barrierefreiheit.mobile.app.presentation.components.HeadingText
 
 /**
  * The settings screen (FR-05).
@@ -40,35 +39,17 @@ import org.digitale_barrierefreiheit.mobile.app.presentation.components.BrandTop
 @Composable
 fun SettingsScreen(
     viewModel: SettingsViewModel,
-    onOpenExternalLink: (String) -> Boolean,
+    onOpenExternalAddress: (String) -> Boolean,
 ) {
     val appearanceSettings by viewModel.appearanceSettings.collectAsStateWithLifecycle()
-    var hasOpeningFailed by remember { mutableStateOf(false) }
-
-    Scaffold(
-        topBar = {
-            BrandTopAppBar(titleText = stringResource(id = R.string.settings_title))
-        },
-    ) { paddingValues ->
-        Column(
-            modifier = Modifier
-                .fillMaxSize()
-                .padding(paddingValues)
-                .verticalScroll(rememberScrollState())
-                .padding(horizontal = 16.dp),
-            verticalArrangement = Arrangement.spacedBy(24.dp),
-        ) {
-            AppearanceSection(viewModel = viewModel, appearanceSettings = appearanceSettings)
-            AppInfoSection()
-            OutboundLinksSection(
-                hasOpeningFailed = hasOpeningFailed,
-                onOpenExternalLink = { url ->
-                    if (!onOpenExternalLink(url)) {
-                        hasOpeningFailed = true
-                    }
-                },
-            )
-        }
+    val title = stringResource(id = R.string.settings_title)
+    BrandScreen(
+        spokenTitle = title,
+        topBar = { BrandTopAppBar(titleText = title) },
+    ) {
+        AppearanceSection(viewModel = viewModel, appearanceSettings = appearanceSettings)
+        AppInfoSection(onOpenExternalAddress = onOpenExternalAddress)
+        OutboundLinksSection(onOpenExternalAddress = onOpenExternalAddress)
     }
 }
 
@@ -78,28 +59,29 @@ fun SettingsScreen(
 @Composable
 private fun AppearanceSection(
     viewModel: SettingsViewModel,
-    appearanceSettings: org.digitale_barrierefreiheit.mobile.app.domain.model.AppearanceSettings,
+    appearanceSettings: AppearanceSettings,
 ) {
     Column(verticalArrangement = Arrangement.spacedBy(16.dp)) {
         SectionTitle(R.string.settings_appearance)
 
-        Text(text = stringResource(id = R.string.settings_color_scheme), style = MaterialTheme.typography.titleSmall)
+        SettingTitle(R.string.settings_color_scheme)
         AppearanceOptionList(
             options = colorSchemeOptions(),
             selectedIdentifier = appearanceSettings.colorSchemeMode.name,
             onOptionSelected = { viewModel.selectColorScheme(ColorSchemeMode.valueOf(it.identifier)) },
         )
 
-        Text(text = stringResource(id = R.string.settings_text_size), style = MaterialTheme.typography.titleSmall)
+        SettingTitle(R.string.settings_text_size)
         AppearanceOptionList(
             options = TextSizeLevel.entries.map { level ->
                 AppearanceOption(identifier = level.name, title = textLevelTitle(level))
             },
             selectedIdentifier = appearanceSettings.textSizeLevel.name,
             onOptionSelected = { viewModel.selectTextSize(TextSizeLevel.valueOf(it.identifier)) },
+            changesTextSize = true,
         )
 
-        Text(text = stringResource(id = R.string.settings_visual_style), style = MaterialTheme.typography.titleSmall)
+        SettingTitle(R.string.settings_visual_style)
         AppearanceOptionList(
             options = visualStyleOptions(),
             selectedIdentifier = appearanceSettings.visualStyle.name,
@@ -112,50 +94,80 @@ private fun AppearanceSection(
  * The app-info block: app name, version, association contact (FR-05).
  */
 @Composable
-private fun AppInfoSection() {
-    val context = LocalContext.current
+private fun AppInfoSection(onOpenExternalAddress: (String) -> Boolean) {
     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
         SectionTitle(R.string.settings_app_info)
-        InfoRow(label = stringResource(id = R.string.settings_app_name_label), value = stringResource(id = R.string.app_name))
-        InfoRow(label = stringResource(id = R.string.settings_version), value = appVersionName(context))
-        InfoRow(label = stringResource(id = R.string.settings_association), value = stringResource(id = R.string.settings_association_name))
-        InfoRow(label = stringResource(id = R.string.settings_email_label), value = stringResource(id = R.string.settings_association_email))
-        InfoRow(label = stringResource(id = R.string.settings_phone_label), value = stringResource(id = R.string.settings_association_phone))
+        InfoRow(
+            label = stringResource(id = R.string.settings_app_name_label),
+            value = stringResource(id = R.string.app_name),
+        )
+        InfoRow(
+            label = stringResource(id = R.string.settings_version),
+            value = appVersionName(LocalContext.current),
+        )
+        InfoRow(
+            label = stringResource(id = R.string.settings_association),
+            value = stringResource(id = R.string.settings_association_name),
+        )
+        AssociationContact(onOpenExternalAddress = onOpenExternalAddress)
     }
 }
 
 /**
- * The outbound links to the association website (FR-05).
- *
- * When the system cannot open a link, an actionable error is shown
- * instead of crashing (AGENTS.md §8).
+ * The mail address and the phone number of the association, both of which
+ * can be pressed (FR-05, D-51).
  */
 @Composable
-private fun OutboundLinksSection(
-    hasOpeningFailed: Boolean,
-    onOpenExternalLink: (String) -> Unit,
-) {
+private fun AssociationContact(onOpenExternalAddress: (String) -> Boolean) {
+    val mailAddress = stringResource(id = R.string.settings_association_email)
+    ContactRow(
+        label = stringResource(id = R.string.settings_email_label),
+        value = mailAddress,
+        address = AssociationAddress.MAIL,
+        actionLabel = stringResource(id = R.string.settings_email_action),
+        failureText = stringResource(id = R.string.settings_email_failed, mailAddress),
+        onOpenExternalAddress = onOpenExternalAddress,
+    )
+    val phoneNumber = stringResource(id = R.string.settings_association_phone)
+    ContactRow(
+        label = stringResource(id = R.string.settings_phone_label),
+        value = phoneNumber,
+        address = AssociationAddress.PHONE,
+        actionLabel = stringResource(id = R.string.settings_phone_action),
+        failureText = stringResource(id = R.string.settings_phone_failed, phoneNumber),
+        onOpenExternalAddress = onOpenExternalAddress,
+    )
+    Text(
+        text = stringResource(id = R.string.settings_association_phone_hours),
+        style = MaterialTheme.typography.bodyLarge,
+    )
+}
+
+/**
+ * The outbound links to the association website (FR-05).
+ */
+@Composable
+private fun OutboundLinksSection(onOpenExternalAddress: (String) -> Boolean) {
     Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
         SectionTitle(R.string.settings_links)
         OutboundLinkButton(
             label = stringResource(id = R.string.settings_link_association),
             destination = stringResource(id = R.string.settings_link_association_destination),
-        ) { onOpenExternalLink("https://www.digitale-barrierefreiheit.org/") }
+            address = AssociationAddress.WEBSITE,
+            onOpenExternalAddress = onOpenExternalAddress,
+        )
         OutboundLinkButton(
             label = stringResource(id = R.string.settings_link_knowledge),
             destination = stringResource(id = R.string.settings_link_knowledge_destination),
-        ) { onOpenExternalLink("https://www.digitale-barrierefreiheit.org/kb") }
+            address = AssociationAddress.KNOWLEDGE_BASE,
+            onOpenExternalAddress = onOpenExternalAddress,
+        )
         OutboundLinkButton(
             label = stringResource(id = R.string.settings_link_membership),
             destination = stringResource(id = R.string.settings_link_membership_destination),
-        ) { onOpenExternalLink("https://www.digitale-barrierefreiheit.org/files/mitgliedsantrag.pdf") }
-        if (hasOpeningFailed) {
-            Text(
-                text = stringResource(id = R.string.news_detail_open_failed),
-                style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
-        }
+            address = AssociationAddress.MEMBERSHIP_FORM,
+            onOpenExternalAddress = onOpenExternalAddress,
+        )
     }
 }
 
@@ -164,7 +176,7 @@ private fun OutboundLinksSection(
  */
 @Composable
 private fun SectionTitle(titleResId: Int) {
-    Text(
+    HeadingText(
         text = stringResource(id = titleResId),
         style = MaterialTheme.typography.headlineSmall,
         modifier = Modifier
@@ -174,11 +186,28 @@ private fun SectionTitle(titleResId: Int) {
 }
 
 /**
- * One label/value row of the app-info block.
+ * The heading above the options of one setting.
+ */
+@Composable
+private fun SettingTitle(titleResId: Int) {
+    HeadingText(
+        text = stringResource(id = titleResId),
+        style = MaterialTheme.typography.titleMedium,
+    )
+}
+
+/**
+ * One label/value pair of the app-info block.
+ *
+ * Screen readers speak both together. The value moves below the label
+ * when they do not fit side by side.
  */
 @Composable
 private fun InfoRow(label: String, value: String) {
-    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+    FlowRow(
+        modifier = Modifier.semantics(mergeDescendants = true) { },
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
+    ) {
         Text(
             text = label,
             style = MaterialTheme.typography.bodyLarge,
@@ -199,13 +228,17 @@ private fun InfoRow(label: String, value: String) {
 private fun OutboundLinkButton(
     label: String,
     destination: String,
-    onOpen: () -> Unit,
+    address: String,
+    onOpenExternalAddress: (String) -> Boolean,
 ) {
-    BrandButton(
-        onClick = onOpen,
-        modifier = Modifier.fillMaxWidth(),
-    ) {
-        Text(text = stringResource(id = R.string.settings_link_label, label, destination))
+    ExternalAddressLink(
+        address = address,
+        failureText = stringResource(id = R.string.link_open_failed, address),
+        onOpenExternalAddress = onOpenExternalAddress,
+    ) { onOpen ->
+        BrandButton(onClick = onOpen, modifier = Modifier.fillMaxWidth()) {
+            AddressText(text = stringResource(id = R.string.settings_link_label, label, destination))
+        }
     }
 }
 

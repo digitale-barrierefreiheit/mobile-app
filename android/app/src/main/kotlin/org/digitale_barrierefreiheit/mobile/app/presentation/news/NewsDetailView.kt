@@ -1,37 +1,30 @@
 package org.digitale_barrierefreiheit.mobile.app.presentation.news
 
-import android.content.ActivityNotFoundException
-import android.content.Context
-import android.content.Intent
-import android.net.Uri
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.verticalScroll
+import androidx.compose.foundation.layout.size
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.outlined.ArrowBack
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.unit.dp
+import androidx.core.net.toUri
 import org.digitale_barrierefreiheit.mobile.app.R
 import org.digitale_barrierefreiheit.mobile.app.core.NewsDateFormatter
 import org.digitale_barrierefreiheit.mobile.app.domain.model.NewsArticle
+import org.digitale_barrierefreiheit.mobile.app.presentation.components.AddressText
 import org.digitale_barrierefreiheit.mobile.app.presentation.components.BrandButton
+import org.digitale_barrierefreiheit.mobile.app.presentation.components.BrandScreen
 import org.digitale_barrierefreiheit.mobile.app.presentation.components.BrandTopAppBar
+import org.digitale_barrierefreiheit.mobile.app.presentation.components.ExternalAddressLink
+import org.digitale_barrierefreiheit.mobile.app.presentation.components.HeadingText
+import org.digitale_barrierefreiheit.mobile.app.presentation.components.minimumButtonTargetHeight
+
+/** The beginnings of the addresses that open in the browser. */
+private val websiteSchemes = setOf("http", "https")
 
 /**
  * The news detail screen (FR-04, D-21).
@@ -47,114 +40,103 @@ import org.digitale_barrierefreiheit.mobile.app.presentation.components.BrandTop
 fun NewsDetailView(
     newsArticle: NewsArticle,
     onBack: () -> Unit,
+    onOpenExternalAddress: (String) -> Boolean,
 ) {
-    val context = LocalContext.current
-    var hasOpeningFailed by remember { mutableStateOf(false) }
-
-    Scaffold(
+    BrandScreen(
+        spokenTitle = newsArticle.title,
         topBar = {
             BrandTopAppBar(
                 titleText = stringResource(id = R.string.news_detail_title),
-                navigationIcon = {
-                    IconButton(onClick = onBack) {
-                        Icon(
-                            imageVector = Icons.AutoMirrored.Outlined.ArrowBack,
-                            contentDescription = stringResource(id = R.string.news_detail_back),
-                        )
-                    }
-                },
+                navigationIcon = { BackButton(onBack = onBack) },
             )
         },
-    ) { paddingValues ->
-        Column(
-            modifier = Modifier
-                .fillMaxSize()
-                .padding(paddingValues)
-                .verticalScroll(rememberScrollState())
-                .padding(16.dp),
-            verticalArrangement = Arrangement.spacedBy(12.dp),
-        ) {
-            Text(
-                text = newsArticle.title,
-                style = MaterialTheme.typography.headlineMedium,
+    ) {
+        HeadingText(
+            text = newsArticle.title,
+            style = MaterialTheme.typography.headlineMedium,
+        )
+        Text(
+            text = NewsDateFormatter.format(newsArticle.publishedAt),
+            style = MaterialTheme.typography.bodyMedium,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+        Text(
+            text = newsArticle.body,
+            style = MaterialTheme.typography.bodyLarge,
+        )
+        OriginalArticle(
+            originalUrl = newsArticle.originalWebsite(),
+            onOpenExternalAddress = onOpenExternalAddress,
+        )
+    }
+}
+
+/**
+ * The arrow that leads back to the list.
+ */
+@Composable
+private fun BackButton(onBack: () -> Unit) {
+    IconButton(
+        onClick = onBack,
+        modifier = Modifier.size(minimumButtonTargetHeight),
+    ) {
+        Icon(
+            imageVector = Icons.AutoMirrored.Outlined.ArrowBack,
+            contentDescription = stringResource(id = R.string.news_detail_back),
+        )
+    }
+}
+
+/**
+ * The button that opens the original article in the external browser, or
+ * a note when there is no original to open.
+ *
+ * The label includes the destination, so the link is announced with its
+ * target for screen reader users (AC-04).
+ */
+@Composable
+private fun OriginalArticle(
+    originalUrl: String?,
+    onOpenExternalAddress: (String) -> Boolean,
+) {
+    if (originalUrl == null) {
+        Text(
+            text = stringResource(id = R.string.news_detail_no_link),
+            style = MaterialTheme.typography.bodyMedium,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+        return
+    }
+    ExternalAddressLink(
+        address = originalUrl,
+        failureText = stringResource(id = R.string.link_open_failed, originalUrl),
+        onOpenExternalAddress = onOpenExternalAddress,
+    ) { onOpen ->
+        BrandButton(onClick = onOpen, modifier = Modifier.fillMaxWidth()) {
+            AddressText(
+                text = stringResource(
+                    id = R.string.news_detail_open_original,
+                    originalHost(originalUrl),
+                ),
             )
-            Text(
-                text = NewsDateFormatter.format(newsArticle.publishedAt),
-                style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
-            Text(
-                text = newsArticle.body,
-                style = MaterialTheme.typography.bodyLarge,
-            )
-            newsArticle.originalArticleUrl?.let { originalUrl ->
-                OpenOriginalButton(originalUrl = originalUrl) {
-                    if (!openInExternalBrowser(context, originalUrl)) {
-                        hasOpeningFailed = true
-                    }
-                }
-                if (hasOpeningFailed) {
-                    Text(
-                        text = stringResource(id = R.string.news_detail_open_failed),
-                        style = MaterialTheme.typography.bodyMedium,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    )
-                }
-            } ?: run {
-                Text(
-                    text = stringResource(id = R.string.news_detail_no_link),
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
-            }
         }
     }
 }
 
 /**
- * The button that opens the original article in the external browser.
+ * The website with the original article; null when there is none.
  *
- * Its label includes the destination, so the link is announced with
- * its target for screen reader users (AC-04).
+ * Any other kind of address in the feed would let the feed choose which
+ * app of the device opens (AGENTS.md §10).
  */
-@Composable
-private fun OpenOriginalButton(
-    originalUrl: String,
-    onOpenOriginal: () -> Unit,
-) {
-    val destination = originalHost(originalUrl)
-    BrandButton(
-        onClick = onOpenOriginal,
-        modifier = Modifier.fillMaxWidth(),
-    ) {
-        Text(
-            text = stringResource(
-                id = R.string.news_detail_open_original,
-                destination,
-            ),
-        )
+private fun NewsArticle.originalWebsite(): String? =
+    originalArticleUrl?.takeIf { address ->
+        address.toUri().scheme?.lowercase() in websiteSchemes
     }
-}
 
 /**
  * The destination host of [url] for the link announcement, falling back
  * to the full URL when the host cannot be parsed.
  */
 private fun originalHost(url: String): String =
-    runCatching { Uri.parse(url).host }.getOrNull() ?: url
-
-/**
- * Opens [url] in the external browser (FR-04, decision D-02).
- *
- * @return true when the system accepted the link, false when no app
- *   can open it, so the screen can show an actionable error.
- */
-private fun openInExternalBrowser(context: Context, url: String): Boolean {
-    val intent = Intent(Intent.ACTION_VIEW, Uri.parse(url))
-    return try {
-        context.startActivity(intent)
-        true
-    } catch (noBrowserAvailable: ActivityNotFoundException) {
-        false
-    }
-}
+    runCatching { url.toUri().host }.getOrNull() ?: url

@@ -1,6 +1,6 @@
 package org.digitale_barrierefreiheit.mobile.app.domain.repository
 
-import org.digitale_barrierefreiheit.mobile.app.domain.model.NewsArticle
+import org.digitale_barrierefreiheit.mobile.app.domain.model.NewsContent
 import org.digitale_barrierefreiheit.mobile.app.domain.model.NewsLoadError
 
 /**
@@ -13,9 +13,10 @@ import org.digitale_barrierefreiheit.mobile.app.domain.model.NewsLoadError
 interface NewsRepository {
 
     /**
-     * Loads all available news items, newest first.
+     * Loads all available news items, newest first, and says whether they
+     * are only the last known state (D-24).
      *
      * @throws NewsLoadError when the content cannot be loaded.
      */
-    suspend fun loadNewsArticles(): List<NewsArticle>
+    suspend fun loadNewsContent(): NewsContent
 }

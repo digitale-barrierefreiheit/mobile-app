@@ -64,4 +64,16 @@ class AppNavigationState {
     fun closeNewsArticle() {
         mutableUiState.value = mutableUiState.value.copy(selectedNewsArticle = null)
     }
+
+    /**
+     * Goes back one step when the person uses the back gesture or button
+     * of the device (D-46): from an article to the news list, and from the
+     * settings to the news list, which is where the app starts.
+     *
+     * Does nothing on the news list itself, where the device closes the
+     * app as usual.
+     */
+    fun navigateBack() {
+        if (mutableUiState.value.canNavigateBack) selectMainSection(MainSection.News)
+    }
 }

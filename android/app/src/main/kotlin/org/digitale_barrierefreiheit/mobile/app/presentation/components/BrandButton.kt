@@ -1,13 +1,17 @@
 package org.digitale_barrierefreiheit.mobile.app.presentation.components
 
-import androidx.compose.foundation.border
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.dp
-import org.digitale_barrierefreiheit.mobile.app.core.theming.LocalBrandHighContrast
+import org.digitale_barrierefreiheit.mobile.app.core.theming.LocalBrandBorder
+import org.digitale_barrierefreiheit.mobile.app.core.theming.hasShortLines
 
 /**
  * The app's default touch target height (AGENTS.md §4.4, §7.4).
@@ -18,19 +22,34 @@ import org.digitale_barrierefreiheit.mobile.app.core.theming.LocalBrandHighContr
 internal val minimumButtonTargetHeight = 56.dp
 
 /**
- * The width of the visible border of the high-contrast variant
- * (AGENTS.md §4.2).
+ * The shape of all buttons, with completely round ends as long as the
+ * label takes one line.
+ *
+ * The ends of a Material button become rounder the higher it gets. With
+ * very large text, they would then cut off the first letters of a label
+ * with several lines (AGENTS.md §7.2, D-48).
  */
-internal val highContrastBorderWidth = 2.dp
+internal val brandButtonShape = RoundedCornerShape(minimumButtonTargetHeight / 2)
+
+/**
+ * The space between the label and the edges of a button, which is the one
+ * of Material.
+ */
+private val usualButtonPadding = PaddingValues(horizontal = 24.dp, vertical = 8.dp)
+
+/**
+ * The space around a label in very large text, which leaves more of the
+ * width to long words.
+ */
+private val shortLineButtonPadding = PaddingValues(horizontal = 16.dp, vertical = 8.dp)
 
 /**
  * A filled Material button with the app's default touch target
- * (AGENTS.md §4.4) and, in the high-contrast variant, a visible
- * 2 dp border (AGENTS.md §4.2).
+ * (AGENTS.md §4.4) and the border of the active variant (AGENTS.md §4.2).
  *
- * Every prominent action of the app uses this button, so the target
- * size and the flat rendering are single theme-level decisions instead
- * of per-view conditionals.
+ * Every prominent action of the app uses this button, so the target size,
+ * the colors and the border are single theme-level decisions instead of
+ * per-view conditionals.
  */
 @Composable
 fun BrandButton(
@@ -39,18 +58,19 @@ fun BrandButton(
     enabled: Boolean = true,
     content: @Composable () -> Unit,
 ) {
-    val highContrast = LocalBrandHighContrast.current
-    val targetModifier = modifier.heightIn(min = minimumButtonTargetHeight)
-    if (highContrast) {
-        Button(
-            onClick = onClick,
-            modifier = targetModifier
-                .border(highContrastBorderWidth, MaterialTheme.colorScheme.onSurface),
-            enabled = enabled,
-        ) { content() }
-    } else {
-        Button(onClick = onClick, modifier = targetModifier, enabled = enabled) {
-            content()
-        }
+    Button(
+        onClick = onClick,
+        modifier = modifier.heightIn(min = minimumButtonTargetHeight),
+        enabled = enabled,
+        shape = brandButtonShape,
+        colors = ButtonDefaults.buttonColors(
+            containerColor = MaterialTheme.colorScheme.primaryContainer,
+            contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
+        ),
+        border = LocalBrandBorder.current,
+        contentPadding =
+            if (hasShortLines(LocalDensity.current.fontScale)) shortLineButtonPadding else usualButtonPadding,
+    ) {
+        content()
     }
 }

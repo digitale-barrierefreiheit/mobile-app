@@ -1,12 +1,15 @@
 package org.digitale_barrierefreiheit.mobile.app.presentation.onboarding
 
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.assertIsSelected
 import androidx.compose.ui.test.getBoundsInRoot
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
-import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import androidx.lifecycle.Lifecycle
 import org.digitale_barrierefreiheit.mobile.app.domain.model.ColorSchemeMode
+import org.digitale_barrierefreiheit.mobile.app.domain.model.NotificationConsentState
+import org.digitale_barrierefreiheit.mobile.app.domain.model.NotificationPermissionState
 import org.digitale_barrierefreiheit.mobile.app.testsupport.FakeAppearanceSettingsRepository
 import org.digitale_barrierefreiheit.mobile.app.testsupport.FakeNotificationConsentStateRepository
 import org.digitale_barrierefreiheit.mobile.app.testsupport.FakeNotificationPermissionRepository
@@ -18,6 +21,7 @@ import kotlinx.coroutines.test.resetMain
 import kotlinx.coroutines.test.setMain
 import org.junit.After
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Rule
@@ -25,6 +29,7 @@ import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
+import org.robolectric.annotation.GraphicsMode
 
 /**
  * UI component specification for the onboarding workflow (FR-02, FR-03,
@@ -38,6 +43,7 @@ import org.robolectric.annotation.Config
  */
 @OptIn(ExperimentalCoroutinesApi::class)
 @RunWith(RobolectricTestRunner::class)
+@GraphicsMode(GraphicsMode.Mode.NATIVE)
 @Config(sdk = [34], qualifiers = "w360dp-h640dp")
 class OnboardingScreenTest {
 
@@ -74,8 +80,7 @@ class OnboardingScreenTest {
         }
         composeRule.onNodeWithText("Schritt 1 von 4").assertIsDisplayed()
         composeRule.onNodeWithText("Farbschema").assertIsDisplayed()
-        composeRule.onNodeWithContentDescription("Systemstandard, Folgt der Einstellung des Geräts, ausgewählt")
-            .assertIsDisplayed()
+        composeRule.onNodeWithText("Systemstandard").assertIsDisplayed().assertIsSelected()
     }
 
     @Test
@@ -99,6 +104,26 @@ class OnboardingScreenTest {
     }
 
     @Test
+    fun should_not_offer_going_back_on_the_first_step() {
+        composeRule.setContent {
+            OnboardingScreen(viewModel = createViewModel(), onCompleted = { })
+        }
+        composeRule.onNodeWithText("Zurück").assertDoesNotExist()
+    }
+
+    @Test
+    fun should_go_back_one_step_with_the_back_gesture_of_the_device() {
+        composeRule.setContent {
+            OnboardingScreen(viewModel = createViewModel(), onCompleted = { })
+        }
+        composeRule.onNodeWithText("Weiter").performClick()
+        composeRule.waitForIdle()
+        composeRule.runOnUiThread { composeRule.activity.onBackPressedDispatcher.onBackPressed() }
+        composeRule.onNodeWithText("Schritt 1 von 4").assertIsDisplayed()
+        assertFalse("the app must stay open", composeRule.activity.isFinishing)
+    }
+
+    @Test
     fun should_show_the_skip_action_at_all_times() {
         composeRule.setContent {
             OnboardingScreen(viewModel = createViewModel(), onCompleted = { })
@@ -111,7 +136,7 @@ class OnboardingScreenTest {
         composeRule.setContent {
             OnboardingScreen(viewModel = createViewModel(), onCompleted = { })
         }
-        composeRule.onNodeWithContentDescription("Dunkel").performClick()
+        composeRule.onNodeWithText("Dunkel").performClick()
         composeRule.onNodeWithText("Überspringen").performClick()
         assertEquals(ColorSchemeMode.Dark, repository.currentSettings.colorSchemeMode)
         assertEquals(1, repository.markOnboardingAsCompletedCount)
@@ -129,13 +154,33 @@ class OnboardingScreenTest {
     }
 
     @Test
+    fun should_notice_a_permission_that_was_given_in_the_system_settings() {
+        consentStateRepository.persistedState = NotificationConsentState.PermanentlyDenied
+        composeRule.setContent {
+            OnboardingScreen(viewModel = createViewModel(), onCompleted = { })
+        }
+        repeat(3) { composeRule.onNodeWithText("Weiter").performClick() }
+        composeRule.onNodeWithText(
+            "Benachrichtigungen sind nicht erlaubt. " +
+                "Sie können sie in den Systemeinstellungen erlauben.",
+        ).assertIsDisplayed()
+        composeRule.onNodeWithText("Zu den Systemeinstellungen").assertIsDisplayed()
+        composeRule.activityRule.scenario.moveToState(Lifecycle.State.STARTED)
+        permissionRepository.systemPermissionState = NotificationPermissionState.Granted
+        composeRule.activityRule.scenario.moveToState(Lifecycle.State.RESUMED)
+        composeRule.onNodeWithText("Zu den Systemeinstellungen").assertDoesNotExist()
+        composeRule.onNodeWithText("Benachrichtigungen sind erlaubt.", substring = true)
+            .assertIsDisplayed()
+    }
+
+    @Test
     fun should_reflect_the_selected_text_size_across_the_whole_screen() {
         composeRule.setContent {
             OnboardingScreen(viewModel = createViewModel(), onCompleted = { })
         }
         composeRule.onNodeWithText("Weiter").performClick()
         val normalTitleBounds = composeRule.onNodeWithText("Textgröße").getBoundsInRoot()
-        composeRule.onNodeWithContentDescription("Extra groß").performClick()
+        composeRule.onNodeWithText("Extra groß").performClick()
         composeRule.waitForIdle()
         val largeTitleBounds = composeRule.onNodeWithText("Textgröße").getBoundsInRoot()
         assertTrue(

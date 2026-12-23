@@ -1,9 +1,8 @@
 package org.digitale_barrierefreiheit.mobile.app.presentation.news
 
 import androidx.compose.ui.test.assertIsDisplayed
-import androidx.compose.ui.test.hasContentDescription
+import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
-import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performClick
@@ -38,9 +37,12 @@ class NewsListScreenTest {
     @get:Rule
     val composeRule = createAndroidComposeRule(activityClass = TestActivity::class.java)
 
+    /** Runs the loading of the list; its clock only moves when a test says so. */
+    private val testDispatcher = UnconfinedTestDispatcher()
+
     @Before
     fun installTestDispatcher() {
-        Dispatchers.setMain(UnconfinedTestDispatcher())
+        Dispatchers.setMain(testDispatcher)
     }
 
     @After
@@ -50,7 +52,7 @@ class NewsListScreenTest {
 
     @Test
     fun should_list_all_articles_with_title_date_and_teaser() {
-        val viewModel = NewsListViewModel(
+        showNewsList(
             FakeNewsRepository(
                 listOf(
                     sampleNewsArticle(identifier = "one", title = "Erste Nachricht", publishedAt = "2026-02-01"),
@@ -58,71 +60,74 @@ class NewsListScreenTest {
                 ),
             ),
         )
-        composeRule.setContent {
-            NewsListView(viewModel = viewModel, onNewsArticleSelected = { })
-        }
-        composeRule.onNodeWithContentDescription(
-            "Erste Nachricht, 1. Februar 2026, Zum Öffnen antippen",
+        composeRule.onNode(
+            hasText("Erste Nachricht") and hasText("1. Februar 2026") and hasText("Beispiel-Text."),
         ).assertIsDisplayed()
-        composeRule.onNodeWithContentDescription(
-            "Zweite Nachricht, 15. Januar 2026, Zum Öffnen antippen",
+        composeRule.onNode(
+            hasText("Zweite Nachricht") and hasText("15. Januar 2026") and hasText("Beispiel-Text."),
         ).assertIsDisplayed()
     }
 
     @Test
     fun should_open_the_detail_when_an_article_is_tapped() {
-        val viewModel = NewsListViewModel(
-            FakeNewsRepository(listOf(sampleNewsArticle(title = "Tippe mich"))),
-        )
         var selectedIdentifier: String? = null
-        composeRule.setContent {
-            NewsListView(viewModel = viewModel) { selectedIdentifier = it.identifier }
+        showNewsList(FakeNewsRepository(listOf(sampleNewsArticle(title = "Tippe mich")))) {
+            selectedIdentifier = it
         }
-        composeRule.onNodeWithContentDescription(
-            "Tippe mich, 1. Januar 2026, Zum Öffnen antippen",
-        ).performClick()
+        composeRule.onNodeWithText("Tippe mich").performClick()
         assertEquals("sample", selectedIdentifier)
     }
 
     @Test
     fun should_show_a_note_instead_of_a_link_for_unlinked_originals() {
-        composeRule.setContent {
-            NewsDetailView(newsArticle = sampleNewsArticle(), onBack = { })
-        }
+        showNewsDetail(originalArticleUrl = null)
         composeRule.onNodeWithText("Der Originalartikel ist in dieser App nicht verlinkt.")
             .assertIsDisplayed()
     }
 
     @Test
-    fun should_show_the_original_link_with_its_destination() {
-        val article = sampleNewsArticle(originalArticleUrl = "https://www.example.org/nachricht")
-        composeRule.setContent {
-            NewsDetailView(newsArticle = article, onBack = { })
-        }
-        composeRule.onNodeWithText("Original öffnen: www.example.org").assertIsDisplayed()
+    fun should_only_offer_originals_that_are_websites() {
+        showNewsDetail(originalArticleUrl = "tel:+49911123456")
+        composeRule.onNodeWithText("Original öffnen", substring = true).assertDoesNotExist()
+        composeRule.onNodeWithText("Der Originalartikel ist in dieser App nicht verlinkt.")
+            .assertIsDisplayed()
     }
 
     @Test
-    fun should_show_the_error_with_a_retry_action_when_the_load_fails() {
-        val viewModel = NewsListViewModel(
-            FakeNewsRepository(loadError = NewsLoadError.FeedUnreachable()),
-        )
-        composeRule.setContent {
-            NewsListView(viewModel = viewModel, onNewsArticleSelected = { })
+    fun should_open_the_original_and_name_its_destination() {
+        val openedAddresses = mutableListOf<String>()
+        showNewsDetail(originalArticleUrl = "https://www.example.org/nachricht") {
+            openedAddresses += it
+            true
         }
+        composeRule.onNodeWithText("Original öffnen: www.example.org").performClick()
+        assertEquals(listOf("https://www.example.org/nachricht"), openedAddresses)
+    }
+
+    @Test
+    fun should_show_the_address_when_the_original_cannot_be_opened() {
+        showNewsDetail(originalArticleUrl = "https://www.example.org/nachricht") { false }
+        composeRule.onNodeWithText("Original öffnen: www.example.org").performClick()
+        composeRule.onNodeWithText(
+            "Der Link konnte nicht geöffnet werden. Sie können die Adresse selbst " +
+                "in einen Browser eingeben: https://www.example.org/nachricht",
+        ).assertIsDisplayed()
+    }
+
+    @Test
+    fun should_load_the_content_again_after_a_failure() {
+        val repository = FakeNewsRepository(loadError = NewsLoadError.FeedUnreachable())
+        showNewsList(repository)
         composeRule.onNodeWithText("Die Nachrichten konnten nicht geladen werden.")
             .assertIsDisplayed()
-        composeRule.onNodeWithText("Erneut versuchen").assertIsDisplayed()
+        composeRule.onNodeWithText("Erneut versuchen").performClick()
+        assertEquals(2, repository.loadCalls)
     }
 
     @Test
     fun should_refresh_the_content_when_the_list_is_pulled_down() {
         val repository = FakeNewsRepository(listOf(sampleNewsArticle(title = "Vorher")))
-        val viewModel = NewsListViewModel(repository)
-        composeRule.setContent {
-            NewsListView(viewModel = viewModel, onNewsArticleSelected = { })
-        }
-        composeRule.waitForIdle()
+        showNewsList(repository)
         composeRule.onRoot().performTouchInput {
             swipeDown(100f, 450f, 200L)
         }
@@ -131,15 +136,58 @@ class NewsListScreenTest {
     }
 
     @Test
-    fun should_announce_items_with_a_complete_content_description() {
-        val viewModel = NewsListViewModel(
-            FakeNewsRepository(listOf(sampleNewsArticle(title = "Beschriftet"))),
+    fun should_refresh_the_content_without_a_gesture() {
+        val repository = FakeNewsRepository(listOf(sampleNewsArticle(title = "Vorher")))
+        showNewsList(repository)
+        composeRule.onNodeWithText("Aktualisieren").performClick()
+        composeRule.onNodeWithText("Die Nachrichten werden aktualisiert.").assertIsDisplayed()
+        testDispatcher.scheduler.advanceUntilIdle()
+        composeRule.onNodeWithText("Die Nachrichten wurden aktualisiert.").assertIsDisplayed()
+        assertEquals(2, repository.loadCalls)
+    }
+
+    @Test
+    fun should_say_that_the_news_are_only_the_last_known_state() {
+        showNewsList(
+            FakeNewsRepository(
+                newsArticles = listOf(sampleNewsArticle(title = "Von gestern")),
+                isLastKnownState = true,
+            ),
         )
-        composeRule.setContent {
-            NewsListView(viewModel = viewModel, onNewsArticleSelected = { })
-        }
-        composeRule.onNode(
-            hasContentDescription("Beschriftet, 1. Januar 2026, Zum Öffnen antippen"),
+        composeRule.onNodeWithText(
+            "Neue Nachrichten konnten nicht geladen werden. Sie sehen die zuletzt geladenen Nachrichten.",
         ).assertIsDisplayed()
+        composeRule.onNodeWithText("Von gestern").assertIsDisplayed()
+    }
+
+    /**
+     * Shows the list with the content of [repository] and passes the
+     * identifier of a selected item on to [onSelected].
+     */
+    private fun showNewsList(
+        repository: FakeNewsRepository,
+        onSelected: (String) -> Unit = { },
+    ) {
+        val viewModel = NewsListViewModel(repository)
+        composeRule.setContent {
+            NewsListView(viewModel = viewModel) { onSelected(it.identifier) }
+        }
+        composeRule.waitForIdle()
+    }
+
+    /**
+     * Shows an article whose original is at [originalArticleUrl].
+     */
+    private fun showNewsDetail(
+        originalArticleUrl: String?,
+        onOpenExternalAddress: (String) -> Boolean = { true },
+    ) {
+        composeRule.setContent {
+            NewsDetailView(
+                newsArticle = sampleNewsArticle(originalArticleUrl = originalArticleUrl),
+                onBack = { },
+                onOpenExternalAddress = onOpenExternalAddress,
+            )
+        }
     }
 }

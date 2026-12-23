@@ -7,31 +7,36 @@ import android.content.Intent
 import android.net.Uri
 import android.os.Build
 import android.provider.Settings
+import androidx.activity.compose.BackHandler
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.annotation.StringRes
+import androidx.compose.foundation.focusable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.heightIn
-import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.semantics.LiveRegionMode
-import androidx.compose.ui.semantics.SemanticsProperties
+import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import org.digitale_barrierefreiheit.mobile.app.R
 import org.digitale_barrierefreiheit.mobile.app.core.theming.AppearanceTheme
@@ -42,14 +47,16 @@ import org.digitale_barrierefreiheit.mobile.app.domain.model.VisualStyle
 import org.digitale_barrierefreiheit.mobile.app.presentation.components.AppearanceOption
 import org.digitale_barrierefreiheit.mobile.app.presentation.components.AppearanceOptionList
 import org.digitale_barrierefreiheit.mobile.app.presentation.components.BrandButton
+import org.digitale_barrierefreiheit.mobile.app.presentation.components.BrandScreen
+import org.digitale_barrierefreiheit.mobile.app.presentation.components.BrandTextButton
 import org.digitale_barrierefreiheit.mobile.app.presentation.components.BrandTopAppBar
-import org.digitale_barrierefreiheit.mobile.app.presentation.components.minimumButtonTargetHeight
+import org.digitale_barrierefreiheit.mobile.app.presentation.components.StatusMessage
 
 /**
  * The onboarding workflow (FR-02, FR-03).
  *
  * Three appearance steps, followed by the notification consent step.
- * "Ueberspringen" is always visible (D-08); skipping or finishing
+ * „Überspringen“ is always visible (D-08); skipping or finishing
  * persists the current values (AC-02a).
  *
  * The in-memory draft is applied as the theme of the whole screen
@@ -75,6 +82,9 @@ fun OnboardingScreen(
 /**
  * The onboarding content: top bar with skip, the current step and the
  * bottom navigation (FR-02, FR-03, D-08).
+ *
+ * Every step starts at its top, and going back on the device leads to the
+ * step before instead of closing the app (D-46).
  */
 @Composable
 private fun OnboardingContent(
@@ -82,148 +92,198 @@ private fun OnboardingContent(
     viewModel: OnboardingViewModel,
     onCompleted: () -> Unit,
 ) {
-    val context = LocalContext.current
+    val title = stringResource(id = R.string.onboarding_title)
+    val currentStep = uiState.currentStep
+    var shownStep by rememberSaveable { mutableStateOf(currentStep) }
 
-    val permissionLauncher = rememberLauncherForActivityResult(
-        contract = ActivityResultContracts.RequestPermission(),
-    ) { granted ->
-        val rationaleAvailable = shouldShowPermissionRationale(context)
-        viewModel.onPermissionRequestResult(
-            granted = granted,
-            rationaleAvailable = rationaleAvailable,
-        )
+    BackHandler(enabled = currentStep != OnboardingStep.entries.first(), onBack = viewModel::previous)
+    LifecycleResumeEffect(viewModel) {
+        viewModel.refreshNotificationConsentState()
+        onPauseOrDispose { }
     }
 
-    Scaffold(
+    BrandScreen(
+        spokenTitle = title,
         topBar = {
-            BrandTopAppBar(
-                titleText = stringResource(id = R.string.onboarding_title),
-                actions = {
-                    TextButton(
-                        onClick = { viewModel.skip(); onCompleted() },
-                        modifier = Modifier.heightIn(min = minimumButtonTargetHeight),
-                    ) {
-                        Text(text = stringResource(id = R.string.onboarding_skip))
-                    }
-                },
-            )
+            OnboardingTopBar(titleText = title, onSkip = { viewModel.skip(); onCompleted() })
         },
         bottomBar = {
             OnboardingBottomBar(
-                isFirstStep = uiState.currentStep == OnboardingStep.ColorScheme,
-                isLastStep = uiState.currentStep == OnboardingStep.NotificationConsent,
+                currentStep = currentStep,
                 onPrevious = viewModel::previous,
                 onNext = viewModel::next,
                 onFinish = { viewModel.finish(); onCompleted() },
             )
         },
-    ) { paddingValues ->
-        Column(
-            modifier = Modifier
-                .fillMaxSize()
-                .padding(paddingValues)
-                .verticalScroll(rememberScrollState())
-                .padding(horizontal = 16.dp),
-            verticalArrangement = Arrangement.spacedBy(16.dp),
-        ) {
-            OnboardingStepTitle(step = uiState.currentStep)
-            when (uiState.currentStep) {
-                OnboardingStep.ColorScheme ->
-                    ColorSchemeStep(uiState = uiState, viewModel = viewModel)
-                OnboardingStep.TextSize ->
-                    TextSizeStep(uiState = uiState, viewModel = viewModel)
-                OnboardingStep.VisualStyle ->
-                    VisualStyleStep(uiState = uiState, viewModel = viewModel)
-                OnboardingStep.NotificationConsent ->
-                    NotificationConsentStep(
-                        uiState = uiState,
-                        onAllow = {
-                            viewModel.requestNotificationPermission()
-                            if (Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU) {
-                                viewModel.onPermissionRequestResult(
-                                    granted = true,
-                                    rationaleAvailable = false,
-                                )
-                            } else {
-                                permissionLauncher.launch(Manifest.permission.POST_NOTIFICATIONS)
-                            }
-                        },
-                        onOpenSystemSettings = { openNotificationSystemSettings(context) },
-                    )
-            }
+        scrollState = key(currentStep) { rememberScrollState() },
+    ) {
+        key(currentStep) {
+            OnboardingStepTitle(
+                step = currentStep,
+                isNewStep = currentStep != shownStep,
+                onShown = { shownStep = currentStep },
+            )
+            OnboardingStepContent(uiState = uiState, viewModel = viewModel)
         }
     }
 }
 
 /**
- * The bottom navigation row: "Zurueck" and "Weiter" / "Fertig".
+ * The title of the onboarding with „Überspringen“, which is there on every
+ * step (D-08).
+ */
+@Composable
+private fun OnboardingTopBar(titleText: String, onSkip: () -> Unit) {
+    BrandTopAppBar(
+        titleText = titleText,
+        action = {
+            BrandTextButton(
+                label = stringResource(id = R.string.onboarding_skip),
+                onClick = onSkip,
+            )
+        },
+    )
+}
+
+/**
+ * The question of the current step with its options (FR-02, FR-03).
+ */
+@Composable
+private fun OnboardingStepContent(uiState: OnboardingUiState, viewModel: OnboardingViewModel) {
+    when (uiState.currentStep) {
+        OnboardingStep.ColorScheme ->
+            ColorSchemeStep(uiState = uiState, viewModel = viewModel)
+        OnboardingStep.TextSize ->
+            TextSizeStep(uiState = uiState, viewModel = viewModel)
+        OnboardingStep.VisualStyle ->
+            VisualStyleStep(uiState = uiState, viewModel = viewModel)
+        OnboardingStep.NotificationConsent ->
+            NotificationConsentStep(
+                consentState = uiState.notificationConsentState,
+                onAllow = rememberPermissionRequest(viewModel),
+            )
+    }
+}
+
+/**
+ * The action that asks for the notification permission (FR-03).
  *
- * The row reserves the system navigation bar area through the navigation
- * bar window inset. A plain row — unlike a Material [NavigationBar] — does
- * not do this on its own, so without it the buttons would end up behind the
- * system navigation bar in edge-to-edge mode (targetSdk 35 and up).
+ * Android asks with a system dialog since version 13. Earlier versions
+ * allow notifications without asking.
+ */
+@Composable
+private fun rememberPermissionRequest(viewModel: OnboardingViewModel): () -> Unit {
+    val context = LocalContext.current
+    val permissionLauncher = rememberLauncherForActivityResult(
+        contract = ActivityResultContracts.RequestPermission(),
+    ) { granted ->
+        viewModel.onPermissionRequestResult(
+            granted = granted,
+            rationaleAvailable = shouldShowPermissionRationale(context),
+        )
+    }
+    return {
+        viewModel.requestNotificationPermission()
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU) {
+            viewModel.onPermissionRequestResult(granted = true, rationaleAvailable = false)
+        } else {
+            permissionLauncher.launch(Manifest.permission.POST_NOTIFICATIONS)
+        }
+    }
+}
+
+/**
+ * The navigation between the steps: „Zurück“ and „Weiter“ or „Fertig“.
+ *
+ * The first step has no „Zurück“, because there is nothing to go back to.
+ * With very large text the buttons stand one below the other (AC-02b).
  */
 @Composable
 private fun OnboardingBottomBar(
-    isFirstStep: Boolean,
-    isLastStep: Boolean,
+    currentStep: OnboardingStep,
     onPrevious: () -> Unit,
     onNext: () -> Unit,
     onFinish: () -> Unit,
 ) {
-    Row(
+    val isFirstStep = currentStep == OnboardingStep.entries.first()
+    val isLastStep = currentStep == OnboardingStep.entries.last()
+    FlowRow(
         modifier = Modifier
             .fillMaxWidth()
-            .navigationBarsPadding()
             .padding(16.dp),
-        horizontalArrangement = Arrangement.SpaceBetween,
+        horizontalArrangement = if (isFirstStep) Arrangement.End else Arrangement.SpaceBetween,
+        verticalArrangement = Arrangement.spacedBy(8.dp),
     ) {
-        TextButton(
-            onClick = onPrevious,
-            enabled = !isFirstStep,
-            modifier = Modifier.heightIn(min = minimumButtonTargetHeight),
-        ) {
-            Text(text = stringResource(id = R.string.onboarding_back))
+        if (!isFirstStep) {
+            BrandTextButton(
+                label = stringResource(id = R.string.onboarding_back),
+                onClick = onPrevious,
+            )
         }
-        if (isLastStep) {
-            BrandButton(onClick = onFinish) {
-                Text(text = stringResource(id = R.string.onboarding_finish))
-            }
-        } else {
-            BrandButton(onClick = onNext) {
-                Text(text = stringResource(id = R.string.onboarding_next))
-            }
+        BrandButton(onClick = if (isLastStep) onFinish else onNext) {
+            Text(
+                text = stringResource(
+                    id = if (isLastStep) R.string.onboarding_finish else R.string.onboarding_next,
+                ),
+            )
         }
     }
 }
 
 /**
- * The localized step title with the step counter (FR-02).
+ * The localized step title with the step counter, spoken as one heading
+ * (FR-02, AGENTS.md §7.1).
+ *
+ * When the person moves to another step, the title takes the focus. A
+ * screen reader then says where the person is and reads on from there,
+ * instead of staying silent on the button „Weiter“ (AC-02b).
+ *
+ * @param step the step that the title belongs to.
+ * @param isNewStep whether the person has just come from another step.
+ * @param onShown tells that the title has appeared.
  */
 @Composable
-private fun OnboardingStepTitle(step: OnboardingStep) {
-    val stepTitleResId = when (step) {
-        OnboardingStep.ColorScheme -> R.string.onboarding_color_scheme_title
-        OnboardingStep.TextSize -> R.string.onboarding_text_size_title
-        OnboardingStep.VisualStyle -> R.string.onboarding_visual_style_title
-        OnboardingStep.NotificationConsent -> R.string.onboarding_notifications_title
+private fun OnboardingStepTitle(
+    step: OnboardingStep,
+    isNewStep: Boolean,
+    onShown: () -> Unit,
+) {
+    val focusRequester = remember { FocusRequester() }
+    LaunchedEffect(Unit) {
+        if (isNewStep) focusRequester.requestFocus()
+        onShown()
     }
-    val stepNumber = OnboardingStep.entries.indexOf(step) + 1
-    Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+    Column(
+        modifier = Modifier
+            .focusRequester(focusRequester)
+            .focusable()
+            .semantics(mergeDescendants = true) { heading() },
+        verticalArrangement = Arrangement.spacedBy(4.dp),
+    ) {
         Text(
             text = stringResource(
                 id = R.string.onboarding_step_indicator,
-                stepNumber,
+                step.ordinal + 1,
                 OnboardingStep.entries.size,
             ),
             style = MaterialTheme.typography.bodyMedium,
         )
         Text(
-            text = stringResource(id = stepTitleResId),
+            text = stringResource(id = stepTitle(step)),
             style = MaterialTheme.typography.headlineSmall,
         )
     }
 }
+
+/** The text resource with the title of [step]. */
+@StringRes
+private fun stepTitle(step: OnboardingStep): Int =
+    when (step) {
+        OnboardingStep.ColorScheme -> R.string.onboarding_color_scheme_title
+        OnboardingStep.TextSize -> R.string.onboarding_text_size_title
+        OnboardingStep.VisualStyle -> R.string.onboarding_visual_style_title
+        OnboardingStep.NotificationConsent -> R.string.onboarding_notifications_title
+    }
 
 /**
  * Step 1: color scheme options; the whole UI reacts directly
@@ -266,6 +326,7 @@ private fun TextSizeStep(uiState: OnboardingUiState, viewModel: OnboardingViewMo
         options = options,
         selectedIdentifier = uiState.textSizeLevel.name,
         onOptionSelected = { viewModel.selectTextSize(TextSizeLevel.valueOf(it.identifier)) },
+        changesTextSize = true,
     )
 }
 
@@ -296,71 +357,62 @@ private fun VisualStyleStep(uiState: OnboardingUiState, viewModel: OnboardingVie
 
 /**
  * Step 4: honest notification consent (FR-03).
+ *
+ * The result of the request is a message that screen readers speak when
+ * it appears or changes (AGENTS.md §7.5).
  */
 @Composable
 private fun NotificationConsentStep(
-    uiState: OnboardingUiState,
+    consentState: NotificationConsentState,
     onAllow: () -> Unit,
-    onOpenSystemSettings: () -> Unit,
 ) {
-    Column(
-        verticalArrangement = Arrangement.spacedBy(16.dp),
-        modifier = Modifier.fillMaxWidth(),
-    ) {
-        Text(
-            text = stringResource(id = R.string.onboarding_notifications_explanation),
-            style = MaterialTheme.typography.bodyLarge,
-        )
-        when (uiState.notificationConsentState) {
-            NotificationConsentState.NotRequested,
-            NotificationConsentState.RequestPending ->
-                BrandButton(
-                    onClick = onAllow,
-                    modifier = Modifier.fillMaxWidth(),
-                ) {
-                    Text(text = stringResource(id = R.string.onboarding_notifications_allow))
-                }
-            NotificationConsentState.Granted ->
-                ConsentResultText(R.string.onboarding_notifications_granted)
-            NotificationConsentState.Denied -> {
-                ConsentResultText(R.string.onboarding_notifications_denied)
-                BrandButton(
-                    onClick = onAllow,
-                    modifier = Modifier.fillMaxWidth(),
-                ) {
-                    Text(text = stringResource(id = R.string.onboarding_notifications_ask_again))
-                }
+    val context = LocalContext.current
+    Text(
+        text = stringResource(id = R.string.onboarding_notifications_explanation),
+        style = MaterialTheme.typography.bodyLarge,
+    )
+    StatusMessage(
+        message = consentResultText(consentState)?.let { textResource ->
+            stringResource(id = textResource)
+        },
+    )
+    when (consentState) {
+        NotificationConsentState.NotRequested,
+        NotificationConsentState.RequestPending ->
+            ConsentButton(R.string.onboarding_notifications_allow, onAllow)
+        NotificationConsentState.Granted -> Unit
+        NotificationConsentState.Denied ->
+            ConsentButton(R.string.onboarding_notifications_ask_again, onAllow)
+        NotificationConsentState.PermanentlyDenied ->
+            ConsentButton(R.string.onboarding_notifications_open_settings) {
+                openNotificationSystemSettings(context)
             }
-            NotificationConsentState.PermanentlyDenied -> {
-                ConsentResultText(R.string.onboarding_notifications_permanently_denied)
-                BrandButton(
-                    onClick = onOpenSystemSettings,
-                    modifier = Modifier.fillMaxWidth(),
-                ) {
-                    Text(text = stringResource(id = R.string.onboarding_notifications_open_settings))
-                }
-            }
-        }
     }
 }
 
 /**
- * The result text of a consent outcome.
- *
- * Marked as a polite live region so the screen reader announces the
- * outcome when it appears or changes (FR-03, AGENTS.md §7.5).
+ * The text resource that says what the person has decided; null as long
+ * as there is no decision (FR-03).
+ */
+@StringRes
+private fun consentResultText(consentState: NotificationConsentState): Int? =
+    when (consentState) {
+        NotificationConsentState.NotRequested,
+        NotificationConsentState.RequestPending -> null
+        NotificationConsentState.Granted -> R.string.onboarding_notifications_granted
+        NotificationConsentState.Denied -> R.string.onboarding_notifications_denied
+        NotificationConsentState.PermanentlyDenied ->
+            R.string.onboarding_notifications_permanently_denied
+    }
+
+/**
+ * The one button of the consent step, as wide as the screen.
  */
 @Composable
-private fun ConsentResultText(messageResId: Int) {
-    Text(
-        text = stringResource(id = messageResId),
-        style = MaterialTheme.typography.bodyLarge,
-        modifier = Modifier
-            .fillMaxWidth()
-            .semantics {
-                this[SemanticsProperties.LiveRegion] = LiveRegionMode.Polite
-            },
-    )
+private fun ConsentButton(@StringRes labelResource: Int, onClick: () -> Unit) {
+    BrandButton(onClick = onClick, modifier = Modifier.fillMaxWidth()) {
+        Text(text = stringResource(id = labelResource))
+    }
 }
 
 /**

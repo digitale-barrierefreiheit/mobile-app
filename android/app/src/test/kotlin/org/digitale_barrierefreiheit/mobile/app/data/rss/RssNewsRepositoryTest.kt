@@ -5,6 +5,7 @@ import org.digitale_barrierefreiheit.mobile.app.testsupport.FakeNewsContentCache
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -49,8 +50,9 @@ class RssNewsRepositoryTest {
         val repository = RssNewsRepository(feedAddress = "https://beispiel.org/rss") {
             rssDocument
         }
-        val articles = repository.loadNewsArticles()
-        assertEquals(listOf("01TEST"), articles.map { it.identifier })
+        val newsContent = repository.loadNewsContent()
+        assertEquals(listOf("01TEST"), newsContent.articles.map { it.identifier })
+        assertFalse(newsContent.isLastKnownState)
     }
 
     @Test
@@ -58,7 +60,7 @@ class RssNewsRepositoryTest {
         val repository = RssNewsRepository(feedAddress = "https://beispiel.org/rss") {
             throw NewsLoadError.FeedUnreachable()
         }
-        val error = runCatching { repository.loadNewsArticles() }.exceptionOrNull()
+        val error = runCatching { repository.loadNewsContent() }.exceptionOrNull()
         assertTrue(error is NewsLoadError.FeedUnreachable)
     }
 
@@ -67,7 +69,7 @@ class RssNewsRepositoryTest {
         val repository = RssNewsRepository(feedAddress = "https://beispiel.org/rss") {
             emptyFeed
         }
-        val error = runCatching { repository.loadNewsArticles() }.exceptionOrNull()
+        val error = runCatching { repository.loadNewsContent() }.exceptionOrNull()
         assertEquals(NewsLoadError.InvalidFeedContent, error)
     }
 
@@ -78,19 +80,20 @@ class RssNewsRepositoryTest {
             feedAddress = "https://beispiel.org/rss",
             newsContentCache = cache,
         ) { rssDocument }
-        repository.loadNewsArticles()
+        repository.loadNewsContent()
         assertEquals(listOf(rssDocument), cache.storedContents)
     }
 
     @Test
-    fun `should fall back to the cached feed when the feed is unreachable`() = runTest {
+    fun `should deliver the cached feed as the last known state when the feed is unreachable`() = runTest {
         val cache = FakeNewsContentCache().apply { cachedContent = rssDocument }
         val repository = RssNewsRepository(
             feedAddress = "https://beispiel.org/rss",
             newsContentCache = cache,
         ) { throw NewsLoadError.FeedUnreachable() }
-        val articles = repository.loadNewsArticles()
-        assertEquals(listOf("01TEST"), articles.map { it.identifier })
+        val newsContent = repository.loadNewsContent()
+        assertEquals(listOf("01TEST"), newsContent.articles.map { it.identifier })
+        assertTrue(newsContent.isLastKnownState)
     }
 
     @Test
@@ -99,18 +102,19 @@ class RssNewsRepositoryTest {
             feedAddress = "https://beispiel.org/rss",
             newsContentCache = FakeNewsContentCache(),
         ) { throw NewsLoadError.FeedUnreachable() }
-        val error = runCatching { repository.loadNewsArticles() }.exceptionOrNull()
+        val error = runCatching { repository.loadNewsContent() }.exceptionOrNull()
         assertTrue(error is NewsLoadError.FeedUnreachable)
     }
 
     @Test
-    fun `should fall back to the cached feed when the fresh feed carries no items`() = runTest {
+    fun `should deliver the cached feed as the last known state when the fresh feed carries no items`() = runTest {
         val cache = FakeNewsContentCache().apply { cachedContent = rssDocument }
         val repository = RssNewsRepository(
             feedAddress = "https://beispiel.org/rss",
             newsContentCache = cache,
         ) { emptyFeed }
-        val articles = repository.loadNewsArticles()
-        assertEquals(listOf("01TEST"), articles.map { it.identifier })
+        val newsContent = repository.loadNewsContent()
+        assertEquals(listOf("01TEST"), newsContent.articles.map { it.identifier })
+        assertTrue(newsContent.isLastKnownState)
     }
 }

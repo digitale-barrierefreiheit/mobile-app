@@ -76,15 +76,15 @@ class RssNewsRepositoryHttpTest {
     @Test
     fun `should deliver the parsed articles for a successful http download`() = runTest {
         val repository = RssNewsRepository(feedAddress = feedAddress)
-        val articles = repository.loadNewsArticles()
-        assertEquals(listOf("01TEST"), articles.map { it.identifier })
+        val newsContent = repository.loadNewsContent()
+        assertEquals(listOf("01TEST"), newsContent.articles.map { it.identifier })
     }
 
     @Test
     fun `should throw feed unreachable for a non-success http status`() = runTest {
         responseStatus = 503
         val repository = RssNewsRepository(feedAddress = feedAddress)
-        val error = runCatching { repository.loadNewsArticles() }.exceptionOrNull()
+        val error = runCatching { repository.loadNewsContent() }.exceptionOrNull()
         assertTrue(error is NewsLoadError.FeedUnreachable)
     }
 

@@ -1,16 +1,14 @@
 package org.digitale_barrierefreiheit.mobile.app.presentation.accessibility
 
-import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.runtime.CompositionLocalProvider
-import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
-import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.performScrollTo
-import androidx.compose.ui.unit.Density
-import org.digitale_barrierefreiheit.mobile.app.core.theming.BrandTheme
+import org.digitale_barrierefreiheit.mobile.app.core.theming.AppearanceTheme
+import org.digitale_barrierefreiheit.mobile.app.domain.model.AppearanceSettings
 import org.digitale_barrierefreiheit.mobile.app.presentation.news.NewsListViewModel
 import org.digitale_barrierefreiheit.mobile.app.presentation.news.NewsListView
+import org.digitale_barrierefreiheit.mobile.app.testsupport.DeviceFontScale
 import org.digitale_barrierefreiheit.mobile.app.testsupport.FakeNewsRepository
 import org.digitale_barrierefreiheit.mobile.app.testsupport.sampleNewsArticle
 import org.digitale_barrierefreiheit.mobile.app.testsupport.TestActivity
@@ -23,6 +21,7 @@ import org.junit.After
 import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
+import org.junit.rules.RuleChain
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
@@ -36,8 +35,13 @@ import org.robolectric.annotation.Config
 @Config(sdk = [34], qualifiers = "w360dp-h640dp")
 class FontScaleAccessibilityTest {
 
+    /** Hosts the news list. */
+    private val composeRule = createAndroidComposeRule(activityClass = TestActivity::class.java)
+
+    /** Sets the text size of the device before the activity starts. */
     @get:Rule
-    val composeRule = createAndroidComposeRule(activityClass = TestActivity::class.java)
+    val rules: RuleChain =
+        RuleChain.outerRule(DeviceFontScale(DeviceFontScale.LARGEST)).around(composeRule)
 
     @Before
     fun installTestDispatcher() {
@@ -60,25 +64,17 @@ class FontScaleAccessibilityTest {
             ),
         )
         composeRule.setContent {
-            val density = LocalDensity.current
-            CompositionLocalProvider(
-                LocalDensity provides Density(density = density.density, fontScale = 2.0f),
-            ) {
-                BrandTheme {
-                    NewsListView(
-                        viewModel = viewModel,
-                        onNewsArticleSelected = { },
-                    )
-                }
+            AppearanceTheme(appearanceSettings = AppearanceSettings.default) {
+                NewsListView(
+                    viewModel = viewModel,
+                    onNewsArticleSelected = { },
+                )
             }
         }
         composeRule.waitForIdle()
-        composeRule.onNodeWithContentDescription(
-            "Erste Nachricht, 1. Februar 2026, Zum Öffnen antippen",
-        ).assertIsDisplayed()
-        composeRule.waitForIdle()
-        composeRule.onNodeWithContentDescription(
-            "Zweite Nachricht, 15. Januar 2026, Zum Öffnen antippen",
-        ).performScrollTo().assertIsDisplayed()
+        composeRule.onNode(hasText("Erste Nachricht") and hasText("1. Februar 2026"))
+            .assertIsDisplayed()
+        composeRule.onNode(hasText("Zweite Nachricht") and hasText("15. Januar 2026"))
+            .performScrollTo().assertIsDisplayed()
     }
 }

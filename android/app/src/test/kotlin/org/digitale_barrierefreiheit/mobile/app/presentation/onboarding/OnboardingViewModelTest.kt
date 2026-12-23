@@ -189,6 +189,40 @@ class OnboardingViewModelTest {
     }
 
     @Test
+    fun `should keep the refusal when the app returns from the system dialog`() {
+        viewModel.requestNotificationPermission()
+        viewModel.onPermissionRequestResult(granted = false, rationaleAvailable = true)
+        consentStateRepository.persistedState = null
+        viewModel.refreshNotificationConsentState()
+        assertEquals(NotificationConsentState.Denied, viewModel.uiState.value.notificationConsentState)
+    }
+
+    @Test
+    fun `should notice a permission that was given in the system settings`() {
+        viewModel.requestNotificationPermission()
+        viewModel.onPermissionRequestResult(granted = false, rationaleAvailable = false)
+        permissionRepository.systemPermissionState = NotificationPermissionState.Granted
+        viewModel.refreshNotificationConsentState()
+        assertEquals(NotificationConsentState.Granted, viewModel.uiState.value.notificationConsentState)
+    }
+
+    @Test
+    fun `should notice a permission that was taken back in the system settings`() {
+        permissionRepository.systemPermissionState = NotificationPermissionState.Granted
+        viewModel.refreshNotificationConsentState()
+        permissionRepository.systemPermissionState = NotificationPermissionState.Denied
+        viewModel.refreshNotificationConsentState()
+        assertEquals(NotificationConsentState.Denied, viewModel.uiState.value.notificationConsentState)
+    }
+
+    @Test
+    fun `should leave an open system dialog alone when the app comes back`() {
+        viewModel.requestNotificationPermission()
+        viewModel.refreshNotificationConsentState()
+        assertEquals(NotificationConsentState.RequestPending, viewModel.uiState.value.notificationConsentState)
+    }
+
+    @Test
     fun `should not persist the transient pending state`() {
         viewModel.requestNotificationPermission()
         assertEquals(0, consentStateRepository.persistedConsentStates.size)

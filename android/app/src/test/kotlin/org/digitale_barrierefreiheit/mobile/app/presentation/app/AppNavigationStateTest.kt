@@ -4,7 +4,9 @@ import org.digitale_barrierefreiheit.mobile.app.domain.model.NewsArticle
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.coroutines.test.runTest
 import org.junit.jupiter.api.Assertions.assertEquals
+import org.junit.jupiter.api.Assertions.assertFalse
 import org.junit.jupiter.api.Assertions.assertNull
+import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
 
 /**
@@ -70,6 +72,38 @@ class AppNavigationStateTest {
         navigationState.openNewsArticle(sampleNewsArticle())
         navigationState.selectMainSection(MainSection.Settings)
         assertNull(navigationState.uiState.value.selectedNewsArticle)
+    }
+
+    @Test
+    fun `should go back from an article to the news list`() {
+        val navigationState = AppNavigationState()
+        navigationState.finishSplash(onboardingCompleted = true)
+        navigationState.openNewsArticle(sampleNewsArticle())
+        assertTrue(navigationState.uiState.value.canNavigateBack)
+        navigationState.navigateBack()
+        assertNull(navigationState.uiState.value.selectedNewsArticle)
+        assertEquals(MainSection.News, navigationState.uiState.value.mainSection)
+    }
+
+    @Test
+    fun `should go back from the settings to the news list`() {
+        val navigationState = AppNavigationState()
+        navigationState.finishSplash(onboardingCompleted = true)
+        navigationState.selectMainSection(MainSection.Settings)
+        assertTrue(navigationState.uiState.value.canNavigateBack)
+        navigationState.navigateBack()
+        assertEquals(MainSection.News, navigationState.uiState.value.mainSection)
+    }
+
+    @Test
+    fun `should leave going back to the device on the news list and before the main phase`() {
+        val navigationState = AppNavigationState()
+        assertFalse(navigationState.uiState.value.canNavigateBack)
+        navigationState.finishSplash(onboardingCompleted = true)
+        assertFalse(navigationState.uiState.value.canNavigateBack)
+        val stateBefore = navigationState.uiState.value
+        navigationState.navigateBack()
+        assertEquals(stateBefore, navigationState.uiState.value)
     }
 
     private fun sampleNewsArticle(): NewsArticle = NewsArticle(
