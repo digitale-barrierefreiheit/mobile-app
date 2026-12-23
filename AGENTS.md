@@ -549,6 +549,11 @@ framework.
    enforces the numbers of §9.2).
 - iOS:
   `xcodebuild -project ios/DigitaleBarrierefreiheit.xcodeproj -scheme DigitaleBarrierefreiheit -destination 'platform=iOS Simulator,name=iPhone 17' -enableCodeCoverage YES test`
+- `ci.yml` keeps what the Android build has downloaded for the next runs of the
+  same branch (`actions/cache`). Maven Central sometimes refuses the shared
+  computers of GitHub because of too many requests (error 429). That can still
+  happen in the first run of a branch. The workflows that build releases do not
+  use these files and download everything anew.
 - `ci.yml` also runs all tests of the iOS app on iOS 18.6 with Xcode 26.3
   (D-63), because the app looks and behaves differently before iOS 26.
 - The workflows switch the system log off for the tests of the iOS app
