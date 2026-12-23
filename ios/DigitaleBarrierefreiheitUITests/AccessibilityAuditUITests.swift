@@ -39,8 +39,8 @@ final class AccessibilityAuditUITests: XCTestCase {
         let titles = ["Farbschema", "Textgröße", "Gestaltung", "Benachrichtigungen"]
         for (position, title) in titles.enumerated() {
             let stepTitle = UITestSupport.stepTitle(title, number: position + 1, in: application)
-            XCTAssertTrue(stepTitle.waitForExistence(timeout: 10))
-            try checkScreen(of: application)
+            XCTAssertTrue(stepTitle.waitForExistence(timeout: .patience))
+            try checkScreen("Einrichtung, Schritt \(position + 1)", of: application)
             guard position < titles.count - 1 else {
                 return
             }
@@ -53,10 +53,10 @@ final class AccessibilityAuditUITests: XCTestCase {
         let application = UITestSupport.launchIntoMainScreen()
         let firstRow = UITestSupport.newsRows(in: application).firstMatch
         XCTAssertTrue(firstRow.waitForExistence(timeout: feedLoadTimeout))
-        try checkScreen(of: application)
+        try checkScreen("Nachrichten", of: application)
         firstRow.tap()
-        XCTAssertTrue(application.staticTexts["Nachricht"].waitForExistence(timeout: 10))
-        try checkScreen(of: application)
+        XCTAssertTrue(application.staticTexts["Nachricht"].waitForExistence(timeout: .patience))
+        try checkScreen("Nachricht", of: application)
     }
 
     /// The settings have no barriers, neither at their beginning nor at
@@ -64,24 +64,29 @@ final class AccessibilityAuditUITests: XCTestCase {
     func testSettingsHaveNoBarriers() throws {
         let application = UITestSupport.launchIntoMainScreen()
         application.buttons[UITestSupport.settingsTabLabel].tap()
-        XCTAssertTrue(application.staticTexts["Farbschema"].waitForExistence(timeout: 5))
-        try checkScreen(of: application)
+        XCTAssertTrue(application.staticTexts["Farbschema"].waitForExistence(timeout: .patience))
+        try checkScreen("Einstellungen, Anfang", of: application)
         let lastLink = UITestSupport.descendants(
             containing: "Mitglied werden",
             in: application
         ).firstMatch
         UITestSupport.scroll(to: lastLink, in: application)
-        try checkScreen(of: application)
+        try checkScreen("Einstellungen, Ende", of: application)
     }
 
-    /// Lets the system check the open screen, and asks again if it did not
-    /// finish.
+    /// Keeps a picture of the open screen and lets the system check it, and
+    /// asks again if it did not finish.
     ///
     /// The system gives up after about 25 seconds, for example on a
     /// simulator that has just started and is still busy. That says
     /// nothing about the screen. A barrier that the system finds is a
     /// failure at the first attempt.
-    private func checkScreen(of application: XCUIApplication) throws {
+    ///
+    /// - Parameters:
+    ///   - name: What people see on the screen, for the picture.
+    ///   - application: The application instance under test.
+    private func checkScreen(_ name: String, of application: XCUIApplication) throws {
+        keepPicture(of: name)
         for _ in 1 ..< mostAttempts {
             do {
                 return try application.performAccessibilityAudit(for: checks)

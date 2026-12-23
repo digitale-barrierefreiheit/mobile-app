@@ -57,17 +57,32 @@ struct AppLook {
 @MainActor
 private final class SurroundingsNotes {
     /// The surroundings of the view; nil before it has appeared.
-    var surroundings: EnvironmentValues?
+    private(set) var surroundings: EnvironmentValues?
+
+    /// Whether the view shows more contrast; nil before it has appeared.
+    private var hasMoreContrast: Bool?
+
+    /// Notes down the surroundings of the view.
+    ///
+    /// A view only gets new surroundings when something changes that it has
+    /// read from them. It therefore has to read the contrast while it is
+    /// being drawn. Any later is too late on iOS 18, where the contrast of
+    /// the window arrives at once.
+    ///
+    /// - Parameter surroundings: Everything that the view knows.
+    func take(_ surroundings: EnvironmentValues) {
+        self.surroundings = surroundings
+        hasMoreContrast = surroundings.hasMoreContrast
+    }
 
     /// Whether the view already knows the contrast of its window.
     ///
-    /// The window hears of a choice first. The views in it only follow when
-    /// the screen is drawn the next time.
+    /// The window hears of a choice first. On iOS 27, the views in it only
+    /// follow when the screen is drawn the next time.
     ///
     /// - Parameter window: The window around the view.
     func haveTheContrast(of window: UIWindow) -> Bool {
-        let windowHasMoreContrast = window.traitCollection.accessibilityContrast == .high
-        return surroundings?.hasMoreContrast == windowHasMoreContrast
+        hasMoreContrast == (window.traitCollection.accessibilityContrast == .high)
     }
 }
 
@@ -81,7 +96,7 @@ private struct SurroundingsReader: View {
     @Environment(\.self) private var surroundings
 
     var body: some View {
-        notes.surroundings = surroundings
+        notes.take(surroundings)
         return Rectangle()
     }
 }

@@ -28,7 +28,7 @@ final class LargeTextUITests: XCTestCase {
         for (position, title) in titles.enumerated() {
             let stepTitle = UITestSupport.stepTitle(title, number: position + 1, in: application)
             XCTAssertTrue(
-                stepTitle.waitForExistence(timeout: 10),
+                stepTitle.waitForExistence(timeout: .patience),
                 "the step „\(title)“ must be reachable"
             )
             let isLastStep = position == titles.count - 1
@@ -37,7 +37,7 @@ final class LargeTextUITests: XCTestCase {
             forwardButton.tap()
         }
         XCTAssertTrue(
-            application.buttons[UITestSupport.newsTabLabel].waitForExistence(timeout: 10),
+            application.buttons[UITestSupport.newsTabLabel].waitForExistence(timeout: .patience),
             "the main screen must be reachable with the largest text"
         )
     }
@@ -71,5 +71,6 @@ final class LargeTextUITests: XCTestCase {
             "the button must appear together with the news"
         )
         XCTAssertGreaterThan(refreshButton.frame.height, defaultTapTargetHeight)
+        keepPicture(of: "Nachrichten, größte Schrift")
     }
 }

@@ -21,11 +21,11 @@ final class OnboardingColorSchemeUITests: XCTestCase {
     func testSystemDefaultReturnsTheUiToTheDeviceSetting() {
         application.launch()
         XCTAssertTrue(
-            application.staticTexts[UITestSupport.onboardingTitle].waitForExistence(timeout: 10)
+            application.staticTexts[UITestSupport.onboardingTitle].waitForExistence(timeout: .patience)
         )
         XCTAssertTrue(
             UITestSupport.stepTitle("Farbschema", number: 1, in: application)
-                .waitForExistence(timeout: 5)
+                .waitForExistence(timeout: .patience)
         )
 
         let deviceIsDark =
@@ -59,10 +59,10 @@ final class OnboardingColorSchemeUITests: XCTestCase {
     func testStepNavigationButtonStaysCompact() {
         application.launch()
         XCTAssertTrue(
-            application.staticTexts[UITestSupport.onboardingTitle].waitForExistence(timeout: 10)
+            application.staticTexts[UITestSupport.onboardingTitle].waitForExistence(timeout: .patience)
         )
         let nextButton = application.buttons["Weiter"]
-        XCTAssertTrue(nextButton.waitForExistence(timeout: 5))
+        XCTAssertTrue(nextButton.waitForExistence(timeout: .patience))
         let screenWidth = UIScreen.main.bounds.width
         XCTAssertLessThan(
             nextButton.frame.width,
@@ -88,7 +88,7 @@ final class OnboardingColorSchemeUITests: XCTestCase {
     private func tapColorSchemeOption(_ optionTitle: String) {
         let predicate = NSPredicate(format: "label BEGINSWITH %@", optionTitle)
         let option = application.buttons.matching(predicate).firstMatch
-        XCTAssertTrue(option.waitForExistence(timeout: 5))
+        XCTAssertTrue(option.waitForExistence(timeout: .patience))
         option.tap()
         Thread.sleep(forTimeInterval: 0.3)
     }

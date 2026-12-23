@@ -45,14 +45,22 @@ enum UITestSupport {
         "-UIPreferredContentSizeCategoryName", "UICTContentSizeCategoryAccessibilityM"
     ]
 
+    /// The environment variable that decides what the system logs about a
+    /// program.
+    private static let logSetting = "OS_ACTIVITY_MODE"
+
     /// The application instance under test with a clean persisted
     /// state, so the next launch is a first launch (FR-02, AC-02a).
+    ///
+    /// The system logs as much about the app as about the tests. On
+    /// GitHub, that is nothing (AGENTS.md §9.3).
     ///
     /// - Parameter deviceSettings: The launch arguments that stand for
     ///   settings of the device, for example ``largestText``.
     static func makeApplicationWithCleanState(deviceSettings: [String] = []) -> XCUIApplication {
         let application = XCUIApplication()
         application.launchArguments = [persistedStateResetLaunchArgument] + deviceSettings
+        application.launchEnvironment[logSetting] = ProcessInfo.processInfo.environment[logSetting]
         return application
     }
 
@@ -89,6 +97,17 @@ enum UITestSupport {
         }
     }
 
+    /// Scrolls down until nothing of [element] lies behind the tab bar any
+    /// more, so that a picture shows all of it.
+    ///
+    /// An element can be tapped as soon as a small part of it is visible.
+    static func scroll(toSeeAllOf element: XCUIElement, in application: XCUIApplication) {
+        scroll(to: element, in: application)
+        if element.frame.maxY > application.buttons[settingsTabLabel].frame.minY {
+            scrollOn(in: application)
+        }
+    }
+
     /// Moves the content up by half of the screen and stops there.
     ///
     /// The finger moves slowly and rests at the end. A swipe with momentum
@@ -111,7 +130,7 @@ enum UITestSupport {
     /// Waits until [element] is on the screen and can be tapped.
     ///
     /// - Returns: Whether that happened in time.
-    static func waitUntilHittable(_ element: XCUIElement, timeout: TimeInterval = 10) -> Bool {
+    static func waitUntilHittable(_ element: XCUIElement, timeout: TimeInterval = .patience) -> Bool {
         let isHittable = XCTNSPredicateExpectation(
             predicate: NSPredicate(format: "exists == true AND isHittable == true"),
             object: element
@@ -181,11 +200,11 @@ enum UITestSupport {
     static func launchIntoMainScreen(deviceSettings: [String] = []) -> XCUIApplication {
         let application = makeApplicationWithCleanState(deviceSettings: deviceSettings)
         application.launch()
-        guard application.staticTexts[onboardingTitle].waitForExistence(timeout: 10) else {
+        guard application.staticTexts[onboardingTitle].waitForExistence(timeout: .patience) else {
             return application
         }
         application.buttons[skipLabel].tap()
-        guard application.buttons[newsTabLabel].waitForExistence(timeout: 10) else {
+        guard application.buttons[newsTabLabel].waitForExistence(timeout: .patience) else {
             XCTFail("the main screen was not reached after skipping the onboarding")
             return application
         }

@@ -55,7 +55,7 @@ final class AppLaunchTests: XCTestCase {
             NSPredicate(format: "label == %@ OR label == %@", spacedName, nonBreakingSpacedName)
         ).firstMatch
         XCTAssertTrue(
-            icon.waitForExistence(timeout: 10),
+            icon.waitForExistence(timeout: .patience),
             "the home-screen icon must carry the spaced application name"
         )
     }

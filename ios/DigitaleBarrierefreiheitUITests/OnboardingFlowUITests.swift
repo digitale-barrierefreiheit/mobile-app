@@ -19,7 +19,7 @@ final class OnboardingFlowUITests: XCTestCase {
     func testFirstLaunchWalksThroughAllOnboardingSteps() {
         application.launch()
         XCTAssertTrue(
-            application.staticTexts[UITestSupport.onboardingTitle].waitForExistence(timeout: 10)
+            application.staticTexts[UITestSupport.onboardingTitle].waitForExistence(timeout: .patience)
         )
         assertStepIsShown("Farbschema", number: 1)
         application.buttons["Weiter"].tap()
@@ -47,11 +47,11 @@ final class OnboardingFlowUITests: XCTestCase {
     func testSkipReachesTheMainScreen() {
         application.launch()
         XCTAssertTrue(
-            application.staticTexts[UITestSupport.onboardingTitle].waitForExistence(timeout: 10)
+            application.staticTexts[UITestSupport.onboardingTitle].waitForExistence(timeout: .patience)
         )
         application.buttons[UITestSupport.skipLabel].tap()
         XCTAssertTrue(
-            application.buttons[UITestSupport.newsTabLabel].waitForExistence(timeout: 10)
+            application.buttons[UITestSupport.newsTabLabel].waitForExistence(timeout: .patience)
         )
     }
 
@@ -60,19 +60,19 @@ final class OnboardingFlowUITests: XCTestCase {
     func testFinishPersistsTheOnboardingCompletion() {
         application.launch()
         XCTAssertTrue(
-            application.staticTexts[UITestSupport.onboardingTitle].waitForExistence(timeout: 10)
+            application.staticTexts[UITestSupport.onboardingTitle].waitForExistence(timeout: .patience)
         )
         advanceToConsentStep()
         application.buttons["Fertig"].tap()
         XCTAssertTrue(
-            application.buttons[UITestSupport.newsTabLabel].waitForExistence(timeout: 10)
+            application.buttons[UITestSupport.newsTabLabel].waitForExistence(timeout: .patience)
         )
 
         application.terminate()
         application.launchArguments = []
         application.launch()
         XCTAssertTrue(
-            application.buttons[UITestSupport.newsTabLabel].waitForExistence(timeout: 10)
+            application.buttons[UITestSupport.newsTabLabel].waitForExistence(timeout: .patience)
         )
         XCTAssertFalse(
             application.staticTexts[UITestSupport.onboardingTitle].waitForExistence(timeout: 2)
@@ -86,14 +86,14 @@ final class OnboardingFlowUITests: XCTestCase {
     func testConsentStepShowsHonestPurposeAndTrigger() {
         application.launch()
         XCTAssertTrue(
-            application.staticTexts[UITestSupport.onboardingTitle].waitForExistence(timeout: 10)
+            application.staticTexts[UITestSupport.onboardingTitle].waitForExistence(timeout: .patience)
         )
         advanceToConsentStep()
         XCTAssertTrue(
             UITestSupport.descendants(
                 containing: "per Benachrichtigung",
                 in: application
-            ).firstMatch.waitForExistence(timeout: 5)
+            ).firstMatch.waitForExistence(timeout: .patience)
         )
         let allowTrigger = application.buttons["Erlauben"]
         let grantedResult = UITestSupport.descendants(
@@ -120,7 +120,7 @@ final class OnboardingFlowUITests: XCTestCase {
     private func assertStepIsShown(_ title: String, number: Int) {
         XCTAssertTrue(
             UITestSupport.stepTitle(title, number: number, in: application)
-                .waitForExistence(timeout: 10),
+                .waitForExistence(timeout: .patience),
             "step \(number) of the onboarding must be shown"
         )
     }

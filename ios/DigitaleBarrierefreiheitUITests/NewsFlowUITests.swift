@@ -69,6 +69,25 @@ final class NewsFlowUITests: XCTestCase {
         )
     }
 
+    /// „Aktualisieren“ looks like the buttons of the system (FR-04, FR-07,
+    /// AGENTS.md §4.1).
+    ///
+    /// Before iOS 26, only the color of links tells it apart from words
+    /// that do nothing. Since then, it has a shape of its own, and its
+    /// words have the color of texts.
+    func testRefreshButtonLooksLikeAButton() {
+        let button = application.buttons["Aktualisieren"]
+        XCTAssertTrue(
+            button.waitForExistence(timeout: feedLoadTimeout),
+            "the button must appear together with the news"
+        )
+        if #available(iOS 26, *) {
+            XCTAssertFalse(LinkColor.isVisible(in: button))
+        } else {
+            XCTAssertTrue(LinkColor.isVisible(in: button))
+        }
+    }
+
     /// The button „Aktualisieren“ refreshes the list without a gesture and
     /// says on the screen how that went, also for a person who has
     /// scrolled down and also the second time (FR-04, FR-07, D-47).
@@ -104,7 +123,7 @@ final class NewsFlowUITests: XCTestCase {
         let firstRow = waitForFirstNewsRow()
         firstRow.tap()
         XCTAssertTrue(
-            application.staticTexts[detailTitleText].waitForExistence(timeout: 10),
+            application.staticTexts[detailTitleText].waitForExistence(timeout: .patience),
             "the detail screen must be reachable from the row"
         )
         let originalLink = originalLinkQuery()
@@ -122,7 +141,7 @@ final class NewsFlowUITests: XCTestCase {
         let firstRow = waitForFirstNewsRow()
         firstRow.tap()
         XCTAssertTrue(
-            application.staticTexts[detailTitleText].waitForExistence(timeout: 10),
+            application.staticTexts[detailTitleText].waitForExistence(timeout: .patience),
             "the detail screen must be reachable from the row"
         )
         let originalLink = originalLinkQuery()

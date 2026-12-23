@@ -545,6 +545,17 @@ framework.
   `xcodebuild -project ios/DigitaleBarrierefreiheit.xcodeproj -scheme DigitaleBarrierefreiheit -destination 'platform=iOS Simulator,name=iPhone 17' -enableCodeCoverage YES test`
 - `ci.yml` also runs all tests of the iOS app on iOS 18.6 with Xcode 26.3
   (D-63), because the app looks and behaves differently before iOS 26.
+- The workflows switch the system log off for the tests of the iOS app
+  (`TEST_RUNNER_OS_ACTIVITY_MODE=disable`), and the UI tests hand this on to
+  the app. Otherwise, every search for an element writes up to 1,800 lines,
+  and the app waits until Xcode has read them. About 17 minutes after its
+  start, the simulator of iOS 27 is busy with its wallpapers for some
+  minutes. A search then took longer than the 30 seconds that it may take.
+- For the same reason, a UI test waits with `timeout: .patience` for
+  everything that has to appear.
+- The UI tests keep pictures of the most important screens
+  (`keepPicture(of:)`) in the test results `ios-test-results` and
+  `ios-18-test-results` of `ci.yml`, for everybody who judges the look.
 
 ## 10. Security and privacy
 

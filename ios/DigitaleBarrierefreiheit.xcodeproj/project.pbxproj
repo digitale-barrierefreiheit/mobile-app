@@ -122,6 +122,9 @@
 		B3000000000000000000008 /* AccessibilityAuditUITests.swift in Sources */ = {isa = PBXBuildFile; fileRef = F0000000000000000000075 /* AccessibilityAuditUITests.swift */; };
 		B3000000000000000000009 /* LargeTextUITests.swift in Sources */ = {isa = PBXBuildFile; fileRef = F0000000000000000000076 /* LargeTextUITests.swift */; };
 		B3000000000000000000000A /* RowBorder.swift in Sources */ = {isa = PBXBuildFile; fileRef = F000000000000000000008A /* RowBorder.swift */; };
+		B3000000000000000000000B /* LinkColor.swift in Sources */ = {isa = PBXBuildFile; fileRef = F000000000000000000008C /* LinkColor.swift */; };
+		B3000000000000000000000C /* TimeInterval+Patience.swift in Sources */ = {isa = PBXBuildFile; fileRef = F000000000000000000008D /* TimeInterval+Patience.swift */; };
+		B3000000000000000000000D /* XCTestCase+Picture.swift in Sources */ = {isa = PBXBuildFile; fileRef = F000000000000000000008E /* XCTestCase+Picture.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
@@ -241,6 +244,9 @@ F000000000000000000005E /* OnboardingColorSchemeUITests.swift */ = {isa = PBXFil
 		F0000000000000000000089 /* ReadableTabBarTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ReadableTabBarTests.swift; sourceTree = "<group>"; };
 		F000000000000000000008A /* RowBorder.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RowBorder.swift; sourceTree = "<group>"; };
 		F000000000000000000008B /* StartPictureTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StartPictureTests.swift; sourceTree = "<group>"; };
+		F000000000000000000008C /* LinkColor.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LinkColor.swift; sourceTree = "<group>"; };
+		F000000000000000000008D /* TimeInterval+Patience.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "TimeInterval+Patience.swift"; sourceTree = "<group>"; };
+		F000000000000000000008E /* XCTestCase+Picture.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "XCTestCase+Picture.swift"; sourceTree = "<group>"; };
 		F0000000000000000000024 /* DigitaleBarrierefreiheit.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = DigitaleBarrierefreiheit.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		F0000000000000000000025 /* DigitaleBarrierefreiheitTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = DigitaleBarrierefreiheitTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 		F0000000000000000000026 /* DigitaleBarrierefreiheitUITests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = DigitaleBarrierefreiheitUITests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
@@ -518,6 +524,9 @@ F000000000000000000005E /* OnboardingColorSchemeUITests.swift */ = {isa = PBXFil
 				F0000000000000000000075 /* AccessibilityAuditUITests.swift */,
 				F0000000000000000000076 /* LargeTextUITests.swift */,
 				F000000000000000000008A /* RowBorder.swift */,
+				F000000000000000000008C /* LinkColor.swift */,
+				F000000000000000000008D /* TimeInterval+Patience.swift */,
+				F000000000000000000008E /* XCTestCase+Picture.swift */,
 			);
 			path = DigitaleBarrierefreiheitUITests;
 			sourceTree = "<group>";
@@ -799,6 +808,9 @@ F000000000000000000005E /* OnboardingColorSchemeUITests.swift */ = {isa = PBXFil
 				B3000000000000000000008 /* AccessibilityAuditUITests.swift in Sources */,
 				B3000000000000000000009 /* LargeTextUITests.swift in Sources */,
 				B3000000000000000000000A /* RowBorder.swift in Sources */,
+				B3000000000000000000000B /* LinkColor.swift in Sources */,
+				B3000000000000000000000C /* TimeInterval+Patience.swift in Sources */,
+				B3000000000000000000000D /* XCTestCase+Picture.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};

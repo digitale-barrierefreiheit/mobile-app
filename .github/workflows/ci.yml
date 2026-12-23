@@ -61,6 +61,8 @@ jobs:
           xcodebuild -downloadPlatform iOS
 
       - name: Build and run test suites on simulator
+        env:
+          TEST_RUNNER_OS_ACTIVITY_MODE: disable
         run: |
           xcodebuild \
             -project ios/DigitaleBarrierefreiheit.xcodeproj \
@@ -105,6 +107,8 @@ jobs:
           done
 
       - name: Build and run test suites on simulator
+        env:
+          TEST_RUNNER_OS_ACTIVITY_MODE: disable
         run: |
           xcodebuild \
             -project ios/DigitaleBarrierefreiheit.xcodeproj \

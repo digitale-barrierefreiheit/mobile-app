@@ -32,10 +32,10 @@ final class AccessibilityUITests: XCTestCase {
     func testPreselectedOptionCarriesTheSelectionState() {
         application.launch()
         XCTAssertTrue(
-            application.staticTexts[UITestSupport.onboardingTitle].waitForExistence(timeout: 10)
+            application.staticTexts[UITestSupport.onboardingTitle].waitForExistence(timeout: .patience)
         )
         let preselectedRow = systemDefaultRow
-        XCTAssertTrue(preselectedRow.waitForExistence(timeout: 5))
+        XCTAssertTrue(preselectedRow.waitForExistence(timeout: .patience))
         XCTAssertTrue(
             preselectedRow.isSelected,
             "the preselected color scheme option must announce its selection state"
@@ -47,10 +47,10 @@ final class AccessibilityUITests: XCTestCase {
     func testTappingAnOptionMovesTheSelectionState() {
         application.launch()
         XCTAssertTrue(
-            application.staticTexts[UITestSupport.onboardingTitle].waitForExistence(timeout: 10)
+            application.staticTexts[UITestSupport.onboardingTitle].waitForExistence(timeout: .patience)
         )
         let darkRow = application.buttons["Dunkel"]
-        XCTAssertTrue(darkRow.waitForExistence(timeout: 5))
+        XCTAssertTrue(darkRow.waitForExistence(timeout: .patience))
         XCTAssertFalse(darkRow.isSelected)
         darkRow.tap()
         XCTAssertTrue(
@@ -77,12 +77,12 @@ final class AccessibilityUITests: XCTestCase {
     func testProminentActionsOfferTheDefaultTouchTarget() {
         application.launch()
         XCTAssertTrue(
-            application.staticTexts[UITestSupport.onboardingTitle].waitForExistence(timeout: 10)
+            application.staticTexts[UITestSupport.onboardingTitle].waitForExistence(timeout: .patience)
         )
         let skipButton = application.buttons[UITestSupport.skipLabel]
         let nextButton = application.buttons["Weiter"]
-        XCTAssertTrue(skipButton.waitForExistence(timeout: 5))
-        XCTAssertTrue(nextButton.waitForExistence(timeout: 5))
+        XCTAssertTrue(skipButton.waitForExistence(timeout: .patience))
+        XCTAssertTrue(nextButton.waitForExistence(timeout: .patience))
         XCTAssertGreaterThanOrEqual(
             skipButton.frame.height,
             defaultTapTargetHeight,
@@ -104,23 +104,23 @@ final class AccessibilityUITests: XCTestCase {
     /// landscape layout.
     func testMainScreenIsUsableInLandscape() {
         application.launch()
-        guard application.staticTexts[UITestSupport.onboardingTitle].waitForExistence(timeout: 10) else {
+        guard application.staticTexts[UITestSupport.onboardingTitle].waitForExistence(timeout: .patience) else {
             return
         }
         XCUIDevice.shared.orientation = .landscapeLeft
         application.buttons[UITestSupport.skipLabel].tap()
         XCTAssertTrue(
-            application.buttons[UITestSupport.newsTabLabel].waitForExistence(timeout: 10),
+            application.buttons[UITestSupport.newsTabLabel].waitForExistence(timeout: .patience),
             "the main screen must be reachable in landscape"
         )
         let firstRow = UITestSupport.newsRows(in: application).firstMatch
         XCTAssertTrue(
-            firstRow.waitForExistence(timeout: 30),
+            firstRow.waitForExistence(timeout: .patience),
             "the news rows must load in landscape"
         )
         firstRow.tap()
         XCTAssertTrue(
-            application.staticTexts["Nachricht"].waitForExistence(timeout: 10),
+            application.staticTexts["Nachricht"].waitForExistence(timeout: .patience),
             "the news detail must open in landscape"
         )
     }
