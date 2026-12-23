@@ -60,10 +60,9 @@ internal fun SystemBarAppearance(variant: AppearanceVariant) {
  * Applies [values] to the system bars of [window]: the icon color contrasts
  * with the surface, and the background of the bars matches it.
  *
- * Since Android 15, the bars have no color of their own. The system lays a
- * veil in the color of the window behind its three buttons, so the window
- * takes the color of the surface as well (D-55). Otherwise, a light strip
- * stays below a dark screen.
+ * Since Android 15, the bar with the three buttons of the system has the
+ * color of the window, so the window takes the color of the surface as well
+ * (D-55). Otherwise, a light strip stays below a dark screen.
  */
 internal fun applySystemBarAppearance(window: Window, values: SystemBarAppearanceValues) {
     val controller = WindowInsetsControllerCompat(window, window.decorView)
