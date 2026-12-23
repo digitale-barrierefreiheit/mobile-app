@@ -9,6 +9,7 @@ import androidx.compose.ui.test.getBoundsInRoot
 import androidx.compose.ui.test.getUnclippedBoundsInRoot
 import androidx.compose.ui.test.hasAnyAncestor
 import androidx.compose.ui.test.hasText
+import androidx.compose.ui.test.isHeading
 import androidx.compose.ui.test.isSelectable
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onNodeWithText
@@ -89,6 +90,16 @@ class LargestTextTest {
     }
 
     @Test
+    fun should_enlarge_the_title_of_the_screen_evenly_with_every_text_size() {
+        showSettings()
+        val heightOnTheDevice = heightOfTitle()
+        listOf("Extra groß" to 1.45f, "Sehr groß" to 1.30f, "Groß" to 1.15f).forEach { (textSize, factor) ->
+            chooseTextSize(textSize)
+            assertEquals(textSize, heightOnTheDevice * factor, heightOfTitle(), 1.5f)
+        }
+    }
+
+    @Test
     fun should_show_the_names_of_the_sections_on_one_line() {
         showSettingsWithLargestText()
         listOf("Nachrichten", "Einstellungen").forEach { name ->
@@ -151,9 +162,26 @@ class LargestTextTest {
      * largest text of the app on top.
      */
     private fun showSettingsWithLargestText() {
+        showSettings()
+        chooseTextSize("Extra groß")
+    }
+
+    /** Shows the settings on a device with the largest text. */
+    private fun showSettings() {
         composeRule.setContent { scenario.Content() }
         composeRule.onNode(hasText("Einstellungen") and isSelectable()).performClick()
-        composeRule.onNodeWithText("Extra groß").performScrollTo().performClick()
         composeRule.waitForIdle()
+    }
+
+    /** Chooses the text size of the app that is called [name]. */
+    private fun chooseTextSize(name: String) {
+        composeRule.onNodeWithText(name).performScrollTo().performClick()
+        composeRule.waitForIdle()
+    }
+
+    /** How high a line is in the title of the settings, in pixels. */
+    private fun heightOfTitle(): Float {
+        val title = composeRule.onNode(hasText("Einstellungen") and isHeading()).textLayout()
+        return title.getLineBottom(0) - title.getLineTop(0)
     }
 }

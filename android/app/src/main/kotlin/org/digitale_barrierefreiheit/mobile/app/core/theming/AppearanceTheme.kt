@@ -4,6 +4,7 @@ import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.unit.Density
 import org.digitale_barrierefreiheit.mobile.app.domain.model.AppearanceSettings
 
 /**
@@ -28,9 +29,11 @@ fun AppearanceTheme(
         systemDarkTheme = isSystemInDarkTheme(),
         deviceWantsMoreContrast = deviceWantsMoreContrast(),
     )
-    val textDensity = AppTextDensity(
-        deviceDensity = LocalDensity.current,
-        appFontScale = TextSizeConfiguration.fontScaleFactor(appearanceSettings.textSizeLevel),
+    val deviceDensity = LocalDensity.current
+    val appFontScale = TextSizeConfiguration.fontScaleFactor(appearanceSettings.textSizeLevel)
+    val textDensity = Density(
+        density = deviceDensity.density,
+        fontScale = deviceDensity.fontScale * appFontScale,
     )
     CompositionLocalProvider(LocalDensity provides textDensity) {
         BrandTheme(darkTheme = variant.darkTheme, highContrast = variant.highContrast) {

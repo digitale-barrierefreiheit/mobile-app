@@ -3,6 +3,8 @@ package org.digitale_barrierefreiheit.mobile.app.core.theming
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.intl.LocaleList
 import androidx.compose.ui.text.style.Hyphens
+import androidx.compose.ui.unit.Density
+import org.junit.jupiter.api.Assertions.assertArrayEquals
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertNotEquals
 import org.junit.jupiter.api.Test
@@ -31,8 +33,24 @@ class BrandTypographyTest {
 
     @Test
     fun `should divide words after German rules`() {
-        everyScale.flatMap { titleStyles(it) + runningTextStyles(it) }
-            .forEach { assertEquals(LocaleList("de"), it.localeList) }
+        everyScale.flatMap(::allStyles).forEach { assertEquals(LocaleList("de"), it.localeList) }
+    }
+
+    @Test
+    fun `should enlarge all texts evenly when they are larger than the device allows`() {
+        val largestOnDevices = sizesOnScreen(fontScale = 2.0f)
+        listOf(2.9f, 2.6f, 2.3f).forEach { fontScale ->
+            val expectedSizes = largestOnDevices.map { it * fontScale / 2.0f }.toFloatArray()
+            assertArrayEquals(expectedSizes, sizesOnScreen(fontScale), 0.01f)
+        }
+    }
+
+    @Test
+    fun `should keep the lines equally far apart at every text size`() {
+        val usualDistances = relativeLineHeights(fontScale = 1.0f)
+        listOf(2.0f, 2.3f, 2.9f).forEach { fontScale ->
+            assertArrayEquals(usualDistances, relativeLineHeights(fontScale), 0.001f)
+        }
     }
 
     /** From the smallest to the largest text that a person can choose. */
@@ -47,6 +65,22 @@ class BrandTypographyTest {
             labelLarge, labelMedium, labelSmall,
         )
     }
+
+    /** How large the texts of all styles are on a screen with [fontScale], in dp. */
+    private fun sizesOnScreen(fontScale: Float): FloatArray =
+        with(Density(density = 1.0f, fontScale = fontScale)) {
+            allStyles(fontScale).map { style -> style.fontSize.toDp().value }.toFloatArray()
+        }
+
+    /** The line heights of all styles at [fontScale], as multiples of the font size. */
+    private fun relativeLineHeights(fontScale: Float): FloatArray =
+        allStyles(fontScale)
+            .map { style -> style.lineHeight.value / style.fontSize.value }
+            .toFloatArray()
+
+    /** All text styles at [fontScale]. */
+    private fun allStyles(fontScale: Float): List<TextStyle> =
+        titleStyles(fontScale) + runningTextStyles(fontScale)
 
     /** The styles of running text at [fontScale]. */
     private fun runningTextStyles(fontScale: Float): List<TextStyle> =

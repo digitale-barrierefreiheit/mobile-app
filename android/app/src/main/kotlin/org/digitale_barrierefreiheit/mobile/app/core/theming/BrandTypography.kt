@@ -58,12 +58,15 @@ private val shortLineTypography: Typography = with(usualTypography) {
  * German has long words, and Android breaks a word that is longer than
  * its line anywhere and without a hyphen. Titles and labels therefore
  * divide their words with a hyphen. Running text only does so when the
- * text is very large, because hyphens make it harder to read.
+ * text is very large, because hyphens make it harder to read. Texts that
+ * are larger than the device itself allows grow evenly.
  *
  * @param fontScale how much larger than normal the text is.
  */
-internal fun brandTypography(fontScale: Float): Typography =
-    if (hasShortLines(fontScale)) shortLineTypography else usualTypography
+internal fun brandTypography(fontScale: Float): Typography {
+    val typography = if (hasShortLines(fontScale)) shortLineTypography else usualTypography
+    return typography.growingEvenly(fontScale)
+}
 
 /**
  * Whether the text is so large at [fontScale] that long German words need

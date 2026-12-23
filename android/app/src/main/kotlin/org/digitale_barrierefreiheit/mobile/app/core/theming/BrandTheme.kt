@@ -9,6 +9,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.RippleConfiguration
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.dp
@@ -155,9 +156,10 @@ fun BrandTheme(
     content: @Composable () -> Unit,
 ) {
     val focusRing = resolveFocusRing(darkTheme)
+    val fontScale = LocalDensity.current.fontScale
     MaterialTheme(
         colorScheme = resolveColorScheme(darkTheme = darkTheme, highContrast = highContrast),
-        typography = brandTypography(fontScale = LocalDensity.current.fontScale),
+        typography = remember(fontScale) { brandTypography(fontScale) },
     ) {
         CompositionLocalProvider(
             LocalBrandHighContrast provides highContrast,

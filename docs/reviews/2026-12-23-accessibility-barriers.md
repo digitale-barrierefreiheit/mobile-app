@@ -21,7 +21,7 @@ What people could not do before, and what is different now:
 | Stored news looked like fresh ones, and only screen readers learned that a refresh had failed | one visible message, which is also spoken: `NewsListStatus`, `StatusMessage` (D-24, D-47) | the same |
 | With very large text, the fixed bars hid the options of the onboarding | `BrandScreen` (D-48) | `OnboardingView` (D-48) |
 | „Überspringen“ and „Zurück“ only had 2.5:1 in dark mode | own color for words and symbols with 6.5:1: `BrandVariantColors` (D-49) | `BrandTheme.accent` (D-49) |
-| „Extra groß“ made very large text smaller | did not exist, but above 200 % headings suddenly grew much larger: `AppTextDensity` | `TextSizeConfiguration` adds steps to the size of the device (D-44) |
+| „Extra groß“ made very large text smaller | did not exist, but above 200 % headings suddenly grew much larger: `TextGrowth` | `TextSizeConfiguration` adds steps to the size of the device (D-44) |
 | The German texts were read with the voice of the device language | `GermanLanguage` (D-52) | to be checked on a device |
 | The contrast setting of the device had no effect | `DeviceContrast` (D-53) | worked before |
 | A link did nothing when the device had no app for it | `ExternalAddressLink` says so (D-51) | the same |
@@ -53,18 +53,23 @@ look for a suitable one (`ios/scripts/find-simulator.sh`).
 Android — `./gradlew lintDebug test jacocoTestReport jacocoCoverageGate`,
 run on this computer:
 
-- **BUILD SUCCESSFUL**; 241 tests (143 before), 0 failures.
+- **BUILD SUCCESSFUL**; 240 tests (143 before), 0 failures.
 - Lint: 0 errors, 13 warnings. All of them are older than this branch:
   launcher icons, newer versions of dependencies, one unused color.
-- Coverage gate: domain 93.8 % (≥ 90 %), core 77.5 % (≥ 70 %), overall
-  28.5 % (≥ 20 % regression floor) — passed.
+- Coverage gate: domain 93.8 % (≥ 90 %), core 80.2 % (≥ 70 %), overall
+  29.7 % (≥ 20 % regression floor) — passed.
 - The tests look at the screens the way a screen reader does
   (`AssistiveTechnologyNode`, `SimulatedScreenReader`).
 - They also measure the ring of the keyboard in the pixels of all four
   screens and all four color variants (`KeyboardFocusTest`).
 - Screenshots of the simulated device (Robolectric) at 100 %, 200 % and
   290 %, in dark mode and in high contrast were looked at.
-- 32 planted bugs, one after the other: the tests noticed all of them.
+- Found later, when the library was improved: the first repair for headings
+  above 200 % (`AppTextDensity`) had no effect on the screen. A text only takes
+  the scale from its surroundings and converts its size itself, and the tests
+  had only asked the class. The sizes now stand in the text styles
+  (`TextGrowth`), and a test measures the title on the screen.
+- 34 planted bugs, one after the other: the tests noticed all of them.
 - The release bundle was built and opened: it is not split by language, and
   the German texts of the libraries are in its base part (D-52).
 
@@ -234,6 +239,9 @@ Befunde:
     jetzt bis zu dreimal. Gefundene Barrieren zählen sofort als Fehler.
   - [—] Behoben: Es fehlte ein Test dafür, dass eine veraltete Antwort des
     Systems die Entscheidung im Dialog nicht überschreibt.
+  - [—] Behoben: Überschriften wuchsen über 200 % weiterhin sprunghaft. Der
+    Test hatte nur die eigene Berechnung geprüft und nicht den Text auf dem
+    Bildschirm. Jetzt misst er den Titel in jeder Schriftgröße der App.
   - [—] Behoben: Auf dem virtuellen Gerät fehlte der Ring um einen Titel beim
     allerersten Tastendruck. Die Tests hatten vorher auf Tastatur
     umgestellt und konnten das nicht sehen. Jetzt prüfen sie diesen Ablauf.
