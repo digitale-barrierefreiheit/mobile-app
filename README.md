@@ -54,10 +54,21 @@ Simulatoren gleichzeitig gestartet, zeigt das Fenster ggf. ein anderes
 Gerät – dann das gewünschte Gerät in der Geräteauswahl links wählen.
 
 Optionen: `IOS_SIMULATOR=<Name>` (Telefon), `IOS_TABLET_SIMULATOR=<Name>`
-(Tablet, Standard: `iPad Pro 13-inch (M5)`), `IOS_DERIVED_DATA=<Pfad>`,
+(Tablet), `IOS_DERIVED_DATA=<Pfad>`,
 `ANDROID_AVD=<Name>`, `ANDROID_TABLET_AVD=<Name>`, `JAVA_HOME=<Pfad>`.
 `make ci` führt dieselben
 Befehle aus wie die CI in `.github/workflows/ci.yml`.
+
+Ohne `IOS_SIMULATOR` wählen die iOS-Ziele automatisch die neueste
+installierte iOS-Generation (zum Beispiel 27) und darin das `iPhone 17`,
+sonst das erste iPhone der Liste. Ein iPhone Duo nehmen sie nur, wenn es
+kein anderes gibt: Seinen Bildschirm können VoiceOver und andere
+Bedienungshilfen im Simulator noch nicht lesen. Für `make ios-run-tablet`
+gilt dasselbe mit dem `iPad Pro 13-inch (M5)`. Die installierten
+Simulatoren zeigt `xcrun simctl list devices available`. Ist kein passender
+dabei oder lehnt Xcode ihn nach einem Update ab, hilft
+`xcodebuild -downloadPlatform iOS`: Der Befehl installiert die iOS-Version,
+die zum eigenen Xcode gehört.
 
 Für die Tablet-Ansicht auf Android `make android-run-tablet` verwenden –
 dies wählt automatisch ein AVD mit Tablet-Geräteprofil (höchstes

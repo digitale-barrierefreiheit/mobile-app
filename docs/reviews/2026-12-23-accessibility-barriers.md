@@ -43,6 +43,11 @@ stand in a line of their own.
 No new permission, no new dependency, no new network call, no new stored
 value.
 
+One change is not about barriers: `make ios-run` and the other iOS targets of
+the Makefile stopped on a Mac whose newest iOS has no simulator called
+„iPhone 17“. iOS 27.1, for example, only contains the iPhone Duo. They now
+look for a suitable one (`ios/scripts/find-simulator.sh`).
+
 ## Verification
 
 Android — `./gradlew lintDebug test jacocoTestReport jacocoCoverageGate`,
@@ -107,6 +112,16 @@ now count how often they have looked, instead of watching the clock
 (`StateWaiting`). On Linux, with a main thread as slow as on GitHub, the old
 tests failed in the same place and the new ones passed.
 
+The runs for the commit with that change (96bd4bf) passed all tests:
+51310385520 (CI) and 51310384403 (TestFlight). The second one also signed the
+app and started to upload it as build 27. It then waited 26 minutes for an
+answer from Apple, until the time limit of the job ended it. Whether Apple
+accepted the build is only visible in App Store Connect.
+
+Later on 23.12.2026, the commits of this branch were replaced by ones with the
+same files and shorter messages. The runs on GitHub name the old numbers:
+252b77f is now 3db7ee5, and 96bd4bf is now af00619.
+
 iOS — before that, without a Mac, with Swift 6.4.3 on Linux. SwiftUI, UIKit
 and XCTest do not exist there, so hand-written stand-ins took their place:
 
@@ -118,9 +133,16 @@ and XCTest do not exist there, so hand-written stand-ins took their place:
 - 31 planted bugs: the tests noticed 30. The last one cannot be seen with the
   stand-ins: whether an announcement gets lost when the list appears.
 
+The iOS targets of the Makefile — on Linux, with stand-ins for the commands of
+Apple, the list of simulators of the Mac on GitHub and the versions of make
+and sh that come with macOS (GNU Make 3.81, bash 3.2): 39 situations, for
+example the simulators of Xcode 27.1, no iPhone 17, no simulator at all,
+another simulator running or an Xcode that refuses the simulator.
+
 **Not verified:**
 
 - Any real device.
+- The iOS targets of the Makefile on a Mac, since their change.
 - TalkBack, VoiceOver, Switch Access and Voice Access themselves.
 - The iOS app with a keyboard.
 
@@ -250,6 +272,11 @@ Befunde:
   - [—] Die Abläufe in `.github/workflows/` sind unverändert. Das App-Bundle
     enthält jetzt immer die deutschen Texte der Bibliotheken (D-52), was im
     gebauten Bundle nachgesehen wurde.
+  - [—] Gelöst: `make ios-run` brauchte einen Simulator mit dem Namen
+    „iPhone 17“ in der neuesten iOS-Version. Jetzt sucht es einen passenden.
+  - [Minor] Der Ablauf für TestFlight zeigt nicht, was Apple antwortet. Er
+    wartet bis zu 45 Minuten, obwohl der ganze Job nur 45 Minuten dauern
+    darf. Vorschlag: den Stand des Uploads abfragen (`buildUploads`).
 Ergebnis: bestanden
 
 Rolle: iOS-Spezialist:in

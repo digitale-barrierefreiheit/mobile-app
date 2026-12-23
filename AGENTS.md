@@ -670,8 +670,10 @@ dbf-app/
     ├── DigitaleBarrierefreiheit/          ← App · Core · Domain · Data · Presentation · Resources
     ├── DigitaleBarrierefreiheitTests/
     ├── DigitaleBarrierefreiheitUITests/
-    └── ci/                                ← asc-client.js: App Store Connect REST client
-                                             for CI signing and build upload (D-32)
+    ├── ci/                                ← asc-client.js: App Store Connect REST client
+    │                                        for CI signing and build upload (D-32)
+    └── scripts/                           ← find-simulator.sh: picks an installed simulator
+                                             for the iOS targets of the Makefile
 ```
 
 ## 15. Decision log

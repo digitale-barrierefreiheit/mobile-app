@@ -17,14 +17,26 @@ ANDROID_TABLET_AVD ?=
 IOS_DIR := ios
 IOS_PROJECT := $(IOS_DIR)/DigitaleBarrierefreiheit.xcodeproj
 IOS_SCHEME := DigitaleBarrierefreiheit
-IOS_SIMULATOR ?= iPhone 17
-IOS_TABLET_SIMULATOR ?= iPad Pro 13-inch (M5)
+IOS_MIN_VERSION := 17
+IOS_SIMULATOR ?=
+IOS_TABLET_SIMULATOR ?=
+IOS_FIND_SIMULATOR := sh $(IOS_DIR)/scripts/find-simulator.sh $(IOS_MIN_VERSION)
+IOS_PHONE := $$($(IOS_FIND_SIMULATOR) iPhone "iPhone 17" "$(IOS_SIMULATOR)")
+IOS_TABLET := $$($(IOS_FIND_SIMULATOR) iPad "iPad Pro 13-inch (M5)" "$(IOS_TABLET_SIMULATOR)")
+IOS_RUN_NAME = $$(xcrun simctl list devices | sed -n 's/^ *\(.*\) ($(IOS_RUN_DEVICE)) .*/\1/p')
 IOS_DERIVED_DATA ?= build/ios
 IOS_APP := $(IOS_DERIVED_DATA)/Build/Products/Debug-iphonesimulator/$(IOS_SCHEME).app
 BUNDLE_ID := org.digitale-barrierefreiheit.mobile.app
 XCODEBUILD := xcodebuild -project $(IOS_PROJECT) -scheme $(IOS_SCHEME) \
-	-destination 'platform=iOS Simulator,name=$(IOS_SIMULATOR)' \
+	-destination "platform=iOS Simulator,id=$$device" \
 	-derivedDataPath $(IOS_DERIVED_DATA)
+XCODEBUILD_NO_DESTINATION := 70
+EXPLAIN_NO_DESTINATION := || { status=$$?; \
+	if [ $$status -eq $(XCODEBUILD_NO_DESTINATION) ]; then \
+		echo "Xcode does not accept this simulator. After an update of Xcode, its own version of iOS is often missing." >&2; \
+		echo "Install it with: xcodebuild -downloadPlatform iOS" >&2; \
+	fi; \
+	exit $$status; }
 
 ANDROID_STUDIO_JDK := /Applications/Android Studio.app/Contents/jbr/Contents/Home
 ANDROID_HOME ?= $(HOME)/Library/Android/sdk
@@ -166,38 +178,38 @@ android-reset: ## remove the app from the Android emulator (fresh start with and
 	fi
 
 ios-build: ## build the iOS app for the simulator (Debug)
-	@$(XCODEBUILD) build
+	@device=$(or $(IOS_RUN_DEVICE),$(IOS_PHONE)) && $(XCODEBUILD) build $(EXPLAIN_NO_DESTINATION)
 
 ios-test: ## run the iOS unit + UI test suites in the simulator
-	@$(XCODEBUILD) test
+	@device=$(IOS_PHONE) && $(XCODEBUILD) test $(EXPLAIN_NO_DESTINATION)
 
 ios-coverage: ## run the iOS tests with code coverage (CI)
-	@$(XCODEBUILD) -enableCodeCoverage YES test
+	@device=$(IOS_PHONE) && $(XCODEBUILD) -enableCodeCoverage YES test $(EXPLAIN_NO_DESTINATION)
 
 ios-run: ## build and start the app in the iOS phone simulator
-	@$(MAKE) --no-print-directory ios-run-device IOS_RUN_DEVICE="$(IOS_SIMULATOR)"
+	@device=$(IOS_PHONE) && $(MAKE) --no-print-directory ios-run-device IOS_RUN_DEVICE="$$device"
 
 ios-run-tablet: ## build and start the app in the iOS iPad simulator
-	@$(MAKE) --no-print-directory ios-run-device IOS_RUN_DEVICE="$(IOS_TABLET_SIMULATOR)"
+	@device=$(IOS_TABLET) && $(MAKE) --no-print-directory ios-run-device IOS_RUN_DEVICE="$$device"
 
 ios-run-device: ios-build ios-ensure-booted
-	@xcrun simctl install booted "$(IOS_APP)"
-	@xcrun simctl launch booted "$(BUNDLE_ID)"
-	@echo "App started on '$(IOS_RUN_DEVICE)' (bundle id $(BUNDLE_ID))."
+	@xcrun simctl install "$(IOS_RUN_DEVICE)" "$(IOS_APP)"
+	@xcrun simctl launch "$(IOS_RUN_DEVICE)" "$(BUNDLE_ID)"
+	@echo "App started on '$(IOS_RUN_NAME)' (bundle id $(BUNDLE_ID))."
 
 ios-ensure-booted:
-	@if xcrun simctl list devices | grep -F "$(IOS_RUN_DEVICE) (" | grep -q "(Booted)"; then \
-		echo "Simulator '$(IOS_RUN_DEVICE)' is already booted."; \
+	@if xcrun simctl list devices | grep -F "($(IOS_RUN_DEVICE)) (" | grep -q "(Booted)"; then \
+		echo "Simulator '$(IOS_RUN_NAME)' is already booted."; \
 	else \
-		echo "Starting simulator '$(IOS_RUN_DEVICE)' (the first start can take a minute)..."; \
+		echo "Starting simulator '$(IOS_RUN_NAME)' (the first start can take a minute)..."; \
 		xcrun simctl boot "$(IOS_RUN_DEVICE)"; \
 		for attempt in 1 2 3 4 5 6 7 8 9 10; do \
-			if xcrun simctl list devices | grep -F "$(IOS_RUN_DEVICE) (" | grep -q "(Booted)"; then break; fi; \
+			if xcrun simctl list devices | grep -F "($(IOS_RUN_DEVICE)) (" | grep -q "(Booted)"; then break; fi; \
 			sleep 5; \
 		done; \
 	fi
-	@if ! xcrun simctl list devices | grep -F "$(IOS_RUN_DEVICE) (" | grep -q "(Booted)"; then \
-		echo "Simulator '$(IOS_RUN_DEVICE)' did not finish booting. Check the simulator runtime in Xcode." >&2; \
+	@if ! xcrun simctl list devices | grep -F "($(IOS_RUN_DEVICE)) (" | grep -q "(Booted)"; then \
+		echo "Simulator '$(IOS_RUN_NAME)' did not finish booting. Check the simulator runtime in Xcode." >&2; \
 		exit 1; \
 	fi
 	@if open -a Simulator 2>/dev/null; then \
@@ -206,15 +218,15 @@ ios-ensure-booted:
 		open -b com.apple.dt.Devices 2>/dev/null || true; \
 		osascript -e 'tell application "DeviceHub" to activate' 2>/dev/null || true; \
 	fi
-	@if xcrun simctl list devices | grep "(Booted)" | grep -Fv "$(IOS_RUN_DEVICE) (" | grep -q "(Booted)"; then \
-		echo "Other simulators are also booted - if the window shows a different device, select '$(IOS_RUN_DEVICE)' in its device list."; \
+	@if xcrun simctl list devices | grep "(Booted)" | grep -Fv "($(IOS_RUN_DEVICE)) (" | grep -q "(Booted)"; then \
+		echo "Other simulators are also booted - if the window shows a different device, select '$(IOS_RUN_NAME)' in its device list."; \
 	fi
 
 ios-reset: ## remove the app from the phone and tablet simulator (fresh start with ios-run)
-	@xcrun simctl uninstall "$(IOS_SIMULATOR)" "$(BUNDLE_ID)" 2>/dev/null \
-		|| echo "The app was not installed on '$(IOS_SIMULATOR)'."
-	@xcrun simctl uninstall "$(IOS_TABLET_SIMULATOR)" "$(BUNDLE_ID)" 2>/dev/null \
-		|| echo "The app was not installed on '$(IOS_TABLET_SIMULATOR)'."
+	@device=$(IOS_PHONE) && xcrun simctl uninstall "$$device" "$(BUNDLE_ID)" 2>/dev/null \
+		|| echo "The app was not installed on the phone simulator."
+	@device=$(IOS_TABLET) && xcrun simctl uninstall "$$device" "$(BUNDLE_ID)" 2>/dev/null \
+		|| echo "The app was not installed on the tablet simulator."
 	@echo "App removed. Start it with: make ios-run or make ios-run-tablet"
 
 ios-open: ## open the iOS project in Xcode
