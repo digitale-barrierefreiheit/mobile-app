@@ -72,6 +72,7 @@
 		B0000000000000000000047 /* AppearanceThemeModifier.swift in Sources */ = {isa = PBXBuildFile; fileRef = F000000000000000000007B /* AppearanceThemeModifier.swift */; };
 		B0000000000000000000048 /* ScreenSurface.swift in Sources */ = {isa = PBXBuildFile; fileRef = F000000000000000000007C /* ScreenSurface.swift */; };
 		B0000000000000000000049 /* Text+Heading.swift in Sources */ = {isa = PBXBuildFile; fileRef = F000000000000000000007D /* Text+Heading.swift */; };
+		B000000000000000000004A /* ReadableTabBar.swift in Sources */ = {isa = PBXBuildFile; fileRef = F0000000000000000000088 /* ReadableTabBar.swift */; };
 		B10000000000000000000001 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = F000000000000000000001A /* Assets.xcassets */; };
 		B10000000000000000000002 /* Localizable.xcstrings in Resources */ = {isa = PBXBuildFile; fileRef = F000000000000000000001B /* Localizable.xcstrings */; };
 		B10000000000000000000003 /* DbfUI in Frameworks */ = {isa = PBXBuildFile; productRef = P10000000000000000000051 /* DbfUI */; };
@@ -109,6 +110,7 @@
 		B20000000000000000000023 /* ScreenContrastTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = F0000000000000000000084 /* ScreenContrastTests.swift */; };
 		B20000000000000000000024 /* AppScene.swift in Sources */ = {isa = PBXBuildFile; fileRef = F0000000000000000000086 /* AppScene.swift */; };
 		B20000000000000000000025 /* DeviceAppearanceTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = F0000000000000000000087 /* DeviceAppearanceTests.swift */; };
+		B20000000000000000000026 /* ReadableTabBarTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = F0000000000000000000089 /* ReadableTabBarTests.swift */; };
 		B3000000000000000000001 /* AppLaunchTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = F0000000000000000000023 /* AppLaunchTests.swift */; };
 		B3000000000000000000002 /* UITestSupport.swift in Sources */ = {isa = PBXBuildFile; fileRef = F0000000000000000000027 /* UITestSupport.swift */; };
 		B3000000000000000000003 /* OnboardingFlowUITests.swift in Sources */ = {isa = PBXBuildFile; fileRef = F0000000000000000000028 /* OnboardingFlowUITests.swift */; };
@@ -233,6 +235,8 @@ F000000000000000000005E /* OnboardingColorSchemeUITests.swift */ = {isa = PBXFil
 		F0000000000000000000085 /* Signing.xcconfig */ = {isa = PBXFileReference; lastKnownFileType = text.xcconfig; path = Signing.xcconfig; sourceTree = "<group>"; };
 		F0000000000000000000086 /* AppScene.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppScene.swift; sourceTree = "<group>"; };
 		F0000000000000000000087 /* DeviceAppearanceTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DeviceAppearanceTests.swift; sourceTree = "<group>"; };
+		F0000000000000000000088 /* ReadableTabBar.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ReadableTabBar.swift; sourceTree = "<group>"; };
+		F0000000000000000000089 /* ReadableTabBarTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ReadableTabBarTests.swift; sourceTree = "<group>"; };
 		F0000000000000000000024 /* DigitaleBarrierefreiheit.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = DigitaleBarrierefreiheit.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		F0000000000000000000025 /* DigitaleBarrierefreiheitTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = DigitaleBarrierefreiheitTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 		F0000000000000000000026 /* DigitaleBarrierefreiheitUITests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = DigitaleBarrierefreiheitUITests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
@@ -439,6 +443,7 @@ F000000000000000000005E /* OnboardingColorSchemeUITests.swift */ = {isa = PBXFil
 				F000000000000000000007B /* AppearanceThemeModifier.swift */,
 				F000000000000000000007C /* ScreenSurface.swift */,
 				F000000000000000000007D /* Text+Heading.swift */,
+				F0000000000000000000088 /* ReadableTabBar.swift */,
 			);
 			path = Components;
 			sourceTree = "<group>";
@@ -490,6 +495,7 @@ F000000000000000000005E /* OnboardingColorSchemeUITests.swift */ = {isa = PBXFil
 				F0000000000000000000084 /* ScreenContrastTests.swift */,
 				F0000000000000000000086 /* AppScene.swift */,
 				F0000000000000000000087 /* DeviceAppearanceTests.swift */,
+				F0000000000000000000089 /* ReadableTabBarTests.swift */,
 			);
 			path = DigitaleBarrierefreiheitTests;
 			sourceTree = "<group>";
@@ -726,6 +732,7 @@ F000000000000000000005E /* OnboardingColorSchemeUITests.swift */ = {isa = PBXFil
 				B0000000000000000000047 /* AppearanceThemeModifier.swift in Sources */,
 				B0000000000000000000048 /* ScreenSurface.swift in Sources */,
 				B0000000000000000000049 /* Text+Heading.swift in Sources */,
+				B000000000000000000004A /* ReadableTabBar.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -767,6 +774,7 @@ F000000000000000000005E /* OnboardingColorSchemeUITests.swift */ = {isa = PBXFil
 				B20000000000000000000023 /* ScreenContrastTests.swift in Sources */,
 				B20000000000000000000024 /* AppScene.swift in Sources */,
 				B20000000000000000000025 /* DeviceAppearanceTests.swift in Sources */,
+				B20000000000000000000026 /* ReadableTabBarTests.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};

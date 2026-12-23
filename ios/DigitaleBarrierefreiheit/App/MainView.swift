@@ -21,9 +21,11 @@ struct MainView: View {
     var body: some View {
         TabView(selection: selectedSection) {
             newsTab
+                .readableTabBar()
                 .tabItem { Label("news_tab", systemImage: "newspaper") }
                 .tag(MainSection.news)
             settingsTab
+                .readableTabBar()
                 .tabItem { Label("settings_tab", systemImage: "gear") }
                 .tag(MainSection.settings)
         }
