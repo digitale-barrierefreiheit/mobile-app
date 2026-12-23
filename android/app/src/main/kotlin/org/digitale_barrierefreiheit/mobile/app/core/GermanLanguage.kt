@@ -15,14 +15,6 @@ import java.util.Locale
 object GermanLanguage {
 
     /**
-     * The value of a text scale that a configuration leaves to the device.
-     *
-     * Android 7 would otherwise reset the text size of the person to
-     * 100 % together with the language.
-     */
-    private const val TEXT_SCALE_OF_THE_DEVICE = 0.0f
-
-    /**
      * Returns [context] with German as its language.
      *
      * A device that already uses German keeps its own variety, for example
@@ -31,10 +23,7 @@ object GermanLanguage {
     fun applyTo(context: Context): Context {
         val deviceLanguage = context.resources.configuration.locales[0].language
         if (deviceLanguage == Locale.GERMAN.language) return context
-        val germanConfiguration = Configuration().apply {
-            fontScale = TEXT_SCALE_OF_THE_DEVICE
-            setLocale(Locale.GERMANY)
-        }
+        val germanConfiguration = Configuration().apply { setLocale(Locale.GERMANY) }
         return context.createConfigurationContext(germanConfiguration)
     }
 }

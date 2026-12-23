@@ -2,7 +2,7 @@ package org.digitale_barrierefreiheit.mobile.app.presentation.accessibility
 
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.hasText
-import androidx.compose.ui.test.junit4.createAndroidComposeRule
+import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
 import androidx.compose.ui.test.performScrollTo
 import org.digitale_barrierefreiheit.mobile.app.core.theming.AppearanceTheme
 import org.digitale_barrierefreiheit.mobile.app.domain.model.AppearanceSettings

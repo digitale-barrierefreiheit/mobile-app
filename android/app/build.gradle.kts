@@ -32,7 +32,7 @@ android {
 
     defaultConfig {
         applicationId = "org.digitale_barrierefreiheit.mobile.app"
-        minSdk = 24
+        minSdk = 26
         targetSdk = 37
         versionCode = ciVersionCode
         versionName = "1.0.0"
@@ -63,7 +63,6 @@ android {
     }
 
     compileOptions {
-        isCoreLibraryDesugaringEnabled = true
         sourceCompatibility = JavaVersion.VERSION_17
         targetCompatibility = JavaVersion.VERSION_17
     }
@@ -101,7 +100,6 @@ kotlin {
 
 dependencies {
     val composeBillOfMaterials = platform("androidx.compose:compose-bom:2026.12.00")
-    coreLibraryDesugaring("com.android.tools:desugar_jdk_libs:2.1.5")
     implementation(composeBillOfMaterials)
     implementation("androidx.core:core-ktx:1.19.1")
     implementation("androidx.activity:activity-compose:1.13.0")
@@ -111,6 +109,7 @@ dependencies {
     implementation("androidx.compose.ui:ui")
     implementation("androidx.compose.material3:material3")
     implementation("androidx.compose.material:material-icons-extended")
+    implementation("org.digitale-barrierefreiheit:incl-android:0.1.0")
 
     testImplementation(composeBillOfMaterials)
     testImplementation("org.junit.jupiter:junit-jupiter:6.1.3")

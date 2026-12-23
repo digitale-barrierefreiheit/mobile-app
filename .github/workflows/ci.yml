@@ -26,6 +26,9 @@ jobs:
           distribution: zulu
           java-version: "21"
 
+      - name: Fetch and build the InCL library
+        run: sh android/scripts/update-library.sh
+
       - name: Lint, test and coverage gate
         working-directory: android
         run: ./gradlew lintDebug test jacocoTestReport jacocoCoverageGate

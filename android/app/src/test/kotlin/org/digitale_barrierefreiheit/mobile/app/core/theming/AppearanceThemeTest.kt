@@ -11,7 +11,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.platform.LocalDensity
-import androidx.compose.ui.test.junit4.createAndroidComposeRule
+import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
 import androidx.core.view.WindowInsetsControllerCompat
 import org.digitale_barrierefreiheit.mobile.app.domain.model.AppearanceSettings
 import org.digitale_barrierefreiheit.mobile.app.domain.model.ColorSchemeMode
@@ -82,7 +82,7 @@ class AppearanceThemeTest {
     }
 
     @Test
-    @Config(sdk = [32])
+    @Config(sdk = [26])
     fun should_keep_the_normal_variant_on_devices_without_a_contrast_setting() {
         val observed = observeThemeFor(AppearanceSettings(colorSchemeMode = ColorSchemeMode.Light))
         assertFalse(observed.highContrast)

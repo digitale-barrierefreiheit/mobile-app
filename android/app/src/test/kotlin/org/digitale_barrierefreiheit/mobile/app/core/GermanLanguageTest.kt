@@ -16,7 +16,7 @@ import org.robolectric.annotation.Config
  * (FR-07, AGENTS.md §2.3).
  */
 @RunWith(RobolectricTestRunner::class)
-@Config(sdk = [34])
+@Config(sdk = [26, 34])
 class GermanLanguageTest {
 
     /** The context of the app with the settings of the device. */

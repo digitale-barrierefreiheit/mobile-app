@@ -10,7 +10,7 @@ MAKEFLAGS += --no-print-directory
 ANDROID_DIR := android
 GRADLE := cd $(ANDROID_DIR) && ./gradlew
 ANDROID_APP_ID := org.digitale_barrierefreiheit.mobile.app
-ANDROID_MIN_SDK := 24
+ANDROID_MIN_SDK := 26
 ANDROID_AVD ?=
 ANDROID_TABLET_AVD ?=
 
@@ -54,8 +54,8 @@ ADB := $(ANDROID_HOME)/platform-tools/adb
 EMULATOR := $(ANDROID_HOME)/emulator/emulator
 
 .PHONY: help all build test ci run clean ios-open \
-	android-build android-test android-coverage android-run android-run-tablet \
-	android-run-device android-reset \
+	android-library android-build android-test android-coverage \
+	android-run android-run-tablet android-run-device android-reset \
 	ios-build ios-test ios-coverage ios-run ios-run-tablet ios-reset \
 	ios-run-device ios-ensure-booted
 
@@ -85,15 +85,18 @@ run: ios-run ## start the iOS app in the simulator (alias for ios-run)
 
 clean: ## remove all build products of both platforms
 	@$(GRADLE) clean
-	@rm -rf $(IOS_DERIVED_DATA)
+	@rm -rf $(IOS_DERIVED_DATA) $(ANDROID_DIR)/libraries
 
-android-build: ## build the Android app (Debug APK)
+android-library: ## fetch and build the newest InCL library for the Android app
+	@sh $(ANDROID_DIR)/scripts/update-library.sh
+
+android-build: android-library ## build the Android app (Debug APK)
 	@$(GRADLE) assembleDebug
 
-android-test: ## run the Android unit tests (Debug variant)
+android-test: android-library ## run the Android unit tests (Debug variant)
 	@$(GRADLE) testDebugUnitTest
 
-android-coverage: ## run all Android test variants + JaCoCo report (CI)
+android-coverage: android-library ## run all Android test variants + JaCoCo report (CI)
 	@$(GRADLE) test jacocoTestReport
 
 android-run: ## build and start the app in the Android phone emulator
@@ -102,7 +105,7 @@ android-run: ## build and start the app in the Android phone emulator
 android-run-tablet: ## build and start the app in the Android tablet emulator
 	@$(MAKE) --no-print-directory android-run-device ANDROID_RUN_MODE=tablet ANDROID_RUN_OVERRIDE='$(ANDROID_TABLET_AVD)'
 
-android-run-device:
+android-run-device: android-library
 	@test -x $(EMULATOR) || { echo "Android SDK not found at '$(ANDROID_HOME)'." >&2; exit 1; }
 	@avd='$(ANDROID_RUN_OVERRIDE)'; \
 	mode='$(ANDROID_RUN_MODE)'; \
