@@ -37,7 +37,7 @@ framework, no shared code project in Release 1.
 
 **Association identity (use verbatim where needed).**
 Digitale Barrierefreiheit e.V. · Postfach 4104, D-90021 Nürnberg ·
-verein@digitale-barrierefreiheit.org · Tel. 0911 477 94 24–0 (freitags 12–16 Uhr)
+verein@digitale-barrierefreiheit.org · Tel. 0911 477 94 24-0 (freitags 12–16 Uhr)
 · eingetragen im Vereinsregister des Amtsgerichts Nürnberg, Registernummer
 VR 203143 · Sitz: Nürnberg · Vorstände: Thomas Emanuell Josef Worm, Markus
 Wilfinger. Website: https://www.digitale-barrierefreiheit.org/
@@ -111,7 +111,8 @@ forbidden (§2.4).
 - Preselection: „Systemstandard" wherever the option exists; „Normal" for the
   design style.
 - A live preview reflects each choice immediately.
-- „Zurück" / „Weiter" navigation; prominent „Überspringen" at all times
+- „Zurück" / „Weiter" navigation (the first step has no „Zurück", because it
+  would do nothing there); prominent „Überspringen" at all times
   (finishes with the current values — accessibility: no forced gate,
   psychology: no pressure); „Fertig" persists settings and marks onboarding
   completed.
@@ -148,7 +149,10 @@ forbidden (§2.4).
    persisted on-device. When the feed is unreachable, or the fresh fetch is
    empty or unreadable, the cached document is used instead, so the list
    stays usable offline. The cache is never shown as fresher than it is:
-   the list announces that it shows the last known state.
+   the list says in visible words, which screen readers also speak, that it
+   shows the last known state.
+ - Refreshing (D-42, D-47): with the button „Aktualisieren" or by pulling
+   the list down. A gesture must never be the only way to do something.
  - Architecture: content is delivered through the `NewsRepository`
    interface, implemented in Release 1 by `RssNewsRepository` (plus
    `RssNewsContentParser`). Release 2 reuses the same seam for update
@@ -162,6 +166,9 @@ forbidden (§2.4).
 - **Appearance** (the three settings from FR-02, same options, incl. all
   „Systemstandard" choices); changes apply immediately and persist.
 - **App-Info block:** app name, version, association contact (email, phone).
+  The mail address opens a new mail, and the phone number starts a call
+  (D-51). When the device has no app for a link, the app says so and names
+  the address.
 - **Outbound links** (external browser):
   - „Verein & Rechtliches" → https://www.digitale-barrierefreiheit.org/
     (the association's imprint is in the site-wide footer).
@@ -209,7 +216,7 @@ palette. Introducing a color requires a human decision in §15.
 | `brandBlue` | `#1D71B8` | logo | 5.1:1 on white — secondary text (light) |
 | `brandBlueBright` | `#4E9BD4` | derived (lightened for dark surfaces) | 6.2:1 on `surfaceDark` |
 | `brandBlueDeep` | `#14528A` | derived (darkened for high-contrast light) | 8.1:1 on white |
-| `brandMagentaBright` | `#FF5CA8` | derived (lightened for high-contrast dark) | 7.3:1 on black |
+| `brandMagentaBright` | `#FF5CA8` | derived (lightened for dark surfaces) | 7.3:1 on black, 6.5:1 on `surfaceDark` — words, symbols and links on dark surfaces (D-49) |
 | `brandYellow` | `#FFE400` | logo | decorative only; on dark surfaces 14.6:1 (highlights); never body text on light |
 | `surfaceDark` | `#151210` | logo near-black | dark-mode surface; white on it 17:1 |
 | `surfaceLight` | `#FFFFFF` | — | light-mode surface |
@@ -229,9 +236,12 @@ any token change must keep the specification green.
 
 - **Normal, light:** light token set from §4.1; shadows and brand accents
   allowed.
-- **Normal, dark:** dark token set; `brandMagentaDeep` as primary accent
-  with white on it (D-28 — the brighter `brandMagenta` does not reach the
-  4.5:1 component gate as button content on `surfaceDark`).
+- **Normal, dark:** dark token set; `brandMagentaDeep` fills the main
+  buttons, with white on it (D-28 — the brighter `brandMagenta` does not
+  reach the 4.5:1 component gate as button content on `surfaceDark`).
+  Words, symbols and links that stand directly on the surface use
+  `brandMagentaBright` (D-49), because `brandMagentaDeep` only reaches
+  2.5:1 there.
 - **High contrast, light:** pure white/black, `brandMagentaDeep` primary,
   `brandBlueDeep` secondary, visible 2 dp borders, **zero** elevation,
   shadows, gradients or translucency.
@@ -240,7 +250,8 @@ any token change must keep the specification green.
   borders, zero effects.
 - System „Increase Contrast" (iOS) and system high-contrast / forced dark
   (Android) must be respected in addition to the app's own high-contrast
-  variant.
+  variant. On Android 14 and later, any contrast above the standard in the
+  device settings switches to the high-contrast variant (D-53).
 
 ### 4.3 Typography
 
@@ -248,23 +259,28 @@ any token change must keep the specification green.
   scaled by the app-level factor: Klein 0.85, Normal 1.0, Groß 1.15,
   „Sehr groß" 1.30, „Extra groß" 1.45 — always **multiplied on top of the
   system font scale**. „Systemstandard" means factor 1.0 (system decides).
+  Like the device itself, the app lets headings grow less than running text
+  (D-44). Titles and labels divide long German words with a hyphen; running
+  text does so from a scale of 1.75, because hyphens make it harder to read.
 - iOS: SF Pro via semantic Dynamic Type text styles (never fixed point
-  sizes). App-level mapping: Klein → `.small`, Normal → `.medium`,
-  Groß → `.large`, „Sehr groß" → `.xLarge`, „Extra groß" → `.xxLarge`;
-  „Systemstandard" → the device's content size category.
+  sizes). The app-level choice **adds steps to the text size of the device**
+  (D-44): Klein −1, Normal 0, Groß +1, „Sehr groß" +2, „Extra groß" +3, at
+  most up to `.accessibility5`; „Systemstandard" means 0 (device decides).
 - Every component must reflow and remain usable from the smallest to the
-  largest system text size (test requirement, §9).
+  largest system text size (test requirement, §9). Bars that would leave
+  hardly any room for the content scroll with it, the chosen text size stays
+  in view, and web and mail addresses only break between their parts (D-48).
 
 ### 4.4 Components (parity, platform-native)
 
 | Function | Android (Material 3) | iOS (HIG) |
 |---|---|---|
 | Main navigation | `NavigationBar` with two tabs (News, Settings) | `TabView` with two tabs |
-| Top bar | `TopAppBar` | `NavigationStack` toolbar / large title |
+| Top bar | own bar that grows with its text (D-48) | `NavigationStack` toolbar / large title |
 | News item | `ListItem` / `ElevatedCard` (flat in high contrast) | `List` row, `List` sections |
-| Selection (appearance) | selectable cards + `Switch` | large tappable rows + `Toggle` / `Picker` |
+| Selection (appearance) | rows with radio buttons of one group (`selectable`) | large tappable rows with the trait `isSelected` |
 | Buttons | min height 40 dp; this app uses 56 dp default tap area | min 44 pt; this app uses 56 pt default |
-| External link | `ACTION_VIEW` intent, announced | `openURL`, label = destination |
+| External link | `ACTION_VIEW` intent, announced; says when it cannot be opened | `openURL`, label = destination; says when it cannot be opened |
 
 ### 4.5 Motion
 
@@ -313,10 +329,12 @@ Android package `org.digitale_barrierefreiheit.mobile.app` (identical shape on i
 folder `DigitaleBarrierefreiheit/`):
 
 ```
+core/                    line breaks in addresses; German as the language of the
+                         window (Android)
 core/theming/            BrandColorPalette, contrast calculation, theme variants,
                          typography mapping
 domain/model/            AppearanceSettings, ColorSchemeMode, TextSizeLevel,
-                         VisualStyle, NewsArticle, NewsCategory,
+                         VisualStyle, NewsArticle, NewsContent,
                          NotificationPermissionState, NotificationConsentState,
                          NewsLoadError
 domain/repository/       AppearanceSettingsRepository, NewsRepository,
@@ -329,7 +347,8 @@ data/rss/                RssNewsRepository, RssNewsContentParser (Release 1
                          news content, D-21)
 data/notifications/      platform permission implementations
 presentation/app/        AppNavigationState, AppDependencies, root screen
-presentation/components/ shared selectable option rows (appearance)
+presentation/components/ shared building blocks: option rows, buttons, links that
+                         say when they fail, status messages, screen frame (Android)
 presentation/splash/     splash screen (FR-01)
 presentation/onboarding/ appearance steps (FR-02) + notification consent (FR-03)
 presentation/news/       list + detail (FR-04)
@@ -364,8 +383,8 @@ presentation/settings/   appearance settings, app info, outbound links (FR-05)
 - Strings: `res/values/strings.xml` (German default locale). No hard-coded
   text in composables.
 - TalkBack: set `contentDescription`, `semantics` (role, state, actions),
-  `stateDescription` for custom states; verify reading order; use
-  `announceForAccessibility` for state changes.
+  `stateDescription` for custom states; verify reading order; use live
+  regions for state changes, never `announceForAccessibility` (D-50).
 - Theming: `MaterialTheme` with brand tokens; the high-contrast variant
   disables elevation, shadows and gradients via a theme switch, not per-view
   if-statements.
@@ -384,7 +403,9 @@ presentation/settings/   appearance settings, app info, outbound links (FR-05)
   observable).
 - VoiceOver: `accessibilityLabel`, `accessibilityValue`, `accessibilityHint`,
   correct traits, `accessibilityElement(children:)` grouping, announce state
-  changes via `AccessibilityNotification.Announcement`.
+  changes via `AccessibilityNotification.Announcement` with low priority, so
+  that VoiceOver finishes what it is reading; only failures of an action
+  interrupt it.
 - Dynamic Type: semantic text styles only (`Text` styles, `@ScaledMetric`
   for custom sizes); test at `.xSmall` through `.accessibility5`.
 - HIG: `TabView` for the two main sections, `NavigationStack` per tab,
@@ -493,6 +514,8 @@ framework.
 - **External links:** always explicit, always labeled with the destination,
   always opening the external browser (Android `ACTION_VIEW`, iOS
   `openURL`). No deep links, no webviews, no redirects the user cannot see.
+  The mail address and the phone number of the association open the mail or
+  phone app in the same way (D-51); the app itself sends nothing.
 - **Store compliance:** Google Play data-safety form and Apple App Store
   privacy labels must both state „no data collected" for Release 1. Keep the
   code honest: anything that would require a different label is a blocker.
@@ -695,6 +718,16 @@ dbf-app/
    | D-41 | 2026-12-05 | The iOS CI jobs (the `ios` jobs in `ci.yml`, `dev-snapshot.yml` and `release-distribution.yml`) run on GitHub's dedicated `xcode-27` runner image instead of `macos-latest`, so the app is built with Xcode 27 and the iOS 27 SDK. This clears Apple's ITMS-90725 warning (the app was built with the iOS 26.5 SDK) and satisfies the requirement that, from April 2027, apps must be built with the latest SDK. The `xcode-27` image (GA since 2026-10-15) is based on macOS 27 with Xcode 27 as the default and ships the iOS 27 SDK and simulator runtime | human decision (05.12.2026): always build with the newest SDK; `macos-latest` (`macos-26`) does not include Xcode 27 — under GitHub's one-major-Xcode-per-image model its newest Xcode stays 26.x, so `setup-xcode`/`xcode-select` cannot reach 27; the dedicated `xcode-27` image is the only way to obtain Xcode 27 on a GitHub-hosted runner, and it is GA and standard-size (no `xlarge`, no third-party action, no large download). When a newer major Xcode ships this label must be bumped (e.g. `xcode-28`); the CI log shows the Xcode version in use |
   | D-42 | 2026-12-05 | Pull-to-refresh on the news list on both platforms (FR-04 extension): Android uses the Material 3 `PullToRefreshBox` in `NewsListView` with the indicator driven by the view model state (`NewsListUiState.isContentRefreshing`), so it stays visible until the refresh finishes independent of the gesture; iOS uses the native `.refreshable` on the news `List`. A refresh re-loads through the `NewsRepository` seam (fresh feed with the D-24 cache fallback) while the loaded list stays visible; a failed refresh keeps the content and reports `hasRefreshFailed`, which both platforms announce to the screen reader („Die Nachrichten konnten nicht aktualisiert werden.“). Refreshes are ignored while the initial load or another refresh is in flight or when no content is loaded; the gesture is disabled while a refresh runs. | human decision (05.12.2026): the news list needs the platform-native reload behavior — pulling down at the top refreshes the content and shows a progress indicator while it runs; a refresh never removes the loaded content, and the outcome is perceivable by a screen reader user (FR-07) |
    | D-43 | 2026-12-07 | The iOS UI test `NewsFlowUITests` locates the news detail's original link by its accessibility label (`descendants(matching: .any)` + `label BEGINSWITH`) instead of by element type: the iOS 27 SDK renumbered the `XCUIElementType` enum and exposes a SwiftUI `Link` as the new `XCUIElementTypeLink` instead of as a button, so the former `application.buttons` query found nothing on iOS 27 simulators (demonstrated by an accessibility dump, 07.12.2026, iOS 27.2, iPhone 17 simulator) | both detail tests failed in the first `xcode-27` CI runs (D-41) while the identical app code stayed green on iOS 26.5; the dump showed the link present in the accessibility tree with its full label („Original öffnen: …") as element type `XCUIElementTypeLink`, while e.g. tab-bar buttons are `XCUIElementTypeButton`; the label-based lookup works on both runtimes and stays stable against future element-type re-mappings; the app's own accessibility improves on iOS 27 (the link gets link semantics for VoiceOver) |
+| D-44 | 2026-12-23 | The settings for light and dark mode and for the text size stay on both platforms, and the app stores them itself. The chosen text size **adds to the text size of the device** on both: Android multiplies the scale of the device and lets headings grow less than running text, as the device does; iOS counts steps of `DynamicTypeSize` from the size of the device (Klein −1, Normal 0, Groß +1, „Sehr groß" +2, „Extra groß" +3), at most up to the largest size. This replaces the fixed iOS sizes of §4.3 | human decision (23.12.2026): both settings are wanted on both platforms, and the systems have no place where an app could store its own text size. With the fixed iOS sizes, a person who had set very large text on the iPhone got *smaller* text by choosing „Extra groß" |
+| D-45 | 2026-12-23 | The app moves to the association's own libraries (`incl-android`, `incl-ios`) and to its design system, always in their latest state without a fixed version; the app code follows their changes. The minimum versions become Android 8 (API 26) and iOS 18. A third area „Verein" takes the contact, the links to the website and the membership form. The navigation uses the symbols `news`, `association` and `settings` of the design system, and headings are hyphenated automatically. What the app needs and the design system does not have yet (list rows, the frame of an app with its bars, refreshing, an animated loading indicator) is told to the design system as a need, never as a design; until then the app keeps the components of the platforms | human decisions (23.12.2026) for the work that follows; the accessibility fixes of this date (D-46 to D-53) do not depend on them and still support Android 7 and iOS 17 |
+| D-46 | 2026-12-23 | Going back on Android leads from an open article to the list and from a step of the onboarding to the one before; the app only closes from its first screen. The news list keeps its position while an article is open. iOS needed no change: `NavigationStack` leads back to the list and keeps its position, and the onboarding has the button „Zurück" | accessibility work approved on 23.12.2026: going back from an article closed the whole app. For many people the back gesture or button is the only way back that they know, and a screen reader starts from the top again after a restart |
+| D-47 | 2026-12-23 | The news list can be refreshed without a gesture, with the button „Aktualisieren" beside the title (refines D-42; pulling stays). One message above the news says in visible and spoken words what is happening: they load, could not be loaded, are being refreshed, have been refreshed, or are the last known ones (D-24). When a person has asked for the refresh, the message about the progress stays for at least 500 ms. On iOS, the button stands above the list instead of in the bar when the device uses an accessibility text size | accessibility work approved on 23.12.2026: people who use a screen reader, a switch or their voice can hardly pull a list down. Without a connection an attempt fails after a few milliseconds; a message that vanishes at once can neither be seen nor heard, and the button would seem to do nothing. The letters in a bar of iOS hardly grow with the text size |
+| D-48 | 2026-12-23 | Very large text: bars that would leave hardly any room for the content scroll with it (Android: when the window is lower than 480 dp, measured in the size of its text; iOS: in the onboarding with an accessibility text size or a compact height). Android has its own top bar instead of `TopAppBar`, whose title and action move below each other. After choosing a text size, the chosen option is scrolled back into view. The corners of the main buttons keep a radius of 28 instead of becoming rounder as the button grows. Web and mail addresses only break between their parts, through invisible characters that screen readers do not receive | accessibility work approved on 23.12.2026 (AC-02b, §7.2): the fixed bars hid the options of the onboarding, the bar of Material squeezed its title until two letters fitted on a line, round button ends cut off letters, and addresses were torn apart inside of words |
+| D-49 | 2026-12-23 | Words, symbols and links that stand directly on a dark surface use `brandMagentaBright` (6.5:1 on `surfaceDark`, at least 4.8:1 on the rows of dark iOS lists). Filled buttons keep `brandMagentaDeep` with white on it (refines D-28). Both platforms carry it as a token of the theme. On Android, every color role of Material now gets a color of the palette | accessibility work approved on 23.12.2026: `brandMagentaDeep` only reaches 2.5:1 on `surfaceDark`, so „Überspringen" and „Zurück" were hardly readable in dark mode. Roles without a color of the palette showed the lavender tones of Material, against §2.2 |
+| D-50 | 2026-12-23 | Android announces changes through live regions: the visible message itself is what the screen reader speaks. `announceForAccessibility` is not used any more. iOS announces with low priority, so that VoiceOver finishes what it is reading; only the failure of an action interrupts it | accessibility work approved on 23.12.2026: Android has deprecated announcements without a visible element since version 16, because they behave differently in each assistive technology; with a live region everybody gets the same information |
+| D-51 | 2026-12-23 | The mail address and the phone number in the settings can be pressed: they open a new mail to the association or start a call. When a device has no app for an address, every link that leaves the app says so next to itself and names the address. The number is written with a hyphen before the extension (0911 477 94 24-0) | accessibility work approved on 23.12.2026: people had to remember or copy the address by hand, and a link that silently does nothing leaves them alone. An en dash between numbers means „bis" in German. The app itself still sends nothing, so §10 stays true |
+| D-52 | 2026-12-23 | German is the language of the Android window on every device; a device that uses the German of Austria or Switzerland keeps it. The app bundle is not split by language | accessibility work approved on 23.12.2026: screen readers take the voice from the language of the window, so a device set to English read the German texts with an English voice. With a split, Google Play would leave out the German texts of the libraries on such a device |
+| D-53 | 2026-12-23 | On Android 14 and later, the app uses the high-contrast variant as soon as the contrast of the device is above the standard, also when the setting changes while the app is open | accessibility work approved on 23.12.2026: §4.2 and §7.7 require it, iOS already did it, and Android ignored the setting |
 
 <!-- END OF AGENTS.md -->
 
