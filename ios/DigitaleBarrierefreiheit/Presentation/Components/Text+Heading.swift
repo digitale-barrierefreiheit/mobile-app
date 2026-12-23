@@ -11,6 +11,7 @@ extension Text {
     ///
     /// - Parameter style: The text style, which shows how important the
     ///   heading is.
+    @MainActor
     func heading(_ style: DbfTextStyle) -> some View {
         dbfTextStyle(style)
             .foregroundStyle(.dbf(.heading))
