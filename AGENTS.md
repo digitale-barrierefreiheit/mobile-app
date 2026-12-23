@@ -52,12 +52,14 @@ recorded in §15.
    level, minimum touch targets, first-class high-contrast mode, no
    information conveyed by color alone. A feature fails review if the
    accessibility gate (§11) fails.
-2. **Corporate identity.** Only the colors from §4 may be used. No ad-hoc
-   colors, no gradients in the high-contrast variant, no decorative motion
+2. **Corporate identity.** Only the colors, the typeface and the text styles
+   of the association's design system may be used (§4, D-58). No ad-hoc
+   colors, no shadows or gradients with „Hoher Kontrast", no decorative motion
    that fights the user's system preferences.
 3. **German, simple.** Every user-facing string is written in plain, simple
    German (Einfache Sprache): short sentences, no jargon, no English loanwords
-   in UI text. All strings live in translation resources (Android
+   in UI text. The app addresses people with „du" (D-60). All strings live in
+   translation resources (Android
    `res/values/strings.xml`, iOS string catalog / `Localizable`), never inline
    in layout code.
 4. **Documentation over comments.** Every declaration — module, class,
@@ -106,8 +108,8 @@ forbidden (§2.4).
   1. **Farbschema** — Hell / Dunkel / Systemstandard.
   2. **Textgröße** — Systemstandard / Klein / Normal / Groß / Sehr groß /
      Extra groß.
-  3. **Gestaltung** — Normal (Akzente und Effekte) / Hoher Kontrast
-     (flach, ohne Schatten, Verläufe und Effekte).
+  3. **Gestaltung** — Normal (Kontrast wie am Gerät eingestellt) / Hoher
+     Kontrast (mit kräftigeren Farben und Linien).
 - Preselection: „Systemstandard" wherever the option exists; „Normal" for the
   design style.
 - A live preview reflects each choice immediately.
@@ -190,8 +192,9 @@ forbidden (§2.4).
   *on top of* the system scale, never against it.
 - Touch targets: minimum 48 dp (Android) / 44 pt (iOS); the default target
   size for this app is **56 dp / 56 pt** because of the audience.
-- High-contrast variant: flat surfaces, no shadows, no gradients, no
-  translucency, stronger borders, only the strongest token pairs (§4).
+- „Hoher Kontrast": the stronger colors of the design system and visible
+  borders, without shadows or gradients, for everybody who chooses it in the
+  app or asks the device for more contrast (§4.2).
 - The user's system settings are respected: Increase Contrast, Force Dark /
   dark mode, Reduce Motion, monochrome.
 - No information is conveyed by color alone; every visual state has a
@@ -203,71 +206,81 @@ forbidden (§2.4).
 
 ## 4. Design system (Corporate Identity)
 
-**Source of truth:** the association logo (`assets/logo.svg`) and the website
-`https://www.digitale-barrierefreiheit.org/`. The logo colors are the brand
-colors; where contrast requirements demand it, shades derived from them are
-used (derivation documented per token). The full palette below is the **only**
-palette. Introducing a color requires a human decision in §15.
+**Source of truth:** the association's design system
+(`https://github.com/digitale-barrierefreiheit/design-system`). It reaches the
+apps through the association's own libraries (D-56): `incl-android` for
+Compose and `incl-ios` for SwiftUI. Colors, typeface, text styles and the ring
+for the keyboard come from there, always in their latest state (D-58). This
+file does not repeat their values, because a copy would be wrong after the
+next change. The logo of the app is `assets/logo.svg`.
 
-### 4.1 Brand tokens
+What the app needs and the design system does not offer yet is told to the
+design system as a need, never as a design (D-45). Until it has a solution,
+the app keeps the components of the platforms, in the colors and text styles
+of the design system.
 
-| Token | Value | Origin | Documented contrast (WCAG) |
-|---|---|---|---|
-| `brandMagenta` | `#E6007E` | logo primary | 4.1:1 on white — large text / components / dark surfaces only; **never** body text on light |
-| `brandMagentaDeep` | `#A3195B` | logo dark variant | 7.4:1 on white — body/heading text (light), buttons; white on it 7.4:1 |
-| `brandBlue` | `#1D71B8` | logo | 5.1:1 on white — secondary text (light) |
-| `brandBlueBright` | `#4E9BD4` | derived (lightened for dark surfaces) | 6.2:1 on `surfaceDark` |
-| `brandBlueDeep` | `#14528A` | derived (darkened for high-contrast light) | 8.1:1 on white |
-| `brandMagentaBright` | `#FF5CA8` | derived (lightened for dark surfaces) | 7.3:1 on black, 6.5:1 on `surfaceDark` — words, symbols and links on dark surfaces (D-49) |
-| `brandYellow` | `#FFE400` | logo | decorative, and one line of the focus ring (D-54); on dark surfaces 14.6:1 (highlights); never body text on light |
-| `surfaceDark` | `#151210` | logo near-black | dark-mode surface; white on it 17:1 |
-| `surfaceLight` | `#FFFFFF` | — | light-mode surface |
-| `surfaceVariantLight` | `#F7F3F6` | derived tint | subtle cards/lists on light |
-| `surfaceBlack` | `#000000` | derived (high-contrast dark) | pure-black surface; white on it 21:1 (D-27) |
-| `onLightPrimary` | `#151210` | = `surfaceDark` | 17:1 on `surfaceLight` |
-| `onLightSecondary` | `#4A4A49` | logo grey | 8.9:1 on `surfaceLight`, 8.1:1 on `surfaceVariantLight` |
-| `onDarkPrimary` | `#FAF7F9` | derived off-white | 17.5:1 on `surfaceDark` |
-| `onDarkSecondary` | `#B0A6AB` | derived grey | 7.9:1 on `surfaceDark` |
+### 4.1 Colors
 
-**Contrast gate:** minimum accepted ratios are 4.5:1 for normal text, 3.0:1
-for large text and UI components (WCAG 2.2 AA). The BDD contrast
-specification (see §9) asserts every token pair above against these limits —
-any token change must keep the specification green.
+The code names the role of a color, never its value:
 
-### 4.2 Theme variants
+| Role | Where the app uses it |
+|---|---|
+| `background` (iOS: the surface `.page`) | every screen; on Android also the window and the bars of the system (D-55) |
+| `surfaceRaised` | cards and the rows of lists |
+| `text`, `textMuted` | running text; dates, labels and descriptions |
+| `heading` | headings and the titles of screens |
+| `link` | links and buttons without a background |
+| `action`, `onAction` | the main button and its words |
+| `border`, `borderControl` | lines between rows and around cards; the borders that people with more contrast see |
 
-- **Normal, light:** light token set from §4.1; shadows and brand accents
-  allowed.
-- **Normal, dark:** dark token set; `brandMagentaDeep` fills the main
-  buttons, with white on it (D-28 — the brighter `brandMagenta` does not
-  reach the 4.5:1 component gate as button content on `surfaceDark`).
-  Words, symbols and links that stand directly on the surface use
-  `brandMagentaBright` (D-49), because `brandMagentaDeep` only reaches
-  2.5:1 there.
-- **High contrast, light:** pure white/black, `brandMagentaDeep` primary,
-  `brandBlueDeep` secondary, visible 2 dp borders, **zero** elevation,
-  shadows, gradients or translucency.
-- **High contrast, dark:** `surfaceBlack` background, white primary text,
-  `brandMagentaBright` primary, `brandBlueBright` secondary, visible
-  borders, zero effects.
-- System „Increase Contrast" (iOS) and system high-contrast / forced dark
-  (Android) must be respected in addition to the app's own high-contrast
-  variant. On Android 14 and later, any contrast above the standard in the
-  device settings switches to the high-contrast variant (D-53).
+On Android, the components of Material take the same colors: the library gives
+every color role of Material a color of the design system.
+
+**Contrast gate:** every text has at least 7:1, every symbol, border and button
+shape at least 3:1. These are the limits of the design system, stricter than
+WCAG 2.2 AA. The contrast specification of the screens (`ScreenContrastTest`
+on Android, `ScreenContrastTests` on iOS, see §9) checks every pair of colors
+that meets on a screen, in light and dark mode, with and without more contrast.
+Whoever puts a color on another surface adds this pair there. The
+specification also notices when a new state of a library weakens a screen.
+
+### 4.2 Looks
+
+- **Light and dark:** as chosen in the app, or as set on the device
+  („Systemstandard"). The dark background is not pure black, because light
+  letters can blur on black.
+- **Normal:** the usual colors. People who have asked their device for more
+  contrast see the stronger ones here, too: on iOS with „Kontrast erhöhen", on
+  Android 14 and later with any contrast above the standard (D-53).
+- **Hoher Kontrast:** the stronger colors of the design system, whatever is set
+  on the device, and borders around the parts of a list that people can press.
+- A choice in the app only adds contrast. It never takes away what somebody
+  has set on the device.
+- One place per platform turns the settings into the look of the whole app:
+  `AppearanceTheme` on Android, `appearanceTheme(_:)` on iOS. On iOS it also
+  hands contrast and text size over to the window, so that the bars, menus and
+  dialogs of the system follow.
 
 ### 4.3 Typography
 
-- Android: system default (Roboto / Google Sans) via the Material type scale,
-  scaled by the app-level factor: Klein 0.85, Normal 1.0, Groß 1.15,
-  „Sehr groß" 1.30, „Extra groß" 1.45 — always **multiplied on top of the
-  system font scale**. „Systemstandard" means factor 1.0 (system decides).
-  Like the device itself, the app lets headings grow less than running text
-  (D-44). Titles and labels divide long German words with a hyphen; running
-  text does so from a scale of 1.75, because hyphens make it harder to read.
-- iOS: SF Pro via semantic Dynamic Type text styles (never fixed point
-  sizes). The app-level choice **adds steps to the text size of the device**
-  (D-44): Klein −1, Normal 0, Groß +1, „Sehr groß" +2, „Extra groß" +3, at
-  most up to `.accessibility5`; „Systemstandard" means 0 (device decides).
+- The typeface is **Inter** on both platforms, in the text styles of the
+  libraries (D-59). Screens never set a font size of their own.
+- Android: all sizes follow the text size of the device, **multiplied** by the
+  choice in the app: Klein 0.85, Normal 1.0, Groß 1.15, „Sehr groß" 1.30,
+  „Extra groß" 1.45. „Systemstandard" means 1.0 (the device decides). Like the
+  device itself, the app lets headings grow less than running text (D-44).
+  Above 200 %, which only device and app together reach, all texts grow
+  evenly. The library takes care of that, as long as the app hands its text
+  size over to it (`LargestTextTest`).
+- iOS: all sizes follow Dynamic Type. The choice in the app **adds steps to the
+  text size of the device** (D-44): Klein −1, Normal 0, Groß +1, „Sehr groß"
+  +2, „Extra groß" +3, at most up to `.accessibility5`; „Systemstandard" means
+  0 (the device decides).
+- Long German words: on Android, a word that is longer than its line goes on
+  after a hyphen, in every text and at every text size; all other words stay
+  whole. The rules for dividing words come from the device; the emulator of
+  Android 8 has none, so words break without a hyphen there. On iOS, such a
+  word still breaks without a hyphen everywhere (D-59).
 - Every component must reflow and remain usable from the smallest to the
   largest system text size (test requirement, §9). Bars that would leave
   hardly any room for the content scroll with it, the chosen text size stays
@@ -279,7 +292,7 @@ any token change must keep the specification green.
 |---|---|---|
 | Main navigation | `NavigationBar` with two tabs (News, Settings) | `TabView` with two tabs |
 | Top bar | own bar that grows with its text (D-48) | `NavigationStack` toolbar / large title |
-| News item | `ListItem` / `ElevatedCard` (flat in high contrast) | `List` row, `List` sections |
+| News item | `Card`, flat, with a thin line around it | `List` row, `List` sections |
 | Selection (appearance) | rows with radio buttons of one group (`selectable`) | large tappable rows with the trait `isSelected` |
 | Buttons | min height 40 dp; this app uses 56 dp default tap area | min 44 pt; this app uses 56 pt default |
 | External link | `ACTION_VIEW` intent, announced; says when it cannot be opened | `openURL`, label = destination; says when it cannot be opened |
@@ -303,7 +316,7 @@ domain        models + repository interfaces. ZERO platform imports.
      ^
      |
 data          repository implementations (persistence, content, permissions)
-core          theming tokens, typography, small pure utilities (e.g. contrast)
+core          the look from the InCL library, small pure utilities (e.g. dates)
 ```
 
 - **Dependency rule:** `presentation` depends on `domain` (and `core`);
@@ -314,7 +327,9 @@ core          theming tokens, typography, small pure utilities (e.g. contrast)
    (Android: `org.digitale_barrierefreiheit.mobile.app.presentation.app`, iOS:
   `App/AppDependencies.swift`). Manual dependency construction, **no DI
   framework** (decision D-06). Repositories are injected as interfaces, so
-  every layer is testable in isolation.
+  every layer is testable in isolation. On Android, the root screen only knows
+  them as `AppRepositories`, so a test can start the whole app without network
+  and storage (D-61).
 - **Navigation:** a single `AppNavigationState` state machine
   (`splash → onboarding → main`, `main` = news tab + settings tab).
   Screens render the state; they never decide navigation themselves.
@@ -331,10 +346,12 @@ Android package `org.digitale_barrierefreiheit.mobile.app` (identical shape on i
 folder `DigitaleBarrierefreiheit/`):
 
 ```
-core/                    line breaks in addresses; German as the language of the
-                         window (Android)
-core/theming/            BrandColorPalette, contrast calculation, theme variants,
-                         typography mapping, focus ring (Android)
+core/                    line breaks in addresses, dates; German as the language
+                         of the window (Android); text sizes, light and dark
+                         mode, settings of the device (iOS)
+core/theming/            the look from the InCL library with the settings of the
+                         person, text sizes, hyphens, focus ring, system bars
+                         (Android)
 domain/model/            AppearanceSettings, ColorSchemeMode, TextSizeLevel,
                          VisualStyle, NewsArticle, NewsContent,
                          NotificationPermissionState, NotificationConsentState,
@@ -350,8 +367,9 @@ data/rss/                RssNewsRepository, RssNewsContentParser (Release 1
 data/notifications/      platform permission implementations
 presentation/app/        AppNavigationState, AppDependencies, root screen
 presentation/components/ shared building blocks: option rows, buttons, links that
-                         say when they fail, status messages, screen frame and
-                         stops for the keyboard (Android)
+                         say when they fail, status messages; screen frame and
+                         stops for the keyboard (Android); the look of the app
+                         and the surfaces of its screens (iOS)
 presentation/splash/     splash screen (FR-01)
 presentation/onboarding/ appearance steps (FR-02) + notification consent (FR-03)
 presentation/news/       list + detail (FR-04)
@@ -375,7 +393,11 @@ presentation/settings/   appearance settings, app info, outbound links (FR-05)
 ### 6.1 Android
 
 - Kotlin, Jetpack Compose + Material 3.
-- `minSdk 24`, `compileSdk`/`targetSdk` 37 (decision D-04, raised to 37 per D-11).
+- `minSdk 26` (Android 8, D-57), `compileSdk`/`targetSdk` 37 (decision D-04,
+  raised to 37 per D-11).
+- The InCL library lies in `android/libraries/repository`, which git ignores.
+  `make android-library` puts its newest state there (D-56). Without it, the
+  project does not build.
 - Splash: `androidx.core:core-splashscreen` only — never a custom full-screen
   activity before the content. Follow Google's splash guidelines
   (minimum display time, handoff without a dead end).
@@ -388,15 +410,33 @@ presentation/settings/   appearance settings, app info, outbound links (FR-05)
 - TalkBack: set `contentDescription`, `semantics` (role, state, actions),
   `stateDescription` for custom states; verify reading order; use live
   regions for state changes, never `announceForAccessibility` (D-50).
-- Theming: `MaterialTheme` with brand tokens; the high-contrast variant
-  disables elevation, shadows and gradients via a theme switch, not per-view
-  if-statements.
+- Theming: `AppearanceTheme` puts the whole app into `DbfTheme` of the InCL
+  library. Screens take their colors from `DbfTheme.colors` or
+  `MaterialTheme.colorScheme` and their text styles from
+  `MaterialTheme.typography`; they never ask whether the app is dark. Only
+  what goes beyond colors, such as a border, asks `DbfTheme.hasMoreContrast`.
 - Icons: adaptive icons (`mipmap`), foreground within the safe zone; splash
   icon via `windowSplashScreenAnimatedIcon`.
 
 ### 6.2 iOS
 
-- Swift, SwiftUI. Minimum deployment target **iOS 17.0** (decision D-04).
+- Swift, SwiftUI. Minimum deployment target **iOS 18.0** (D-57). The app needs
+  Xcode 26 or newer, because the InCL library does.
+- Xcode takes the InCL library from the `main` branch of `incl-ios`, but keeps
+  the commit it has taken once. `make ios-library` lets the next build take
+  the newest one (D-56).
+- Signing: the settings stand in `ios/Configuration/Signing.xcconfig`, never on
+  the command line of `xcodebuild` (D-62).
+- Theming: `appearanceTheme(_:)` puts the whole app into the look of the InCL
+  library. Screens take colors with `.foregroundStyle(.dbf(…))` and text
+  styles with `.dbfTextStyle(…)` or, for headings, `Text.heading(…)`. Every
+  screen in a navigation stack calls `screenSurface()`, and every list
+  `raisedRows()`, because iOS paints its own colors there. Every tab calls
+  `readableTabBar()`, because the names of the tabs that are not open only have
+  2.9:1 before iOS 26.
+- What is set on the device comes from the window scene
+  (`DeviceAppearance`), because the window shows what the person has chosen in
+  the app.
 - Launch screen: asset catalog (`UILaunchScreen` with brand background +
   logo image). No programmatic splash, no progress indicator (FR-01).
 - Notifications: `UNUserNotificationCenter` authorization request; store the
@@ -409,8 +449,9 @@ presentation/settings/   appearance settings, app info, outbound links (FR-05)
   changes via `AccessibilityNotification.Announcement` with low priority, so
   that VoiceOver finishes what it is reading; only failures of an action
   interrupt it.
-- Dynamic Type: semantic text styles only (`Text` styles, `@ScaledMetric`
-  for custom sizes); test at `.xSmall` through `.accessibility5`.
+- Dynamic Type: only the text styles of the InCL library, which follow it
+  (`@ScaledMetric` for custom sizes); test at `.xSmall` through
+  `.accessibility5`.
 - HIG: `TabView` for the two main sections, `NavigationStack` per tab,
   standard list metrics, safe areas respected, SF Symbols for UI icons.
 - Reduce Motion: `accessibilityReduceMotion` disables transitions.
@@ -424,8 +465,9 @@ in the accessibility test suite):
    headings use real heading semantics; reading order matches visual order.
 2. **Text:** all text uses scalable styles; at the largest system size no
    clipping, overlap or loss of content; labels never truncate.
-3. **Contrast:** every token pair in use meets §4.1 (normal text ≥ 4.5:1,
-   large text/components ≥ 3.0:1), including the high-contrast variant.
+3. **Contrast:** every pair of colors in use meets §4.1 (texts ≥ 7:1, symbols,
+   borders and button shapes ≥ 3:1) in light and dark mode, with and without
+   more contrast.
 4. **Targets:** all tap areas ≥ 48 dp / 44 pt, default 56 dp / 56 pt;
    adjacent targets never merge into one ambiguous element.
 5. **State:** selection, focus and result are conveyed by label or icon,
@@ -481,23 +523,22 @@ framework.
  - A missing accessibility test for a new screen is a blocker.
  - Flaky tests are treated as failures, never disabled, never
    `repeat()`-ed into silence.
- - **Measurement status (D-25, 24.11.2026):** the Android `jacocoCoverageGate`
-   CI task enforces the floors the unit-test regime can actually measure —
-   `domain ≥ 90 %`, `core ≥ 70 %`, overall regression floor `≥ 20 %` — and
-   reports `data`, `presentation` and the overall §9.2 targets as warnings.
-   Reason: the JaCoCo agent does not capture Robolectric test execution
-   (D-20), and the data/presentation layers are dominated by Robolectric
-   tests. The §9.2 numbers stay the goal; a decision is required for a
-   measurement fix (JaCoCo offline instrumentation, on-device coverage, or
-   restructuring) before the full gates can be enforced in CI.
+ - The Android task `jacocoCoverageGate` enforces all of these numbers, and
+   ≥ 70 % for `core` (D-61). It also counts the tests that run on the
+   simulated device (Robolectric), which it could not do before.
+ - iOS: the workflows keep the result bundle of Xcode with its coverage as an
+   artifact; no gate checks it yet.
 
 ### 9.3 Commands
 
 - If several JDKs are installed, `JAVA_HOME` must point to a JDK ≥ 17
   (e.g. Android Studio's bundled JBR) before running the Gradle commands.
+- Both apps need the InCL library first (D-56): `make android-library` and
+  `make ios-library` fetch its newest state. The other targets of the Makefile
+  do that by themselves.
  - Android: `cd android && ./gradlew test jacocoTestReport jacocoCoverageGate`
    (reports under `app/build/reports/jacoco/jacocoTestReport/`; the gate
-   enforces the D-25 floors).
+   enforces the numbers of §9.2).
 - iOS:
   `xcodebuild -project ios/DigitaleBarrierefreiheit.xcodeproj -scheme DigitaleBarrierefreiheit -destination 'platform=iOS Simulator,name=iPhone 17' -enableCodeCoverage YES test`
 
@@ -507,6 +548,11 @@ framework.
    association's RSS feed** (D-21, FR-04). No analytics, no crash reporting,
    no third-party SDKs. Any addition of a network call or third-party SDK
    requires a human decision in §15 and a security-engineer review pass.
+ - **The InCL libraries are the association's own code** (D-56). They send,
+   load and store nothing. The one for iOS depends on no other package, the
+   one for Android only on libraries of Android. Whoever can write to the
+   `main` branches of `incl-android`, `incl-ios` and `design-system` changes
+   this app, so these branches need the same protection as the one here.
  - **No personal data is collected or stored.** The only stored values are
    the appearance settings, the onboarding flag, the notification consent
    state (FR-06) and the cached feed document (D-24), all on-device.
@@ -625,7 +671,9 @@ Ergebnis: bestanden / bestanden mit Bedenken / nicht bestanden
   secrets are stored base64-encoded; the workflows decode them at runtime.
   A TestFlight build requires the distribution certificate (Apple
   requirement), which is why it exists in both environments; the App Store
-  release build is produced from `main`.
+  release build is produced from `main`. The workflows write the settings for
+  signing into `ios/Configuration/SigningOverride.xcconfig`, which git ignores
+  (D-62).
 - **Store assets** (icons, screenshots, description in German) are prepared
   during the implementation phase per §4; the CI workflows must stay green
   for both platforms.
@@ -649,9 +697,10 @@ Ergebnis: bestanden / bestanden mit Bedenken / nicht bestanden
 dbf-app/
 ├── AGENTS.md                      ← this file (binding for all agents)
 ├── README.md                      ← human entry point
+├── Makefile                       ← build, test and run targets for both platforms
 ├── .gitignore
 ├── assets/
-│   └── logo.svg                   ← brand source of truth
+│   └── logo.svg                   ← logo of the app
 ├── docs/
 │   ├── news-sources.md            ← provenance of the static Release 1 news
 │   └── reviews/                   ← multi-perspective review reports
@@ -663,17 +712,23 @@ dbf-app/
 │   ├── settings.gradle.kts, build.gradle.kts, gradle.properties, gradlew …
 │   ├── app/                       ← single app module, package
 │   │   └── src/{main,test,androidTest}/kotlin/org/digitale_barrierefreiheit/mobile/app/
-│   └── ci/                        ← play-client.js: Google Play Developer API client for
-│                                    the Workload-Identity-Federation release upload (D-35)
+│   ├── ci/                        ← play-client.js: Google Play Developer API client for
+│   │                                the Workload-Identity-Federation release upload (D-35)
+│   ├── scripts/                   ← update-library.sh: fetches and builds the newest InCL
+│   │                                library (D-56)
+│   └── libraries/                 ← what that script has fetched and built; ignored by git
 └── ios/                           ← native iOS sub-project (Swift/SwiftUI)
     ├── DigitaleBarrierefreiheit.xcodeproj
     ├── DigitaleBarrierefreiheit/          ← App · Core · Domain · Data · Presentation · Resources
     ├── DigitaleBarrierefreiheitTests/
     ├── DigitaleBarrierefreiheitUITests/
+    ├── Configuration/                     ← Signing.xcconfig: how the app is signed (D-62)
     ├── ci/                                ← asc-client.js: App Store Connect REST client
     │                                        for CI signing and build upload (D-32)
     └── scripts/                           ← find-simulator.sh: picks an installed simulator
-                                             for the iOS targets of the Makefile
+                                             for the iOS targets of the Makefile;
+                                             update-library.sh: lets the next build take the
+                                             newest InCL library (D-56)
 ```
 
 ## 15. Decision log
@@ -735,6 +790,13 @@ dbf-app/
 | D-53 | 2026-12-23 | On Android 14 and later, the app uses the high-contrast variant as soon as the contrast of the device is above the standard, also when the setting changes while the app is open | accessibility work approved on 23.12.2026: §4.2 and §7.7 require it, iOS already did it, and Android ignored the setting |
 | D-54 | 2026-12-23 | On Android, a ring of two lines surrounds the element that the keyboard has reached: a dark line with a yellow one around it, in the dark variants a yellow line with a dark one around it. This is the look that the association has decided for its design system, in colors of the palette of this app. The keyboard also stops at the title of each onboarding step and at the text of an article, from where the page keys scroll. Elements without a shape of their own reach a little into the margins, so the ring does not cover letters. iOS draws a ring of its own | accessibility work approved on 23.12.2026: the tint of Material only differs by 1.2:1 from the background, so people who use a keyboard could not see where they were (WCAG 2.2, 2.4.7 and 1.4.11), and a long article without a link could not be read to its end without a finger (2.1.1). Both only became visible on a virtual device |
 | D-55 | 2026-12-23 | On Android, the window takes the color of the screen. Since Android 15, the bar with the three buttons of the system has the color of the window, as long as the app does not choose another one | accessibility work approved on 23.12.2026: with „Dunkel“, a light grey strip stayed below the dark screen. It can dazzle people who are sensitive to light, and the buttons of the system only had 3.6:1. These buttons are the way for people who find gestures hard |
+| D-56 | 2026-12-23 | How the libraries of D-45 reach the app. **Android:** `android/scripts/update-library.sh` fetches the `main` branches of `incl-android` and `design-system` from GitHub and builds the library into `android/libraries/repository`; git ignores this folder. **iOS:** Xcode takes `incl-ios` from its `main` branch, and `ios/scripts/update-library.sh` writes the newest commit into the file `Package.resolved`, which git ignores as well. The Makefile and the workflows run this before every build. Without a connection, the app keeps the library it already has | human decision (23.12.2026): always the latest state, no fixed commit. The libraries have no release yet, so no package registry offers them. The log of every build names the commits, so a build that breaks can be traced to a change there. The price: code of three more repositories decides what this app does, and the Android library is built in the same job that signs the release and sends it to Google Play. Their `main` branches are not protected yet (open, see §10) |
+| D-57 | 2026-12-23 | The minimum versions are now Android 8 (API 26) and iOS 18, as decided in D-45 (supersedes the ones of D-04). What only Android 7 needed is gone: the desugaring of Java, the launcher icons as PNG files and a special case for the language of the window. The iOS app needs Xcode 26 or newer | human decision (23.12.2026): the libraries need these versions |
+| D-58 | 2026-12-23 | Both apps show the look of the design system. Its colors replace the palette of this app with its variants (supersedes D-27, D-28 and D-49). „Hoher Kontrast“ now shows the stronger colors that the design system has for everybody who wants more contrast, and „Normal“ leaves the contrast to the device; the app describes them as „Mit kräftigeren Farben und Linien“ and „Kontrast wie am Gerät eingestellt“. The dark background of „Hoher Kontrast“ is no longer pure black. The layout of the screens stays for now. D-53 to D-55 still hold, with the ring and the colors of the library | human decision (23.12.2026) to move to the design system (D-45). Its reason against pure black: light letters can blur there. The old description of „Hoher Kontrast“ („Flach, ohne Schatten, Verläufe und Effekte“) no longer said what changes, because no look has such effects any more |
+| D-59 | 2026-12-23 | The typeface is Inter, in the text styles of the libraries (replaces the typefaces of the systems in §4.3). On Android, a word that is longer than its line goes on after a hyphen, in every text and at every text size, and no other word is divided (replaces the rule of D-44's time that running text is only divided from a scale of 1.75). On iOS, such words still break without a hyphen | the design system only allows automatic hyphens in headings of apps (its D-017). The app goes further for words that do not fit into a line at all, because Android would tear them apart between any two letters and without a hyphen („Benachrichti“ and „gungen“). The need is told to the design system. For iOS, the library is working on headings with hyphens; the app takes them with the next step |
+| D-60 | 2026-12-23 | The app addresses people with „du“ instead of „Sie“, on both platforms and in every text. `AppTextsTest` (Android) and `AppTextsTests` (iOS) check it | human decision (23.12.2026) with the move to the design system: the association says „du“ everywhere, so the app and the website speak with one voice |
+| D-61 | 2026-12-23 | The coverage gate for Android measures and enforces the numbers of §9.2 (supersedes D-25 and solves the problem of D-20). JaCoCo now also counts classes whose origin it does not know; those are all classes that Robolectric loads. The interface tests use the new test rule of Compose (`junit4.v2`), which was still open since D-39 | D-25 asked for this. The first real measurement showed that the root screen had no test; `RootScreenTest` now starts the whole app with stand-ins for the repositories. With the old test rule, parts of the library behaved differently from a device, such as its navigation |
+| D-62 | 2026-12-23 | The signing settings of the iOS app stand in `ios/Configuration/Signing.xcconfig`. For TestFlight and the App Store, the workflows write theirs into `ios/Configuration/SigningOverride.xcconfig` beside it, which git ignores. Whoever tries the app on their own iPhone can name their developer team there. Only the build number stays on the command line of `xcodebuild` (refines D-32) | settings on the command line apply to every target, so they would also reach the resources of the InCL library. These cannot be signed with the profile of the app, and the archive would fail |
 
 <!-- END OF AGENTS.md -->
 

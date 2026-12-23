@@ -2,7 +2,7 @@ import DbfUI
 import SwiftUI
 
 /// The rows of a list on the surface of the design system that lies a step
-/// above the screen (AGENTS.md §4.2).
+/// above the screen (AGENTS.md §4.1).
 private struct RaisedRows: ViewModifier {
     /// Everything that decides which color a role of the design system has.
     @Environment(\.self) private var surroundings

@@ -30,7 +30,7 @@ import org.digitale_barrierefreiheit.ui.theme.DbfTheme
  * semantics only add what happens when the card is pressed.
  *
  * The card is flat in every state and shows its edge with a line, because
- * the design system has no blurred shadows (AGENTS.md §4.2).
+ * the design system has no blurred shadows (AGENTS.md §4.4).
  */
 @Composable
 internal fun NewsListItem(
