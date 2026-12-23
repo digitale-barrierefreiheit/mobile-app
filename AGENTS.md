@@ -236,6 +236,12 @@ The code names the role of a color, never its value:
 On Android, the components of Material take the same colors: the library gives
 every color role of Material a color of the design system.
 
+On iOS, the system draws the lines between rows. SwiftUI hands it their color
+only once, so a color that belongs to one look would stay in every other. The
+lines therefore get a color that follows its window by itself
+(`Color.lineBetweenRows`). `LookChangeTests` changes the look while rows and a
+button are visible and checks their colors in pictures.
+
 **Contrast gate:** every text has at least 7:1, every symbol, border and button
 shape at least 3:1. These are the limits of the design system, stricter than
 WCAG 2.2 AA. The contrast specification of the screens (`ScreenContrastTest`

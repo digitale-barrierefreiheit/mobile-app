@@ -1,20 +1,6 @@
 import DbfUI
 import SwiftUI
 
-/// The rows of a list on the surface of the design system that lies a step
-/// above the screen (AGENTS.md §4.1).
-private struct RaisedRows: ViewModifier {
-    /// Everything that decides which color a role of the design system has.
-    @Environment(\.self) private var surroundings
-
-    /// The rows with their surface and with the lines between them.
-    func body(content: Content) -> some View {
-        content
-            .listRowBackground(Rectangle().fill(.dbf(.surfaceRaised)))
-            .listRowSeparatorTint(DbfColorRole.border.resolve(in: surroundings))
-    }
-}
-
 /// The surfaces of a screen, which iOS would otherwise paint in its own
 /// colors.
 extension View {
@@ -26,8 +12,10 @@ extension View {
         scrollContentBackground(.hidden).dbfSurface(.page)
     }
 
-    /// Lets the rows in a section of a list stand out from the screen.
+    /// Lets the rows of a list stand out from the screen, on the surface of
+    /// the design system that lies a step above it (AGENTS.md §4.1).
     func raisedRows() -> some View {
-        modifier(RaisedRows())
+        listRowBackground(Rectangle().fill(.dbf(.surfaceRaised)))
+            .listRowSeparatorTint(.lineBetweenRows)
     }
 }

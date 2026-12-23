@@ -73,6 +73,7 @@
 		B0000000000000000000048 /* ScreenSurface.swift in Sources */ = {isa = PBXBuildFile; fileRef = F000000000000000000007C /* ScreenSurface.swift */; };
 		B0000000000000000000049 /* Text+Heading.swift in Sources */ = {isa = PBXBuildFile; fileRef = F000000000000000000007D /* Text+Heading.swift */; };
 		B000000000000000000004A /* ReadableTabBar.swift in Sources */ = {isa = PBXBuildFile; fileRef = F0000000000000000000088 /* ReadableTabBar.swift */; };
+		B000000000000000000004B /* Color+LineBetweenRows.swift in Sources */ = {isa = PBXBuildFile; fileRef = F0000000000000000000091 /* Color+LineBetweenRows.swift */; };
 		B10000000000000000000001 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = F000000000000000000001A /* Assets.xcassets */; };
 		B10000000000000000000002 /* Localizable.xcstrings in Resources */ = {isa = PBXBuildFile; fileRef = F000000000000000000001B /* Localizable.xcstrings */; };
 		B10000000000000000000003 /* DbfUI in Frameworks */ = {isa = PBXBuildFile; productRef = P10000000000000000000051 /* DbfUI */; };
@@ -251,6 +252,7 @@ F000000000000000000005E /* OnboardingColorSchemeUITests.swift */ = {isa = PBXFil
 		F000000000000000000008E /* XCTestCase+Picture.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "XCTestCase+Picture.swift"; sourceTree = "<group>"; };
 		F000000000000000000008F /* LookChangeTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LookChangeTests.swift; sourceTree = "<group>"; };
 		F0000000000000000000090 /* ScreenPicture.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ScreenPicture.swift; sourceTree = "<group>"; };
+		F0000000000000000000091 /* Color+LineBetweenRows.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "Color+LineBetweenRows.swift"; sourceTree = "<group>"; };
 		F0000000000000000000024 /* DigitaleBarrierefreiheit.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = DigitaleBarrierefreiheit.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		F0000000000000000000025 /* DigitaleBarrierefreiheitTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = DigitaleBarrierefreiheitTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 		F0000000000000000000026 /* DigitaleBarrierefreiheitUITests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = DigitaleBarrierefreiheitUITests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
@@ -458,6 +460,7 @@ F000000000000000000005E /* OnboardingColorSchemeUITests.swift */ = {isa = PBXFil
 				F000000000000000000007C /* ScreenSurface.swift */,
 				F000000000000000000007D /* Text+Heading.swift */,
 				F0000000000000000000088 /* ReadableTabBar.swift */,
+				F0000000000000000000091 /* Color+LineBetweenRows.swift */,
 			);
 			path = Components;
 			sourceTree = "<group>";
@@ -754,6 +757,7 @@ F000000000000000000005E /* OnboardingColorSchemeUITests.swift */ = {isa = PBXFil
 				B0000000000000000000048 /* ScreenSurface.swift in Sources */,
 				B0000000000000000000049 /* Text+Heading.swift in Sources */,
 				B000000000000000000004A /* ReadableTabBar.swift in Sources */,
+				B000000000000000000004B /* Color+LineBetweenRows.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
