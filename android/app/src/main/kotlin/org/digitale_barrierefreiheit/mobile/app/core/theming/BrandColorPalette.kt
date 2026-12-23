@@ -27,7 +27,10 @@ object BrandColorPalette {
     /** Derived from [brandBlue], darkened for high-contrast light; 8.1:1 on white. */
     val brandBlueDeep: Color = Color(0xFF14528A)
 
-    /** Derived from [brandMagenta], lightened for high-contrast dark; 7.3:1 on black. */
+    /**
+     * Derived from [brandMagenta], lightened for words and symbols on dark
+     * surfaces; 7.3:1 on black, 6.5:1 on [surfaceDark] (D-49).
+     */
     val brandMagentaBright: Color = Color(0xFFFF5CA8)
 
     /** Logo yellow; decorative only, highlights on dark surfaces. */

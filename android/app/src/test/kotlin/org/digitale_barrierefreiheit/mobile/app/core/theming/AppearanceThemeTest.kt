@@ -1,20 +1,27 @@
 package org.digitale_barrierefreiheit.mobile.app.core.theming
 
+import android.app.UiModeManager
+import android.content.res.Configuration
 import android.view.Window
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
+import androidx.compose.ui.unit.Density
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import androidx.core.view.WindowInsetsControllerCompat
 import org.digitale_barrierefreiheit.mobile.app.domain.model.AppearanceSettings
 import org.digitale_barrierefreiheit.mobile.app.domain.model.ColorSchemeMode
 import org.digitale_barrierefreiheit.mobile.app.domain.model.TextSizeLevel
 import org.digitale_barrierefreiheit.mobile.app.domain.model.VisualStyle
+import org.digitale_barrierefreiheit.mobile.app.testsupport.DeviceFontScale
 import org.digitale_barrierefreiheit.mobile.app.testsupport.TestActivity
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -23,6 +30,7 @@ import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
+import org.robolectric.Shadows.shadowOf
 import org.robolectric.annotation.Config
 
 /**
@@ -71,6 +79,21 @@ class AppearanceThemeTest {
     }
 
     @Test
+    fun should_apply_high_contrast_when_the_device_asks_for_more_contrast() {
+        shadowOf(uiModeManager()).setContrast(1.0f)
+        val observed = observeThemeFor(AppearanceSettings(colorSchemeMode = ColorSchemeMode.Dark))
+        assertTrue(observed.highContrast)
+        assertEquals(BrandColorPalette.surfaceBlack, observed.background)
+    }
+
+    @Test
+    @Config(sdk = [32])
+    fun should_keep_the_normal_variant_on_devices_without_a_contrast_setting() {
+        val observed = observeThemeFor(AppearanceSettings(colorSchemeMode = ColorSchemeMode.Light))
+        assertFalse(observed.highContrast)
+    }
+
+    @Test
     fun should_multiply_the_app_text_factor_on_top_of_the_system_scale() {
         var systemFontScale: Float? = null
         var themedFontScale: Float? = null
@@ -96,6 +119,24 @@ class AppearanceThemeTest {
     }
 
     @Test
+    fun should_leave_it_to_the_device_how_much_less_headings_grow() {
+        val largestText = Configuration().apply { fontScale = DeviceFontScale.LARGEST }
+        val deviceDensity = Density(composeRule.activity.createConfigurationContext(largestText))
+        var headingHeight = 0.dp
+        composeRule.setContent {
+            CompositionLocalProvider(LocalDensity provides deviceDensity) {
+                AppearanceTheme(AppearanceSettings(textSizeLevel = TextSizeLevel.ExtraExtraLarge)) {
+                    headingHeight = with(LocalDensity.current) { 28.sp.toDp() }
+                }
+            }
+        }
+        composeRule.waitForIdle()
+        val headingHeightOfTheDevice = with(deviceDensity) { 28.sp.toDp() }
+        val appFactor = TextSizeConfiguration.fontScaleFactor(TextSizeLevel.ExtraExtraLarge)
+        assertEquals(headingHeightOfTheDevice.value * appFactor, headingHeight.value, 0.01f)
+    }
+
+    @Test
     fun should_align_the_system_navigation_bar_with_a_dark_theme() {
         val window = windowFor(AppearanceSettings(colorSchemeMode = ColorSchemeMode.Dark))
         val controller = WindowInsetsControllerCompat(window, window.decorView)
@@ -110,6 +151,10 @@ class AppearanceThemeTest {
         assertTrue(controller.isAppearanceLightNavigationBars)
         assertEquals(BrandColorPalette.surfaceLight.toArgb(), window.navigationBarColor)
     }
+
+    /** The service that knows the contrast setting of the device. */
+    private fun uiModeManager(): UiModeManager =
+        composeRule.activity.getSystemService(UiModeManager::class.java)
 
     /**
      * Composes [AppearanceTheme] with [settings] on the test activity and

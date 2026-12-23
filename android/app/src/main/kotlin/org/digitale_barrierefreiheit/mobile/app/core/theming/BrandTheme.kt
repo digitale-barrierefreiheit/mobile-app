@@ -1,18 +1,19 @@
 package org.digitale_barrierefreiheit.mobile.app.core.theming
 
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.isSystemInDarkTheme
+import androidx.compose.material3.ColorScheme
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.darkColorScheme
-import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.staticCompositionLocalOf
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.unit.dp
 import org.digitale_barrierefreiheit.mobile.app.core.theming.BrandColorPalette.brandBlue
 import org.digitale_barrierefreiheit.mobile.app.core.theming.BrandColorPalette.brandBlueBright
 import org.digitale_barrierefreiheit.mobile.app.core.theming.BrandColorPalette.brandBlueDeep
-import org.digitale_barrierefreiheit.mobile.app.core.theming.BrandColorPalette.brandMagenta
-import org.digitale_barrierefreiheit.mobile.app.core.theming.BrandColorPalette.brandMagentaDeep
 import org.digitale_barrierefreiheit.mobile.app.core.theming.BrandColorPalette.brandMagentaBright
+import org.digitale_barrierefreiheit.mobile.app.core.theming.BrandColorPalette.brandMagentaDeep
 import org.digitale_barrierefreiheit.mobile.app.core.theming.BrandColorPalette.onDarkPrimary
 import org.digitale_barrierefreiheit.mobile.app.core.theming.BrandColorPalette.onDarkSecondary
 import org.digitale_barrierefreiheit.mobile.app.core.theming.BrandColorPalette.onLightPrimary
@@ -23,79 +24,103 @@ import org.digitale_barrierefreiheit.mobile.app.core.theming.BrandColorPalette.s
 import org.digitale_barrierefreiheit.mobile.app.core.theming.BrandColorPalette.surfaceVariantLight
 
 /**
- * Material color scheme for the normal light variant (AGENTS.md §4.2).
+ * The width of the visible border of the high-contrast variant
+ * (AGENTS.md §4.2).
  */
-private val normalLightColorScheme = lightColorScheme(
-    primary = brandMagentaDeep,
-    onPrimary = surfaceLight,
-    primaryContainer = surfaceVariantLight,
-    onPrimaryContainer = brandMagentaDeep,
-    secondary = brandBlue,
-    onSecondary = surfaceLight,
-    background = surfaceLight,
-    onBackground = onLightPrimary,
+internal val highContrastBorderWidth = 2.dp
+
+/**
+ * The width of the border of the normal dark variant, whose cards and
+ * buttons are hard to tell from the dark background without a line.
+ */
+private val normalDarkBorderWidth = 1.dp
+
+/**
+ * The colors of the normal light variant (AGENTS.md §4.2).
+ */
+private val normalLightColors = BrandVariantColors(
     surface = surfaceLight,
-    onSurface = onLightPrimary,
-    surfaceVariant = surfaceVariantLight,
-    onSurfaceVariant = onLightSecondary,
+    raisedSurface = surfaceVariantLight,
+    text = onLightPrimary,
+    quietText = onLightSecondary,
+    accent = brandMagentaDeep,
+    onAccent = surfaceLight,
+    button = brandMagentaDeep,
+    onButton = surfaceLight,
+    secondAccent = brandBlue,
+    onSecondAccent = surfaceLight,
+    border = null,
 )
 
 /**
- * Material color scheme for the normal dark variant (AGENTS.md §4.2).
+ * The colors of the normal dark variant (AGENTS.md §4.2).
  *
- * The primary is [brandMagentaDeep] (D-28): its contrast to the white
- * button content is 7.4:1, while white on [brandMagenta] sits on the
- * 4.5:1 knife edge and cannot carry large button text.
+ * Filled buttons keep [brandMagentaDeep] with white text (D-28). As the
+ * color of text and symbols it would only reach 2.5:1 on [surfaceDark],
+ * so those use [brandMagentaBright] with 6.5:1 (D-49).
  */
-private val normalDarkColorScheme = darkColorScheme(
-    primary = brandMagentaDeep,
-    onPrimary = surfaceLight,
-    secondary = brandBlueBright,
-    onSecondary = surfaceDark,
-    background = surfaceDark,
-    onBackground = onDarkPrimary,
+private val normalDarkColors = BrandVariantColors(
     surface = surfaceDark,
-    onSurface = onDarkPrimary,
-    surfaceVariant = surfaceDark,
-    onSurfaceVariant = onDarkSecondary,
+    raisedSurface = surfaceDark,
+    text = onDarkPrimary,
+    quietText = onDarkSecondary,
+    accent = brandMagentaBright,
+    onAccent = surfaceDark,
+    button = brandMagentaDeep,
+    onButton = surfaceLight,
+    secondAccent = brandBlueBright,
+    onSecondAccent = surfaceDark,
+    border = BorderStroke(normalDarkBorderWidth, onDarkSecondary),
 )
 
 /**
- * Material color scheme for the high-contrast light variant (AGENTS.md §4.2):
- * pure white/black, [brandMagentaDeep] primary, [brandBlueDeep] secondary.
+ * The colors of the high-contrast light variant (AGENTS.md §4.2): pure
+ * white, [brandMagentaDeep] and [brandBlueDeep] as accents.
  */
-private val highContrastLightColorScheme = lightColorScheme(
-    primary = brandMagentaDeep,
-    onPrimary = surfaceLight,
-    primaryContainer = surfaceLight,
-    onPrimaryContainer = brandMagentaDeep,
-    secondary = brandBlueDeep,
-    onSecondary = surfaceLight,
-    background = surfaceLight,
-    onBackground = surfaceDark,
+private val highContrastLightColors = BrandVariantColors(
     surface = surfaceLight,
-    onSurface = surfaceDark,
-    surfaceVariant = surfaceLight,
-    onSurfaceVariant = surfaceDark,
+    raisedSurface = surfaceLight,
+    text = onLightPrimary,
+    quietText = onLightPrimary,
+    accent = brandMagentaDeep,
+    onAccent = surfaceLight,
+    button = brandMagentaDeep,
+    onButton = surfaceLight,
+    secondAccent = brandBlueDeep,
+    onSecondAccent = surfaceLight,
+    border = BorderStroke(highContrastBorderWidth, onLightPrimary),
 )
 
 /**
- * Material color scheme for the high-contrast dark variant (AGENTS.md
- * §4.2): pure black surface ([surfaceBlack], D-27), white primary text,
- * [brandMagentaBright] primary, [brandBlueBright] secondary.
+ * The colors of the high-contrast dark variant (AGENTS.md §4.2): pure
+ * black (D-27), white text, [brandMagentaBright] and [brandBlueBright] as
+ * accents.
  */
-private val highContrastDarkColorScheme = darkColorScheme(
-    primary = brandMagentaBright,
-    onPrimary = surfaceBlack,
-    secondary = brandBlueBright,
-    onSecondary = surfaceBlack,
-    background = surfaceBlack,
-    onBackground = surfaceLight,
+private val highContrastDarkColors = BrandVariantColors(
     surface = surfaceBlack,
-    onSurface = surfaceLight,
-    surfaceVariant = surfaceBlack,
-    onSurfaceVariant = surfaceLight,
+    raisedSurface = surfaceBlack,
+    text = surfaceLight,
+    quietText = surfaceLight,
+    accent = brandMagentaBright,
+    onAccent = surfaceBlack,
+    button = brandMagentaBright,
+    onButton = surfaceBlack,
+    secondAccent = brandBlueBright,
+    onSecondAccent = surfaceBlack,
+    border = BorderStroke(highContrastBorderWidth, surfaceLight),
 )
+
+/** The Material roles of [normalLightColors]. */
+private val normalLightColorScheme = normalLightColors.toMaterialColorScheme()
+
+/** The Material roles of [normalDarkColors]. */
+private val normalDarkColorScheme = normalDarkColors.toMaterialColorScheme()
+
+/** The Material roles of [highContrastLightColors]. */
+private val highContrastLightColorScheme = highContrastLightColors.toMaterialColorScheme()
+
+/** The Material roles of [highContrastDarkColors]. */
+private val highContrastDarkColorScheme = highContrastDarkColors.toMaterialColorScheme()
 
 /**
  * Exposes the active high-contrast variant to descendant components
@@ -106,6 +131,12 @@ private val highContrastDarkColorScheme = darkColorScheme(
  * instead of per-view conditionals.
  */
 val LocalBrandHighContrast = staticCompositionLocalOf { false }
+
+/**
+ * The line around cards and buttons in the active variant (AGENTS.md
+ * §4.2); null where their background is enough to see them.
+ */
+val LocalBrandBorder = staticCompositionLocalOf<BorderStroke?> { null }
 
 /**
  * The app theme for all four appearance variants (AGENTS.md §4.2).
@@ -119,10 +150,13 @@ fun BrandTheme(
     highContrast: Boolean = false,
     content: @Composable () -> Unit,
 ) {
-    val colorScheme = resolveColorScheme(darkTheme = darkTheme, highContrast = highContrast)
-    MaterialTheme(colorScheme = colorScheme) {
+    MaterialTheme(
+        colorScheme = resolveColorScheme(darkTheme = darkTheme, highContrast = highContrast),
+        typography = brandTypography(fontScale = LocalDensity.current.fontScale),
+    ) {
         CompositionLocalProvider(
             LocalBrandHighContrast provides highContrast,
+            LocalBrandBorder provides resolveBorder(darkTheme, highContrast),
             content = content,
         )
     }
@@ -131,10 +165,21 @@ fun BrandTheme(
 /**
  * Picks the color scheme for the requested variant combination.
  */
-internal fun resolveColorScheme(darkTheme: Boolean, highContrast: Boolean) =
+internal fun resolveColorScheme(darkTheme: Boolean, highContrast: Boolean): ColorScheme =
     when {
         highContrast && darkTheme -> highContrastDarkColorScheme
         highContrast -> highContrastLightColorScheme
         darkTheme -> normalDarkColorScheme
         else -> normalLightColorScheme
+    }
+
+/**
+ * Picks the border for the requested variant combination.
+ */
+internal fun resolveBorder(darkTheme: Boolean, highContrast: Boolean): BorderStroke? =
+    when {
+        highContrast && darkTheme -> highContrastDarkColors.border
+        highContrast -> highContrastLightColors.border
+        darkTheme -> normalDarkColors.border
+        else -> normalLightColors.border
     }

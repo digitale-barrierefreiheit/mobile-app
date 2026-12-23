@@ -3,13 +3,10 @@ package org.digitale_barrierefreiheit.mobile.app.core.theming
 import android.os.Build
 import android.view.Window
 import androidx.activity.compose.LocalActivity
-import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.SideEffect
 import androidx.compose.ui.graphics.toArgb
 import androidx.core.view.WindowInsetsControllerCompat
-import org.digitale_barrierefreiheit.mobile.app.domain.model.AppearanceSettings
-import org.digitale_barrierefreiheit.mobile.app.domain.model.VisualStyle
 
 /**
  * The appearance to apply to the system status and navigation bars for a
@@ -22,26 +19,19 @@ data class SystemBarAppearanceValues(
 )
 
 /**
- * Resolves the system bar appearance for [appearanceSettings] and
- * [systemDarkTheme]: the icon color contrasts with the resolved variant and
- * the background matches the variant's surface. Pure, so it is testable
- * without a device.
+ * Resolves the system bar appearance for [variant]: the icon color
+ * contrasts with the variant and the background matches its surface.
+ * Pure, so it is testable without a device.
  */
-internal fun systemBarAppearance(
-    appearanceSettings: AppearanceSettings,
-    systemDarkTheme: Boolean,
-): SystemBarAppearanceValues {
-    val darkTheme = resolvedDarkTheme(appearanceSettings.colorSchemeMode, systemDarkTheme)
+internal fun systemBarAppearance(variant: AppearanceVariant): SystemBarAppearanceValues {
     val colorScheme = resolveColorScheme(
-        darkTheme = darkTheme,
-        highContrast = appearanceSettings.visualStyle == VisualStyle.HighContrast,
+        darkTheme = variant.darkTheme,
+        highContrast = variant.highContrast,
     )
-    val isLightAppearance = !darkTheme
-    val surfaceArgb = colorScheme.surface.toArgb()
     return SystemBarAppearanceValues(
-        isAppearanceLightStatusBars = isLightAppearance,
-        isAppearanceLightNavigationBars = isLightAppearance,
-        backgroundArgb = surfaceArgb,
+        isAppearanceLightStatusBars = !variant.darkTheme,
+        isAppearanceLightNavigationBars = !variant.darkTheme,
+        backgroundArgb = colorScheme.surface.toArgb(),
     )
 }
 
@@ -57,8 +47,8 @@ internal fun systemBarAppearance(
  * hosting window.
  */
 @Composable
-internal fun SystemBarAppearance(appearanceSettings: AppearanceSettings) {
-    val values = systemBarAppearance(appearanceSettings, isSystemInDarkTheme())
+internal fun SystemBarAppearance(variant: AppearanceVariant) {
+    val values = systemBarAppearance(variant)
     val window = LocalActivity.current?.window ?: return
     SideEffect {
         applySystemBarAppearance(window = window, values = values)

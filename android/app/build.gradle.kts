@@ -72,6 +72,17 @@ android {
         compose = true
     }
 
+    /**
+     * Puts the German texts of the libraries into every download. Google
+     * Play would otherwise only deliver the languages of the device, but
+     * the app is German on every device (D-52).
+     */
+    bundle {
+        language {
+            enableSplit = false
+        }
+    }
+
     testOptions {
         unitTests {
             isIncludeAndroidResources = true

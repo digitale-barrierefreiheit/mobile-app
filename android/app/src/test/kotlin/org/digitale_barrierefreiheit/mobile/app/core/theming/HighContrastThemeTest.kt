@@ -45,6 +45,6 @@ class HighContrastThemeTest {
         assertEquals(BrandColorPalette.surfaceLight, normalLight.background)
         val normalDark = resolveColorScheme(darkTheme = true, highContrast = false)
         assertEquals(BrandColorPalette.surfaceDark, normalDark.background)
-        assertEquals(BrandColorPalette.brandMagentaDeep, normalDark.primary)
+        assertEquals(BrandColorPalette.brandMagentaDeep, normalDark.primaryContainer)
     }
 }
