@@ -16,6 +16,11 @@ jobs:
     if: github.ref != 'refs/heads/main' && github.ref != 'refs/heads/dev'
     runs-on: ubuntu-latest
     timeout-minutes: 30
+    env:
+      DOWNLOADS: |
+        ~/.gradle/caches/modules-2
+        ~/.gradle/wrapper
+        ~/.m2/repository
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -27,12 +32,10 @@ jobs:
           java-version: "21"
 
       - name: Reuse downloads from earlier runs
+        id: downloads
         uses: actions/cache@v6
         with:
-          path: |
-            ~/.gradle/caches/modules-2
-            ~/.gradle/wrapper
-            ~/.m2/repository
+          path: ${{ env.DOWNLOADS }}
           key: android-downloads-${{ hashFiles('android/**/*.gradle.kts', 'android/gradle/wrapper/gradle-wrapper.properties') }}
           restore-keys: android-downloads-
 
@@ -42,6 +45,13 @@ jobs:
       - name: Lint, test and coverage gate
         working-directory: android
         run: ./gradlew lintDebug test jacocoTestReport jacocoCoverageGate
+
+      - name: Keep the downloads of a failed run for the next one
+        if: failure() && steps.downloads.outputs.cache-hit != 'true'
+        uses: actions/cache/save@v6
+        with:
+          path: ${{ env.DOWNLOADS }}
+          key: android-downloads-unfinished-${{ github.run_id }}-${{ github.run_attempt }}
 
       - name: Upload coverage report
         uses: actions/upload-artifact@v4
