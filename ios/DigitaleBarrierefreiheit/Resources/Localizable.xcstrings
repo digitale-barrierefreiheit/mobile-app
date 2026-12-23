@@ -150,7 +150,7 @@
     "de": {
      "stringUnit": {
       "state": "translated",
-      "value": "Diese App kann Sie per Benachrichtigung über neue Vereinsnachrichten informieren. Der Nachrichtentext folgt in einer späteren Version. Ohne Erlaubnis können Sie die App komplett nutzen – es erscheinen einfach keine Benachrichtigungen."
+      "value": "Diese App kann dich per Benachrichtigung über neue Vereinsnachrichten informieren. Der Nachrichtentext folgt in einer späteren Version. Ohne Erlaubnis kannst du die App komplett nutzen – es erscheinen einfach keine Benachrichtigungen."
      }
     }
    }
@@ -183,7 +183,7 @@
     "de": {
      "stringUnit": {
       "state": "translated",
-      "value": "Benachrichtigungen sind erlaubt. Sie können diese Einstellung später in den Systemeinstellungen ändern."
+      "value": "Benachrichtigungen sind erlaubt. Du kannst diese Einstellung später in den Systemeinstellungen ändern."
      }
     }
    }
@@ -194,7 +194,7 @@
     "de": {
      "stringUnit": {
       "state": "translated",
-      "value": "Benachrichtigungen sind nicht erlaubt. Sie können sie in den Systemeinstellungen erlauben."
+      "value": "Benachrichtigungen sind nicht erlaubt. Du kannst sie in den Systemeinstellungen erlauben."
      }
     }
    }
@@ -337,7 +337,7 @@
     "de": {
      "stringUnit": {
       "state": "translated",
-      "value": "Mit Akzenten und Effekten"
+      "value": "Kontrast wie am Gerät eingestellt"
      }
     }
    }
@@ -359,7 +359,7 @@
     "de": {
      "stringUnit": {
       "state": "translated",
-      "value": "Flach, ohne Schatten, Verläufe und Effekte"
+      "value": "Mit kräftigeren Farben und Linien"
      }
     }
    }
@@ -469,7 +469,7 @@
     "de": {
      "stringUnit": {
       "state": "translated",
-      "value": "Der Link konnte nicht geöffnet werden. Sie können die Adresse selbst in einen Browser eingeben: %@"
+      "value": "Der Link konnte nicht geöffnet werden. Du kannst die Adresse selbst in einen Browser eingeben: %@"
      }
     }
    }
@@ -634,7 +634,7 @@
     "de": {
      "stringUnit": {
       "state": "translated",
-      "value": "Sie erreichen uns freitags von 12 bis 16 Uhr."
+      "value": "Du erreichst uns freitags von 12 bis 16 Uhr."
      }
     }
    }
@@ -854,7 +854,7 @@
     "de": {
      "stringUnit": {
       "state": "translated",
-      "value": "Neue Nachrichten konnten nicht geladen werden. Sie sehen die zuletzt geladenen Nachrichten."
+      "value": "Neue Nachrichten konnten nicht geladen werden. Du siehst die zuletzt geladenen Nachrichten."
      }
     }
    }

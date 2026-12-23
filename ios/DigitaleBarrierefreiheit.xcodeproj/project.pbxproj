@@ -101,6 +101,7 @@
 		B2000000000000000000001B /* LoadGate.swift in Sources */ = {isa = PBXBuildFile; fileRef = F0000000000000000000074 /* LoadGate.swift */; };
 		B2000000000000000000001C /* StateWaiting.swift in Sources */ = {isa = PBXBuildFile; fileRef = F0000000000000000000077 /* StateWaiting.swift */; };
 		B2000000000000000000001D /* AppLook.swift in Sources */ = {isa = PBXBuildFile; fileRef = F000000000000000000007E /* AppLook.swift */; };
+		B2000000000000000000001E /* AppTextsTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = F000000000000000000007F /* AppTextsTests.swift */; };
 		B2000000000000000000001F /* AppearanceThemeTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = F0000000000000000000080 /* AppearanceThemeTests.swift */; };
 		B20000000000000000000020 /* ColorContrast.swift in Sources */ = {isa = PBXBuildFile; fileRef = F0000000000000000000081 /* ColorContrast.swift */; };
 		B20000000000000000000021 /* ColorContrastTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = F0000000000000000000082 /* ColorContrastTests.swift */; };
@@ -223,6 +224,7 @@ F000000000000000000005E /* OnboardingColorSchemeUITests.swift */ = {isa = PBXFil
 		F000000000000000000007C /* ScreenSurface.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ScreenSurface.swift; sourceTree = "<group>"; };
 		F000000000000000000007D /* Text+Heading.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "Text+Heading.swift"; sourceTree = "<group>"; };
 		F000000000000000000007E /* AppLook.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppLook.swift; sourceTree = "<group>"; };
+		F000000000000000000007F /* AppTextsTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppTextsTests.swift; sourceTree = "<group>"; };
 		F0000000000000000000080 /* AppearanceThemeTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppearanceThemeTests.swift; sourceTree = "<group>"; };
 		F0000000000000000000081 /* ColorContrast.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ColorContrast.swift; sourceTree = "<group>"; };
 		F0000000000000000000082 /* ColorContrastTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ColorContrastTests.swift; sourceTree = "<group>"; };
@@ -480,6 +482,7 @@ F000000000000000000005E /* OnboardingColorSchemeUITests.swift */ = {isa = PBXFil
 				F0000000000000000000074 /* LoadGate.swift */,
 				F0000000000000000000077 /* StateWaiting.swift */,
 				F000000000000000000007E /* AppLook.swift */,
+				F000000000000000000007F /* AppTextsTests.swift */,
 				F0000000000000000000080 /* AppearanceThemeTests.swift */,
 				F0000000000000000000081 /* ColorContrast.swift */,
 				F0000000000000000000082 /* ColorContrastTests.swift */,
@@ -756,6 +759,7 @@ F000000000000000000005E /* OnboardingColorSchemeUITests.swift */ = {isa = PBXFil
 				B2000000000000000000001B /* LoadGate.swift in Sources */,
 				B2000000000000000000001C /* StateWaiting.swift in Sources */,
 				B2000000000000000000001D /* AppLook.swift in Sources */,
+				B2000000000000000000001E /* AppTextsTests.swift in Sources */,
 				B2000000000000000000001F /* AppearanceThemeTests.swift in Sources */,
 				B20000000000000000000020 /* ColorContrast.swift in Sources */,
 				B20000000000000000000021 /* ColorContrastTests.swift in Sources */,
