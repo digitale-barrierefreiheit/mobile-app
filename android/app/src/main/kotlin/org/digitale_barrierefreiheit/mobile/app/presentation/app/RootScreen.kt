@@ -28,30 +28,30 @@ import org.digitale_barrierefreiheit.mobile.app.presentation.splash.SplashViewMo
  * does not have.
  */
 @Composable
-fun RootScreen(appDependencies: AppDependencies) {
+fun RootScreen(repositories: AppRepositories) {
     val navigationViewModel: NavigationViewModel =
         viewModel(factory = NavigationViewModel.createFactory())
     val navigationState = navigationViewModel.navigationState
     val navigationUiState by navigationState.uiState.collectAsStateWithLifecycle()
     val appearanceSettings by
-    appDependencies.appearanceSettingsRepository.settings.collectAsStateWithLifecycle(
+    repositories.appearanceSettingsRepository.settings.collectAsStateWithLifecycle(
         initialValue = AppearanceSettings.default,
     )
 
     val splashViewModel: SplashViewModel =
-        viewModel(factory = SplashViewModel.createFactory(appDependencies.appearanceSettingsRepository))
+        viewModel(factory = SplashViewModel.createFactory(repositories.appearanceSettingsRepository))
     val onboardingViewModel: OnboardingViewModel =
         viewModel(
             factory = OnboardingViewModel.createFactory(
-                appearanceSettingsRepository = appDependencies.appearanceSettingsRepository,
-                notificationConsentStateRepository = appDependencies.notificationConsentStateRepository,
-                notificationPermissionRepository = appDependencies.notificationPermissionRepository,
+                appearanceSettingsRepository = repositories.appearanceSettingsRepository,
+                notificationConsentStateRepository = repositories.notificationConsentStateRepository,
+                notificationPermissionRepository = repositories.notificationPermissionRepository,
             ),
         )
     val newsListViewModel: NewsListViewModel =
-        viewModel(factory = NewsListViewModel.createFactory(appDependencies.newsRepository))
+        viewModel(factory = NewsListViewModel.createFactory(repositories.newsRepository))
     val settingsViewModel: SettingsViewModel =
-        viewModel(factory = SettingsViewModel.createFactory(appDependencies.appearanceSettingsRepository))
+        viewModel(factory = SettingsViewModel.createFactory(repositories.appearanceSettingsRepository))
 
     if (navigationUiState.phase == AppPhase.Onboarding) {
         PhaseContent(

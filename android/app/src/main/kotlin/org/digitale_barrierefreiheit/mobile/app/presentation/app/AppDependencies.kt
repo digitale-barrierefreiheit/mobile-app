@@ -24,7 +24,7 @@ import org.digitale_barrierefreiheit.mobile.app.domain.repository.NotificationPe
  */
 class AppDependencies(
     private val applicationContext: Context,
-) {
+) : AppRepositories {
 
     /**
      * The single active DataStore for the app-wide preferences file
@@ -37,12 +37,12 @@ class AppDependencies(
     }
 
     /** Appearance preferences and onboarding flag, persisted locally (FR-06). */
-    val appearanceSettingsRepository: AppearanceSettingsRepository by lazy {
+    override val appearanceSettingsRepository: AppearanceSettingsRepository by lazy {
         DataStoreAppearanceSettingsRepository(appPreferencesDataStore)
     }
 
     /** The user's notification consent decision, persisted locally (FR-03, FR-06). */
-    val notificationConsentStateRepository: NotificationConsentStateRepository by lazy {
+    override val notificationConsentStateRepository: NotificationConsentStateRepository by lazy {
         DataStoreNotificationConsentStateRepository(appPreferencesDataStore)
     }
 
@@ -52,12 +52,12 @@ class AppDependencies(
     }
 
     /** News content from the association's RSS feed (FR-04, D-21). */
-    val newsRepository: NewsRepository by lazy {
+    override val newsRepository: NewsRepository by lazy {
         RssNewsRepository(newsContentCache = newsContentCache)
     }
 
     /** Push-notification permission state from the system (FR-03). */
-    val notificationPermissionRepository: NotificationPermissionRepository by lazy {
+    override val notificationPermissionRepository: NotificationPermissionRepository by lazy {
         AndroidNotificationPermissionRepository(applicationContext)
     }
 }

@@ -82,11 +82,21 @@ android {
         }
     }
 
+    /**
+     * Also measures the coverage of tests that simulate a device (D-61).
+     * Robolectric loads the classes of the app without telling where they
+     * come from, and JaCoCo leaves out such classes unless it is told to
+     * include them. Those of Java itself must stay out.
+     */
     testOptions {
         unitTests {
             isIncludeAndroidResources = true
             all {
                 it.useJUnitPlatform()
+                it.extensions.configure<JacocoTaskExtension> {
+                    isIncludeNoLocationClasses = true
+                    excludes = listOf("jdk.internal.*")
+                }
             }
         }
     }
@@ -123,22 +133,20 @@ dependencies {
 }
 
 /**
- * Enforced line-coverage floors for the layers that are measurable in
- * the unit-test regime (decision D-25). The data and presentation
- * layers are dominated by Robolectric tests, which the JaCoCo agent
- * does not capture (decision D-20); their §9.2 targets are therefore
- * reported as warnings until the measurement is fixed, so the gate
- * enforces what CI can actually measure without going red.
+ * The least line coverage of each layer and of the whole app (AGENTS.md
+ * §9.2, decision D-61).
  */
 val coverageGateThresholds = mapOf(
     "domain" to 0.90,
+    "data" to 0.90,
     "core" to 0.70,
+    "presentation" to 0.70,
 )
-val coverageGateOverallFloor = 0.20
+val coverageGateOverallFloor = 0.80
 
 tasks.register("jacocoCoverageGate") {
     group = "verification"
-    description = "Enforces the per-layer coverage floors from jacocoTestReport (D-25)."
+    description = "Enforces the coverage floors of AGENTS.md §9.2 on the result of jacocoTestReport."
     dependsOn("jacocoTestReport")
 
     doLast {
@@ -201,19 +209,10 @@ tasks.register("jacocoCoverageGate") {
         val overallTotal = totalLines[0] + totalLines[1]
         val overallRatio = totalLines[0].toDouble() / overallTotal
         logger.lifecycle(
-            "  [gate] overall: ${"%.1f".format(overallRatio * 100)}% line coverage (regression floor ${"%.0f".format(coverageGateOverallFloor * 100)}%)"
+            "  [gate] overall: ${"%.1f".format(overallRatio * 100)}% line coverage (floor ${"%.0f".format(coverageGateOverallFloor * 100)}%)"
         )
         if (overallRatio < coverageGateOverallFloor) {
-            failures += "overall coverage ${"%.1f".format(overallRatio * 100)}% is below the ${"%.0f".format(coverageGateOverallFloor * 100)}% regression floor"
-        }
-        for (layer in listOf("data", "presentation")) {
-            val lines = layerLines[layer] ?: continue
-            val total = lines[0] + lines[1]
-            if (total == 0) continue
-            val ratio = lines[0].toDouble() / total
-            logger.lifecycle(
-                "  [gate] $layer: ${"%.1f".format(ratio * 100)}% line coverage — warning only, §9.2 target not yet measurable (D-20, D-25)"
-            )
+            failures += "overall coverage ${"%.1f".format(overallRatio * 100)}% is below the ${"%.0f".format(coverageGateOverallFloor * 100)}% floor"
         }
         if (failures.isNotEmpty()) {
             throw GradleException(

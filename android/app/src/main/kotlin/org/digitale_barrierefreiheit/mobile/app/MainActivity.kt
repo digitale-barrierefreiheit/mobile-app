@@ -32,9 +32,8 @@ class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         val splashScreen: SplashScreen = SplashBridge.install(this)
         super.onCreate(savedInstanceState)
-        val appDependencies =
-            (application as DigitaleBarrierefreiheitApplication).dependencies
+        val dependencies = (application as DigitaleBarrierefreiheitApplication).dependencies
         splashScreen.setKeepOnScreenCondition { false }
-        setContent { RootScreen(appDependencies = appDependencies) }
+        setContent { RootScreen(repositories = dependencies) }
     }
 }
