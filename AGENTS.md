@@ -561,7 +561,9 @@ framework.
   everything that has to appear.
 - The UI tests keep pictures of the most important screens
   (`keepPicture(of:)`) in the test results `ios-test-results` and
-  `ios-18-test-results` of `ci.yml`, for everybody who judges the look.
+  `ios-18-test-results` of `ci.yml`, for everybody who judges the look. They
+  wait until nothing on the screen moves any more, because the system shows a
+  row paler for a moment after a tap.
 
 ## 10. Security and privacy
 
