@@ -1,7 +1,8 @@
-# Review — Accessibility barriers in both apps (D-44, D-46 to D-53)
+# Review — Accessibility barriers in both apps (D-44, D-46 to D-55)
 
 Branch `fix/accessibility-barriers`, based on `main` (2fe1706). It removes the
-barriers that a review of the source code found on 23.12.2026. The move to the
+barriers that a review of the source code found on 23.12.2026, and two more
+that only showed up on a virtual Android device (D-54, D-55). The move to the
 association's own libraries (D-45) is not part of it.
 
 **Not ready to merge yet.** The UI tests of the iOS app have not run, and
@@ -26,6 +27,8 @@ What people could not do before, and what is different now:
 | A link did nothing when the device had no app for it | `ExternalAddressLink` says so (D-51) | the same |
 | The mail address and the phone number had to be copied by hand | `ContactRow` (D-51) | the same |
 | „Erneut fragen“ did nothing after a refusal, because iOS shows its dialog only once | did not exist | the step leads to the system settings (FR-03) |
+| People who use a keyboard could hardly see where they were (1.2:1), and could not scroll through a long article without a link | `FocusRing`, `keyboardStop` (D-54) | iOS draws its own ring; to be checked on a device |
+| In dark mode, a light grey strip stayed behind the three buttons of the system | `SystemBarAppearance` (D-55) | did not exist |
 
 Also new: Android has headings and names for its screens, which iOS had before,
 and its options are radio buttons of one group. On both platforms, a screen
@@ -45,16 +48,44 @@ value.
 Android — `./gradlew lintDebug test jacocoTestReport jacocoCoverageGate`,
 run on this computer:
 
-- **BUILD SUCCESSFUL**; 220 tests (143 before), 0 failures.
+- **BUILD SUCCESSFUL**; 241 tests (143 before), 0 failures.
 - Lint: 0 errors, 13 warnings. All of them are older than this branch:
   launcher icons, newer versions of dependencies, one unused color.
-- Coverage gate: domain 93.8 % (≥ 90 %), core 78.8 % (≥ 70 %), overall
+- Coverage gate: domain 93.8 % (≥ 90 %), core 77.5 % (≥ 70 %), overall
   28.5 % (≥ 20 % regression floor) — passed.
 - The tests look at the screens the way a screen reader does
   (`AssistiveTechnologyNode`, `SimulatedScreenReader`).
+- They also measure the ring of the keyboard in the pixels of all four
+  screens and all four color variants (`KeyboardFocusTest`).
 - Screenshots of the simulated device (Robolectric) at 100 %, 200 % and
   290 %, in dark mode and in high contrast were looked at.
-- 21 planted bugs, one after the other: the tests noticed all of them.
+- 32 planted bugs, one after the other: the tests noticed all of them.
+- The release bundle was built and opened: it is not split by language, and
+  the German texts of the libraries are in its base part (D-52).
+
+Android — the development app on a virtual device with Android 17, whose
+language is English, by finger, by keyboard and with a small screen reader
+that was written for this check. It uses the same interface as TalkBack, but
+it is not TalkBack:
+
+- First start: going back between the steps, „Extra groß“, both refusals of
+  the permission, the way to the system settings.
+- „Extra groß“ at 200 % text of the device: settings, news list and article,
+  the article also sideways.
+- News from the real feed: opening, going back to the same place, refreshing
+  with and without a connection, starting without a connection.
+- Settings: mail without a mail app, phone, website, contrast of the device
+  switched on and off while the app is open.
+- The window reports German as its language on the English device. The
+  screen reader received the names of the screens, headings, roles and
+  states, and the messages about refreshing, about the refused permission
+  and about the missing mail app.
+- With keys only: every element of the first step, the news, an article and
+  the settings can be reached, and the page keys lead to the end of an
+  article. The ring is visible in all 29 pictures that were taken.
+- The buttons of the system: 18.7:1 in dark mode and 21:1 in dark high
+  contrast (3.6:1 before).
+- The app did not crash.
 
 iOS — without a Mac, with Swift 6.4.3 on Linux. SwiftUI, UIKit and XCTest do
 not exist there, so hand-written stand-ins took their place:
@@ -73,8 +104,9 @@ not exist there, so hand-written stand-ins took their place:
   checked for correct types; `OnboardingColorSchemeUITests` was only read.
 - Compiling with Xcode, the iPhone simulator, and any real device.
 - TalkBack, VoiceOver, Switch Access and Voice Access themselves.
-- The CI: GitHub has not started any job since 21.12.2026 because of the
-  payment settings of the account.
+- The iOS app with a keyboard.
+- The CI: on 21.12.2026, GitHub refused to start the last jobs because of
+  the payment settings of the account. Nobody has started one since.
 
 ## Multi-perspective review
 
@@ -86,6 +118,8 @@ Befunde:
   - [—] Mit sehr großer Schrift sind alle Fragen der Einrichtung lesbar und
     alle Knöpfe erreichbar. Die gewählte Schriftgröße bleibt im Bild.
   - [—] Es ist immer zu sehen und zu hören, ob die Nachrichten neu sind.
+  - [—] Behoben: Mit einer Tastatur war kaum zu sehen, welches Element sie
+    gerade erreicht hat. Jetzt umgibt es ein kräftiger Ring (D-54).
   - [Major] Niemand hat die Apps bisher mit einem Bildschirmleser auf einem
     echten Gerät bedient. Vorschlag: vor dem Zusammenführen ausprobieren,
     Liste am Ende dieses Berichts.
@@ -101,6 +135,9 @@ Befunde:
     und 1.4.10 große Schrift und Umbruch, 2.1.1 Aktualisieren ohne Geste,
     2.5.7 Alternative zum Ziehen, 3.1.1 Sprache (Android), 4.1.2 Name,
     Rolle, Wert (Android), 4.1.3 Statusmeldungen.
+  - [—] Tastatur auf Android, vorher verletzt und jetzt erfüllt: 2.4.7 und
+    1.4.11 sichtbarer Fokus (1,2:1 → mindestens 5,7:1 auf jedem Untergrund),
+    2.1.1 lange Artikel ohne Link lesen.
   - [—] Auswahl: Radio-Buttons einer Gruppe (Android), Merkmal „ausgewählt“
     (iOS). Das Symbol ändert zusätzlich seine Form.
   - [—] Android meldet Änderungen über Live-Regionen statt über
@@ -114,28 +151,36 @@ Befunde:
   - [Minor] Solange ein Artikel offen ist, kann TalkBack den bereits
     gewählten Reiter „Nachrichten“ nicht drücken. Der Pfeil „Zurück“ und die
     Zurück-Geste führen zur Liste.
+  - [Minor] Das Startbild ist auf beiden Plattformen immer weiß, auch im
+    Dunkelmodus. Das kann kurz blenden. Es ist älter und braucht ein Logo
+    für dunkle Flächen, also eine Entscheidung.
 Ergebnis: bestanden mit Bedenken
 
 Rolle: Anforderungsingenieur:in
 Befunde:
   - [—] Jede Änderung gehört zu FR-02 bis FR-05 oder FR-07 und zu einer
-    Entscheidung (D-44, D-46 bis D-53). FR-02, FR-04 und FR-05 beschreiben
-    das neue Verhalten.
+    Entscheidung (D-44, D-46 bis D-55). FR-02, FR-04, FR-05 und FR-07
+    beschreiben das neue Verhalten.
   - [—] AC-02b, AC-04 und AC-05 haben jetzt Tests mit sehr großer Schrift
     und aus der Sicht eines Bildschirmlesers.
   - [Minor] §4.1 und D-28 nennen für `brandMagenta` auf Weiß 4,1:1. Richtig
-    sind 4,5:1; 4,1:1 ist der Wert auf `surfaceDark`. Die Regeln dazu
-    bleiben richtig. Der Fehler ist älter und hier nur vermerkt.
+    sind 4,5:1; 4,1:1 ist der Wert auf `surfaceDark`. Auch zwei andere Werte
+    in §4.1 sind ungenau: `surfaceDark` mit Weiß hat 18,7:1 statt 17:1,
+    `brandYellow` auf `surfaceDark` 14,5:1 statt 14,6:1. Die Regeln dazu
+    bleiben richtig. Die Fehler sind älter und hier nur vermerkt.
 Ergebnis: bestanden
 
 Rolle: Qualitätsingenieur:in
 Befunde:
-  - [Major] Die UI-Tests der iOS-App sind noch nie gelaufen. Vorschlag: erst
-    zusammenführen, wenn die CI wieder startet und grün ist.
+  - [Major] Die UI-Tests der iOS-App sind mit diesem Stand noch nie gelaufen.
+    Vorschlag: erst zusammenführen, wenn die CI wieder startet und grün ist.
   - [—] Behoben: Ein Test konnte bei einem Fehler endlos warten statt
     fehlzuschlagen. `LoadGate` meldet das jetzt nach 10 Sekunden.
   - [—] Behoben: Es fehlte ein Test dafür, dass eine veraltete Antwort des
     Systems die Entscheidung im Dialog nicht überschreibt.
+  - [—] Behoben: Auf dem virtuellen Gerät fehlte der Ring um einen Titel beim
+    allerersten Tastendruck. Die Tests hatten vorher auf Tastatur
+    umgestellt und konnten das nicht sehen. Jetzt prüfen sie diesen Ablauf.
   - [—] Behoben: Die UI-Tests blätterten mit Schwung und konnten am
     gesuchten Element vorbeirollen. Sie ziehen jetzt langsam.
   - [Minor] Einzelne Tests mit `UserDefaults` schlagen auf Linux selten
@@ -178,12 +223,14 @@ Ergebnis: bestanden
 
 Rolle: Site-Reliability-Engineer
 Befunde:
-  - [Major] Seit dem 21.12.2026 startet GitHub keine Prüfung mehr: Zahlungen
-    sind fehlgeschlagen oder das Ausgabenlimit ist erreicht. Bis das gelöst
-    ist, prüft kein Push und kein Pull Request etwas. Das kann nur ein
-    Mensch mit Zugang zum Konto lösen.
+  - [Major] Am 21.12.2026 hat GitHub die letzten Prüfungen nicht gestartet:
+    Zahlungen sind fehlgeschlagen oder das Ausgabenlimit ist erreicht.
+    Seitdem hat niemand eine gestartet. Bis das gelöst ist, prüft kein Push
+    und kein Pull Request etwas. Das kann nur ein Mensch mit Zugang zum
+    Konto lösen.
   - [—] Die Abläufe in `.github/workflows/` sind unverändert. Das App-Bundle
-    enthält jetzt immer die deutschen Texte der Bibliotheken (D-52).
+    enthält jetzt immer die deutschen Texte der Bibliotheken (D-52), was im
+    gebauten Bundle nachgesehen wurde.
 Ergebnis: bestanden mit Bedenken
 
 Rolle: iOS-Spezialist:in
@@ -205,6 +252,8 @@ Befunde:
     erschienen an manchen Stellen die Lavendeltöne von Material (§2.2).
   - [—] Zurück-Geste über `BackHandler`, Kontrast über `UiModeManager` ab
     Android 14, Sprache über die Konfiguration des Fensters.
+  - [—] Den Ring zeichnen die Bausteine von Material selbst, über die dafür
+    vorgesehene Einstellung (`RippleThemeConfiguration`).
   - [Minor] Dem App-Symbol fehlt weiterhin die einfarbige Ebene für
     Themen-Symbole. Das ist älter und keine Barriere.
 Ergebnis: bestanden
@@ -223,6 +272,8 @@ Befunde:
     dort wie auf iOS: „Benachrichtigungen sind nicht erlaubt.“
   - [—] Behoben: Beim zweiten Druck auf „Aktualisieren“ rollte auf iOS die
     Meldung aus dem Bild.
+  - [—] Der Ring sieht aus wie im Designsystem des Vereins beschlossen.
+    Menschen, die mit dem Finger bedienen, sehen ihn nicht.
   - [Minor] In den iOS-Einstellungen ist jede Option jetzt eine eigene Zeile
     mit Trennlinie. Das ist sichtbar anders und auf einem Gerät anzusehen.
 Ergebnis: bestanden
@@ -260,5 +311,7 @@ Zugänglichkeits-Spezialist:in Bedenken haben. Davor ist zu tun:
      zu sehen?
    - in den Einstellungen eine Schriftgröße wählen: Bleibt sie im Bild, und
      sagt VoiceOver „ausgewählt“ nur einmal?
+   - ohne VoiceOver, mit einer Tastatur: Ist immer zu sehen, wo man ist, und
+     lässt sich ein langer Artikel bis zum Ende lesen?
 
 Danach sind die Ergebnisse hier einzutragen.

@@ -196,6 +196,8 @@ forbidden (§2.4).
   dark mode, Reduce Motion, monochrome.
 - No information is conveyed by color alone; every visual state has a
   non-color cue (label, icon, shape).
+- Every screen can be used with a keyboard alone, and a ring shows which
+  element the keyboard has reached (D-54).
 - AC-07: a dedicated accessibility test suite exists on both platforms and is
   part of CI (see §9).
 
@@ -217,7 +219,7 @@ palette. Introducing a color requires a human decision in §15.
 | `brandBlueBright` | `#4E9BD4` | derived (lightened for dark surfaces) | 6.2:1 on `surfaceDark` |
 | `brandBlueDeep` | `#14528A` | derived (darkened for high-contrast light) | 8.1:1 on white |
 | `brandMagentaBright` | `#FF5CA8` | derived (lightened for dark surfaces) | 7.3:1 on black, 6.5:1 on `surfaceDark` — words, symbols and links on dark surfaces (D-49) |
-| `brandYellow` | `#FFE400` | logo | decorative only; on dark surfaces 14.6:1 (highlights); never body text on light |
+| `brandYellow` | `#FFE400` | logo | decorative, and one line of the focus ring (D-54); on dark surfaces 14.6:1 (highlights); never body text on light |
 | `surfaceDark` | `#151210` | logo near-black | dark-mode surface; white on it 17:1 |
 | `surfaceLight` | `#FFFFFF` | — | light-mode surface |
 | `surfaceVariantLight` | `#F7F3F6` | derived tint | subtle cards/lists on light |
@@ -332,7 +334,7 @@ folder `DigitaleBarrierefreiheit/`):
 core/                    line breaks in addresses; German as the language of the
                          window (Android)
 core/theming/            BrandColorPalette, contrast calculation, theme variants,
-                         typography mapping
+                         typography mapping, focus ring (Android)
 domain/model/            AppearanceSettings, ColorSchemeMode, TextSizeLevel,
                          VisualStyle, NewsArticle, NewsContent,
                          NotificationPermissionState, NotificationConsentState,
@@ -348,7 +350,8 @@ data/rss/                RssNewsRepository, RssNewsContentParser (Release 1
 data/notifications/      platform permission implementations
 presentation/app/        AppNavigationState, AppDependencies, root screen
 presentation/components/ shared building blocks: option rows, buttons, links that
-                         say when they fail, status messages, screen frame (Android)
+                         say when they fail, status messages, screen frame and
+                         stops for the keyboard (Android)
 presentation/splash/     splash screen (FR-01)
 presentation/onboarding/ appearance steps (FR-02) + notification consent (FR-03)
 presentation/news/       list + detail (FR-04)
@@ -728,6 +731,8 @@ dbf-app/
 | D-51 | 2026-12-23 | The mail address and the phone number in the settings can be pressed: they open a new mail to the association or start a call. When a device has no app for an address, every link that leaves the app says so next to itself and names the address. The number is written with a hyphen before the extension (0911 477 94 24-0) | accessibility work approved on 23.12.2026: people had to remember or copy the address by hand, and a link that silently does nothing leaves them alone. An en dash between numbers means „bis" in German. The app itself still sends nothing, so §10 stays true |
 | D-52 | 2026-12-23 | German is the language of the Android window on every device; a device that uses the German of Austria or Switzerland keeps it. The app bundle is not split by language | accessibility work approved on 23.12.2026: screen readers take the voice from the language of the window, so a device set to English read the German texts with an English voice. With a split, Google Play would leave out the German texts of the libraries on such a device |
 | D-53 | 2026-12-23 | On Android 14 and later, the app uses the high-contrast variant as soon as the contrast of the device is above the standard, also when the setting changes while the app is open | accessibility work approved on 23.12.2026: §4.2 and §7.7 require it, iOS already did it, and Android ignored the setting |
+| D-54 | 2026-12-23 | On Android, a ring of two lines surrounds the element that the keyboard has reached: a dark line with a yellow one around it, in the dark variants a yellow line with a dark one around it. This is the look that the association has decided for its design system, in colors of the palette of this app. The keyboard also stops at the title of each onboarding step and at the text of an article, from where the page keys scroll. Elements without a shape of their own reach a little into the margins, so the ring does not cover letters. iOS draws a ring of its own | accessibility work approved on 23.12.2026: the tint of Material only differs by 1.2:1 from the background, so people who use a keyboard could not see where they were (WCAG 2.2, 2.4.7 and 1.4.11), and a long article without a link could not be read to its end without a finger (2.1.1). Both only became visible on a virtual device |
+| D-55 | 2026-12-23 | On Android, the window takes the color of the screen. Since Android 15, the system ignores the color that an app sets for the bar with its three buttons and lays a veil in the color of the window behind them | accessibility work approved on 23.12.2026: with „Dunkel“, a light grey strip stayed below the dark screen. It can dazzle people who are sensitive to light, and the buttons of the system only had 3.6:1. These buttons are the way for people who find gestures hard |
 
 <!-- END OF AGENTS.md -->
 

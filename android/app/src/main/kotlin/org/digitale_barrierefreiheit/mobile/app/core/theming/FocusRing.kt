@@ -55,7 +55,7 @@ private val focusRingOnDark = RippleConfiguration.Focus.InsetRing(
  * Picks the colors of the focus ring for light or dark.
  *
  * One of its two lines stands out on every background of the app, also on
- * filled buttons, because the lines themselves differ by 14.6:1.
+ * filled buttons, because the lines themselves differ by 14.5:1.
  */
 internal fun resolveFocusRing(darkTheme: Boolean): RippleConfiguration.Focus.InsetRing =
     if (darkTheme) focusRingOnDark else focusRingOnLight
