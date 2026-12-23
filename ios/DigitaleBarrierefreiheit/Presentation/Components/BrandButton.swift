@@ -1,3 +1,4 @@
+import DbfUI
 import SwiftUI
 
 /// A filled button for the main action of a screen (AGENTS.md §4.4).
@@ -27,13 +28,14 @@ struct BrandButton: View {
     /// What happens when the person presses the button.
     let action: @MainActor () -> Void
 
-    /// The resolved theme tokens (AGENTS.md §4.1, §4.2).
-    @Environment(\.brandTheme) private var brandTheme
+    /// Everything that decides which color a role of the design system has.
+    @Environment(\.self) private var surroundings
 
     var body: some View {
         Button(action: action) {
             Text(titleKey)
-                .foregroundStyle(brandTheme.onPrimary.asColor)
+                .dbfTextStyle(.button)
+                .foregroundStyle(.dbf(.onAction))
                 .multilineTextAlignment(.center)
                 .frame(
                     minWidth: Self.minimumWidth,
@@ -43,6 +45,6 @@ struct BrandButton: View {
         }
         .buttonStyle(.borderedProminent)
         .buttonBorderShape(.roundedRectangle(radius: Self.cornerRadius))
-        .tint(brandTheme.primary.asColor)
+        .tint(DbfColorRole.action.resolve(in: surroundings))
     }
 }

@@ -1,3 +1,4 @@
+import DbfUI
 import SwiftUI
 
 /// The news detail screen (FR-04, D-21).
@@ -17,25 +18,21 @@ public struct NewsDetailView: View {
         self.newsArticle = newsArticle
     }
 
-    /// The resolved theme tokens (AGENTS.md §4.1, §4.2).
-    @Environment(\.brandTheme) private var brandTheme
-
     public var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 16) {
                 Text(newsArticle.title)
-                    .font(.title2)
-                    .accessibilityAddTraits(.isHeader)
+                    .heading(.heading2)
                 Text(germanDate)
-                    .font(.subheadline)
-                    .foregroundStyle(brandTheme.secondary.asColor)
+                    .dbfTextStyle(.small)
+                    .foregroundStyle(.dbf(.textMuted))
                 Text(newsArticle.body)
-                    .font(.body)
                 originalContent
             }
             .padding(16)
             .frame(maxWidth: .infinity, alignment: .leading)
         }
+        .screenSurface()
         .navigationTitle("news_detail_title")
     }
 
@@ -60,11 +57,8 @@ public struct NewsDetailView: View {
                     String(format: String(localized: "news_detail_open_original"), hostOf(originalUrl))
                 )
             }
-            .font(.body)
         } else {
             Text("news_detail_no_link")
-                .font(.body)
-                .foregroundStyle(brandTheme.onSurface.asColor)
         }
     }
 

@@ -1,3 +1,4 @@
+import DbfUI
 import SwiftUI
 
 /// One pair of a label and its value in the app-info block (FR-05).
@@ -10,9 +11,6 @@ struct InfoRow: View {
 
     /// The value, already localized.
     let value: String
-
-    /// The resolved theme tokens (AGENTS.md §4.1, §4.2).
-    @Environment(\.brandTheme) private var brandTheme
 
     var body: some View {
         ViewThatFits(in: .horizontal) {
@@ -33,6 +31,6 @@ struct InfoRow: View {
     /// The label in the color of secondary text.
     private var label: some View {
         Text(labelKey)
-            .foregroundStyle(brandTheme.onSurfaceVariant.asColor)
+            .foregroundStyle(.dbf(.textMuted))
     }
 }

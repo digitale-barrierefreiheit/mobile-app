@@ -1,3 +1,4 @@
+import DbfUI
 import SwiftUI
 
 /// The words of a link to a website, followed by the arrow that stands for
@@ -8,9 +9,6 @@ import SwiftUI
 struct OutboundLinkLabel: View {
     /// Where the link leads, already localized.
     private let title: String
-
-    /// The resolved theme tokens (AGENTS.md §4.1, §4.2).
-    @Environment(\.brandTheme) private var brandTheme
 
     /// The text size of the app.
     @Environment(\.dynamicTypeSize) private var textSize
@@ -31,6 +29,6 @@ struct OutboundLinkLabel: View {
                     .accessibilityHidden(true)
             }
         }
-        .foregroundStyle(brandTheme.accent.asColor)
+        .foregroundStyle(.dbf(.link))
     }
 }

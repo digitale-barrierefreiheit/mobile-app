@@ -1,3 +1,4 @@
+import DbfUI
 import SwiftUI
 
 /// A mail address or phone number that the person can press instead of
@@ -22,17 +23,14 @@ struct ContactRow: View {
     /// localized.
     let failureMessage: String
 
-    /// The resolved theme tokens (AGENTS.md §4.1, §4.2).
-    @Environment(\.brandTheme) private var brandTheme
-
     var body: some View {
         ExternalAddressLink(address: address, hintKey: hintKey, failureMessage: failureMessage) {
             VStack(alignment: .leading, spacing: 4) {
                 Text(labelKey)
-                    .foregroundStyle(brandTheme.onSurfaceVariant.asColor)
+                    .foregroundStyle(.dbf(.textMuted))
                 AddressText(value)
                     .underline()
-                    .foregroundStyle(brandTheme.accent.asColor)
+                    .foregroundStyle(.dbf(.link))
             }
         }
     }

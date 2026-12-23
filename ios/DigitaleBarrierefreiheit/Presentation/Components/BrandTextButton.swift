@@ -1,3 +1,4 @@
+import DbfUI
 import SwiftUI
 
 /// A button without a background for actions beside the main one, such as
@@ -12,6 +13,8 @@ struct BrandTextButton: View {
     var body: some View {
         Button(action: action) {
             Text(titleKey)
+                .dbfTextStyle(.button)
+                .foregroundStyle(.dbf(.link))
                 .frame(minHeight: TapTarget.minimumHeight)
                 .contentShape(Rectangle())
         }

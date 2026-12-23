@@ -6,11 +6,10 @@ final class AccessibilityAuditUITests: XCTestCase {
     /// What the system checks: the names, roles and sizes of the controls,
     /// and whether there is text that VoiceOver does not reach.
     ///
-    /// `BrandPaletteContrastSpecification` calculates the contrasts from
-    /// the color values, which is more exact than measuring them on the
-    /// screen. `LargeTextUITests` covers very large text, because the
-    /// system looks at it while the words are still moving to their new
-    /// lines.
+    /// `ScreenContrastTests` calculates the contrasts from the color
+    /// values, which is more exact than measuring them on the screen.
+    /// `LargeTextUITests` covers very large text, because the system looks
+    /// at it while the words are still moving to their new lines.
     private let checks: XCUIAccessibilityAuditType = [
         .elementDetection, .hitRegion, .sufficientElementDescription, .trait
     ]

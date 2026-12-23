@@ -116,9 +116,7 @@ public struct OnboardingView: View {
     /// The title of the onboarding.
     private var title: some View {
         Text("onboarding_title")
-            .font(.title2)
-            .fontWeight(.bold)
-            .accessibilityAddTraits(.isHeader)
+            .heading(.heading4)
     }
 
     /// Ends the workflow with the current values (D-08).

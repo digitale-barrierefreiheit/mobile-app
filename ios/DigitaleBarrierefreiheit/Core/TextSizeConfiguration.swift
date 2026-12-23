@@ -30,7 +30,9 @@ public enum TextSizeConfiguration {
     }
 
     /// How many steps larger the text is than the device asks for.
-    private static func steps(for textSizeLevel: TextSizeLevel) -> Int {
+    ///
+    /// - Parameter textSizeLevel: What the person has chosen in the app.
+    public static func steps(for textSizeLevel: TextSizeLevel) -> Int {
         switch textSizeLevel {
         case .small:
             return -1

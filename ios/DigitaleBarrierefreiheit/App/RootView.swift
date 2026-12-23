@@ -4,10 +4,10 @@ import UserNotifications
 /// The root view composed by the app (AGENTS.md §5.1).
 ///
 /// Renders the navigation state machine: splash, onboarding or main
-/// (FR-01…FR-05). It owns the view models and applies the Corporate
-/// Identity theme, so the resolved appearance settings are the single
-/// source of truth for every screen (AGENTS.md §4.2). During
-/// onboarding the in-memory draft is themed, so the whole UI reacts
+/// (FR-01…FR-05). It owns the view models and shows everything in the
+/// look of the design system, so the appearance settings are the single
+/// source of truth for every screen (AGENTS.md §4.2). During the
+/// onboarding the draft decides about the look, so the whole UI reacts
 /// directly to every selection (FR-02, D-22).
 @MainActor
 struct RootView: View {
@@ -57,10 +57,10 @@ struct RootView: View {
         Group {
             phaseContent
         }
-        .brandTheme(effectiveAppearanceSettings)
+        .appearanceTheme(effectiveAppearanceSettings)
     }
 
-    /// The settings the theme follows: the onboarding draft while the
+    /// The settings the look follows: the onboarding draft while the
     /// workflow is on screen, otherwise the persisted settings
     /// (FR-02, FR-05, D-22).
     private var effectiveAppearanceSettings: AppearanceSettings {

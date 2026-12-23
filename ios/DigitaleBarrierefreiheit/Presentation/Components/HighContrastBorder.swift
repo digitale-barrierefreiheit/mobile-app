@@ -1,30 +1,27 @@
+import DbfUI
 import SwiftUI
 
-/// The visible border around the rows of the high-contrast variant, so
-/// that nobody needs shadows or colors to tell them apart (AGENTS.md §4.2,
-/// §7.5).
+/// The border around rows for people who want more contrast, so that nobody
+/// needs spaces or colors to tell the rows apart (AGENTS.md §4.2, §7.5).
 private struct HighContrastBorder: ViewModifier {
-    /// The width of the border (AGENTS.md §4.2).
-    private static let width: CGFloat = 2
+    /// Whether the person has asked for more contrast.
+    @Environment(\.hasMoreContrast) private var hasMoreContrast
 
-    /// The resolved theme tokens (AGENTS.md §4.1, §4.2).
-    @Environment(\.brandTheme) private var brandTheme
-
-    /// The content with the border, or without it in the normal variants.
+    /// The content with the border, or without it in the usual look.
     func body(content: Content) -> some View {
         content.overlay {
-            if brandTheme.isHighContrast {
+            if hasMoreContrast {
                 Rectangle()
-                    .strokeBorder(brandTheme.onSurface.asColor, lineWidth: Self.width)
+                    .strokeBorder(.dbf(.borderControl), lineWidth: DbfTokens.Sizes.borderControl)
             }
         }
     }
 }
 
-/// The border of the high-contrast variant (AGENTS.md §4.2).
+/// The border for people who want more contrast (AGENTS.md §4.2).
 extension View {
-    /// Draws the border of the high-contrast variant inside the edges of
-    /// this view.
+    /// Draws a border inside the edges of this view for people who have
+    /// asked for more contrast.
     func highContrastBorder() -> some View {
         modifier(HighContrastBorder())
     }

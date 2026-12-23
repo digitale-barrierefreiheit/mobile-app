@@ -53,6 +53,7 @@ public struct NewsListView: View {
                     }
                 }
         }
+        .screenSurface()
         .navigationTitle("news_list_title")
     }
 
@@ -104,24 +105,27 @@ public struct NewsListView: View {
     /// The list of loaded feed items below the message about them (FR-04).
     private var articleList: some View {
         List {
-            if textSize.isAccessibilitySize {
-                Section {
-                    BrandTextButton(titleKey: "news_list_refresh", action: refresh)
+            Group {
+                if textSize.isAccessibilitySize {
+                    Section {
+                        BrandTextButton(titleKey: "news_list_refresh", action: refresh)
+                    }
                 }
-            }
-            if newsListViewModel.status.message != nil {
-                Section {
-                    statusMessage
-                        .id(Self.statusMessageRow)
+                if newsListViewModel.status.message != nil {
+                    Section {
+                        statusMessage
+                            .id(Self.statusMessageRow)
+                    }
                 }
-            }
-            Section {
-                ForEach(newsListViewModel.articles) { article in
-                    NewsListRow(newsArticle: article) {
-                        navigationState.openNewsArticle(article)
+                Section {
+                    ForEach(newsListViewModel.articles) { article in
+                        NewsListRow(newsArticle: article) {
+                            navigationState.openNewsArticle(article)
+                        }
                     }
                 }
             }
+            .raisedRows()
         }
         .refreshable {
             await newsListViewModel.refreshNewsArticles()

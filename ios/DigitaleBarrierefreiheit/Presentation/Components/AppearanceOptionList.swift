@@ -1,3 +1,4 @@
+import DbfUI
 import SwiftUI
 
 /// The rows of mutually exclusive appearance options (FR-02, FR-05).
@@ -67,9 +68,6 @@ private struct AppearanceOptionRow<Option: Hashable>: View {
     /// Reports the selection to the caller.
     let onSelect: @MainActor () -> Void
 
-    /// The resolved theme tokens (AGENTS.md §4.1, §4.2).
-    @Environment(\.brandTheme) private var brandTheme
-
     /// The text size of the app.
     @Environment(\.dynamicTypeSize) private var textSize
 
@@ -105,7 +103,7 @@ private struct AppearanceOptionRow<Option: Hashable>: View {
     private var selectionSymbol: some View {
         Image(systemName: isSelected ? "checkmark.circle.fill" : "circle")
             .imageScale(.large)
-            .foregroundStyle(brandTheme.onSurface.asColor)
+            .foregroundStyle(.dbf(.text))
             .accessibilityHidden(true)
     }
 
@@ -115,8 +113,7 @@ private struct AppearanceOptionRow<Option: Hashable>: View {
             Text(LocalizedStringKey(option.titleKey))
             if let descriptionKey = option.descriptionKey {
                 Text(LocalizedStringKey(descriptionKey))
-                    .font(.subheadline)
-                    .foregroundStyle(brandTheme.onSurfaceVariant.asColor)
+                    .foregroundStyle(.dbf(.textMuted))
             }
         }
     }

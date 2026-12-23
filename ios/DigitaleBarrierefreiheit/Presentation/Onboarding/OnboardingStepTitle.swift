@@ -1,3 +1,4 @@
+import DbfUI
 import SwiftUI
 
 /// The localized step title with the step counter, which VoiceOver reads as
@@ -6,16 +7,13 @@ struct OnboardingStepTitle: View {
     /// The step currently on screen.
     let step: OnboardingStep
 
-    /// The resolved theme tokens (AGENTS.md §4.1, §4.2).
-    @Environment(\.brandTheme) private var brandTheme
-
     var body: some View {
         VStack(alignment: .leading, spacing: 4) {
             Text(stepIndicator)
-                .font(.subheadline)
-                .foregroundStyle(brandTheme.onSurfaceVariant.asColor)
+                .dbfTextStyle(.small)
+                .foregroundStyle(.dbf(.textMuted))
             Text(step.titleKey)
-                .font(.title)
+                .heading(.heading3)
         }
         .accessibilityElement(children: .combine)
         .accessibilityAddTraits(.isHeader)

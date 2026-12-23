@@ -20,7 +20,6 @@ struct StatusMessage: View {
                     .accessibilityHidden(true)
             }
             AddressText(message)
-                .font(.body)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
         .accessibilityElement(children: .combine)

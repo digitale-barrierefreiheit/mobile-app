@@ -1,3 +1,4 @@
+import DbfUI
 import SwiftUI
 
 /// One row of the news list, which opens its article (FR-04, D-21).
@@ -5,8 +6,8 @@ import SwiftUI
 /// VoiceOver reads the title, the date and the teaser as one element that
 /// keeps the action of the row (AC-04).
 struct NewsListRow: View {
-    /// The space between the text and the border of the high-contrast
-    /// variant.
+    /// The space between the text and the border that people with more
+    /// contrast see.
     private static let paddingInsideBorder: CGFloat = 12
 
     /// The article to show.
@@ -15,21 +16,20 @@ struct NewsListRow: View {
     /// Opens the detail of the article.
     let onOpen: @MainActor () -> Void
 
-    /// The resolved theme tokens (AGENTS.md §4.1, §4.2).
-    @Environment(\.brandTheme) private var brandTheme
+    /// Whether the person has asked for more contrast.
+    @Environment(\.hasMoreContrast) private var hasMoreContrast
 
     var body: some View {
         Button(action: onOpen) {
             VStack(alignment: .leading, spacing: 4) {
                 Text(newsArticle.title)
-                    .font(.headline)
+                    .dbfTextStyle(.label)
                 Text(NewsDateFormatter.format(newsArticle.publishedAt))
-                    .font(.subheadline)
-                    .foregroundStyle(brandTheme.secondary.asColor)
+                    .dbfTextStyle(.small)
+                    .foregroundStyle(.dbf(.textMuted))
                 Text(NewsTeaserText.teaser(for: newsArticle.body))
-                    .font(.body)
             }
-            .padding(brandTheme.isHighContrast ? Self.paddingInsideBorder : 0)
+            .padding(hasMoreContrast ? Self.paddingInsideBorder : 0)
             .frame(maxWidth: .infinity, alignment: .leading)
             .highContrastBorder()
             .contentShape(Rectangle())

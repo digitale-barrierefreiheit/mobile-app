@@ -10,9 +10,6 @@ public struct AppearanceSettingsView: View {
     /// The settings logic of this screen.
     public let settingsViewModel: SettingsViewModel
 
-    /// The resolved theme tokens (AGENTS.md §4.1, §4.2).
-    @Environment(\.brandTheme) private var brandTheme
-
     /// Creates the settings screen.
     ///
     /// - Parameter settingsViewModel: The settings logic.
@@ -23,30 +20,19 @@ public struct AppearanceSettingsView: View {
     public var body: some View {
         ScrollViewReader { scrollProxy in
             Form {
-                appearanceSection
-                appInfoSection
-                outboundLinksSection
+                Group {
+                    appearanceSection
+                    appInfoSection
+                    outboundLinksSection
+                }
+                .raisedRows()
             }
-            .scrollContentBackground(.hidden)
-            .background(rowSurface)
-            .listRowBackground(rowBackground)
             .onChange(of: settingsViewModel.appearanceSettings.textSizeLevel) { _, textSizeLevel in
                 keepInView(textSizeLevel, with: scrollProxy)
             }
         }
+        .screenSurface()
         .navigationTitle("settings_title")
-    }
-
-    /// The screen background: the brand surface, not the system group
-    /// background (AGENTS.md §2.2).
-    private var rowSurface: Color {
-        brandTheme.surface.asColor
-    }
-
-    /// The row background: the subtle brand surface, flat in the
-    /// high-contrast variant (AGENTS.md §4.2).
-    private var rowBackground: Color {
-        brandTheme.surfaceVariant.asColor
     }
 
     /// Scrolls the chosen text size back into view, because the rows above
@@ -64,7 +50,7 @@ public struct AppearanceSettingsView: View {
     /// The appearance section with the three settings from FR-02 (FR-05).
     private var appearanceSection: some View {
         Section {
-            SectionHeading("settings_appearance")
+            Text("settings_appearance").heading(.heading3)
             colorSchemeGroup
             textSizeGroup
             visualStyleGroup
@@ -74,7 +60,7 @@ public struct AppearanceSettingsView: View {
     /// The color scheme option group (FR-05).
     private var colorSchemeGroup: some View {
         Group {
-            SectionHeading("settings_color_scheme")
+            Text("settings_color_scheme").heading(.label)
             AppearanceOptionList(
                 options: AppearanceOptionCatalog.colorSchemes,
                 selection: settingsViewModel.appearanceSettings.colorSchemeMode,
@@ -86,7 +72,7 @@ public struct AppearanceSettingsView: View {
     /// The text size option group (FR-05).
     private var textSizeGroup: some View {
         Group {
-            SectionHeading("settings_text_size")
+            Text("settings_text_size").heading(.label)
             AppearanceOptionList(
                 options: AppearanceOptionCatalog.textSizes,
                 selection: settingsViewModel.appearanceSettings.textSizeLevel,
@@ -98,7 +84,7 @@ public struct AppearanceSettingsView: View {
     /// The visual style option group (FR-05).
     private var visualStyleGroup: some View {
         Group {
-            SectionHeading("settings_visual_style")
+            Text("settings_visual_style").heading(.label)
             AppearanceOptionList(
                 options: AppearanceOptionCatalog.visualStyles,
                 selection: settingsViewModel.appearanceSettings.visualStyle,
@@ -110,7 +96,7 @@ public struct AppearanceSettingsView: View {
     /// The app-info block: app name, version, association contact (FR-05).
     private var appInfoSection: some View {
         Section {
-            SectionHeading("settings_app_info")
+            Text("settings_app_info").heading(.heading3)
             InfoRow(labelKey: "settings_app_name_label", value: String(localized: "app_name"))
             InfoRow(labelKey: "settings_version", value: appVersionString)
             InfoRow(
@@ -152,7 +138,7 @@ public struct AppearanceSettingsView: View {
     /// The outbound links to the association website (FR-05).
     private var outboundLinksSection: some View {
         Section {
-            SectionHeading("settings_links")
+            Text("settings_links").heading(.heading3)
             outboundLink(
                 titleKey: "settings_link_association",
                 destinationKey: "settings_link_association_destination",
@@ -195,24 +181,5 @@ public struct AppearanceSettingsView: View {
     /// The marketing version of the app from the bundle metadata (FR-05).
     private var appVersionString: String {
         Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? "1.0.0"
-    }
-}
-
-/// A section heading of the settings screen (FR-05).
-private struct SectionHeading: View {
-    /// The localized heading.
-    let titleKey: LocalizedStringKey
-
-    /// Creates the heading.
-    ///
-    /// - Parameter titleKey: The localized heading.
-    init(_ titleKey: LocalizedStringKey) {
-        self.titleKey = titleKey
-    }
-
-    var body: some View {
-        Text(titleKey)
-            .font(.headline)
-            .accessibilityAddTraits(.isHeader)
     }
 }

@@ -1,3 +1,4 @@
+import DbfUI
 import SwiftUI
 
 /// Splash screen shown while the app initializes (FR-01).
@@ -12,9 +13,6 @@ public struct SplashView: View {
 
     /// Switches the app to the next screen (onboarding or main, AC-02).
     public let onReady: () -> Void
-
-    /// The resolved theme tokens (AGENTS.md §4.1, §4.2).
-    @Environment(\.brandTheme) private var brandTheme
 
     /// Creates the splash screen.
     ///
@@ -34,11 +32,9 @@ public struct SplashView: View {
                 .frame(width: 120, height: 120)
                 .accessibilityHidden(true)
             Text("app_name")
-                .font(.largeTitle)
-                .accessibilityAddTraits(.isHeader)
+                .heading(.heading2)
             Text("splash_loading")
-                .font(.body)
-                .foregroundStyle(brandTheme.onSurfaceVariant.asColor)
+                .foregroundStyle(.dbf(.textMuted))
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
         .accessibilityElement(children: .ignore)
