@@ -7,9 +7,10 @@ sizes and, on Android, the ring for the keyboard from the association's own
 libraries. The layout of the screens stays as it is. The screens follow one
 by one in later branches.
 
-**Not ready to merge yet.** Nobody has built the iOS app with Xcode in this
-state, and nobody has tried out either app with a screen reader on a real
-device. The branch below this one has to be merged first. See „Ergebnis“ at
+**Not ready to merge yet.** All tests pass on GitHub, but nobody has tried out
+either app with a screen reader on a real device. Nobody has looked at the iOS
+app in this state yet, and it has not run on iOS 18, the oldest version that it
+supports. The branch below this one has to be merged first. See „Ergebnis“ at
 the end.
 
 ## Scope
@@ -20,7 +21,7 @@ the end.
 | Minimum version (D-57) | Android 8 instead of Android 7 | iOS 18 instead of iOS 17; Xcode 26 or newer to build it |
 | Colors, light and dark, with and without more contrast (D-58) | `AppearanceTheme` | `AppearanceThemeModifier`, `ScreenSurface` |
 | The typeface Inter and the text sizes (D-59) | the text styles of the library, `GermanTypography` | the text styles of the library, `Text+Heading` |
-| Long words get a hyphen instead of being torn apart (D-59) | in every text, only words that are longer than their line | still missing |
+| Long words get a hyphen instead of being torn apart (D-59) | in every text, only words that are longer than their line | still missing; the library can do it for headings by now |
 | „du“ instead of „Sie“ (D-60) | `strings.xml` | `Localizable.xcstrings` |
 | Real numbers for the test coverage, and Compose's new test rule (D-61) | `android/app/build.gradle.kts`, `RootScreenTest` | did not exist |
 | Signing settings in a file (D-62) | did not exist | `ios/Configuration/Signing.xcconfig`, both workflows |
@@ -105,12 +106,36 @@ The app did not crash on either device. The check with 290 % on Android 17 used
 the final code. The other checks on the devices ran before the last change to
 the text sizes, which only concerns texts above 200 %.
 
-iOS — without a Mac, with Swift 6.4.3 on Linux. SwiftUI, UIKit and XCTest do
-not exist there, so hand-written stand-ins took their place. The colors,
-surfaces and text styles are the real ones of the library (`incl-ios`
+Both apps — the CI on GitHub, run 51428898130 of 23.12.2026 for the commit
+5d8dc85. Both jobs passed:
+
+- Android: the same command as above, with the same versions of the library
+  and of the design system.
+- iOS: compiled with Xcode 27.1 and `incl-ios` 35ce036, without a compiler
+  warning in the app.
+- 120 unit tests in 27 suites (118 in 22 before) and 29 UI tests (28 before)
+  on the simulator of the iPhone 17 with iOS 27, 0 failures, none skipped.
+- Three of the UI tests are the accessibility audit that comes with Xcode
+  (`AccessibilityAuditUITests`). It finds no barrier in the new look of the
+  onboarding, the news list, an article and the settings either.
+- The new UI test chooses „Hoher Kontrast“ and looks at pictures of the row
+  before and after that: the strong border appears at once
+  (`testHighContrastShowsBordersAroundTheRows`).
+
+The first run of this branch (51408530346, 69c4317) could not build the iOS
+app: a function for headings (`Text+Heading`) did not say that it belongs to
+the main thread. The stand-ins on Linux had hidden that; they now report the
+same error. In the second run (51416693023, 4796a40), all 28 UI tests and 119
+of the 120 unit tests passed. The last one read the contrast of a screen before
+the screen had taken it over from its window. It now waits for that, and fails
+if it never happens (`AppLook`).
+
+iOS — before that, without a Mac, with Swift 6.4.3 on Linux. SwiftUI, UIKit
+and XCTest do not exist there, so hand-written stand-ins took their place. The
+colors, surfaces and text styles are the real ones of the library (`incl-ios`
 ccb31f8); its typeface and its settings for the window are stand-ins as well:
 
-- The app and its tests compile. All 121 unit tests in 28 suites pass, and 36
+- The app and its tests compile. All 120 unit tests in 27 suites pass, and 37
   further checks of the screens that are not part of the repository.
 - The contrast of every pair of colors on the screens, in light and dark mode,
   with and without more contrast: words at least 7:1, symbols and lines at
@@ -128,8 +153,11 @@ ccb31f8); its typeface and its settings for the window are stand-ins as well:
 
 **Not verified:**
 
-- The iOS app of this branch with Xcode, on a simulator or on an iPhone. That
-  includes its 28 UI tests with the accessibility audit.
+- How the iOS app looks now. The tests operate it on the simulator, but nobody
+  has looked at its screens yet.
+- The iOS app on iOS 18 to 26. The Mac on GitHub that tests it only has iOS 27.
+  What the app does itself before iOS 26 (`readableTabBar`) has only run with
+  the stand-ins on Linux.
 - Signing the iOS app for TestFlight and for the App Store.
 - Any real device.
 - TalkBack, VoiceOver, Switch Access and Voice Access themselves.
@@ -151,7 +179,8 @@ Befunde:
     auf einem echten Gerät bedient. Vorschlag: vor dem Zusammenführen
     ausprobieren, Liste am Ende dieses Berichts.
   - [Minor] Auf dem iPhone brechen sehr lange Wörter in großer Schrift
-    weiterhin ohne Trennstrich um. Die Bibliothek arbeitet daran (D-59).
+    weiterhin ohne Trennstrich um. Die Bibliothek kann Überschriften
+    inzwischen trennen; die App übernimmt das im nächsten Schritt (D-59).
 Ergebnis: bestanden mit Bedenken
 
 Rolle: Zugänglichkeits-Spezialist:in
@@ -164,13 +193,18 @@ Befunde:
     ist, in einem blassen Grau mit 2,9:1 (1.4.3). Das war älter und fiel erst
     hier auf. Jetzt nimmt die App eine Farbe des Designsystems mit
     mindestens 7:1 (`readableTabBar`).
+  - [—] „Hoher Kontrast“ wirkt in der laufenden iOS-App sofort: Ein Test
+    wählt ihn in den Einstellungen und sucht danach auf einem Bild des
+    Bildschirms den kräftigen Rahmen um die Zeile.
+  - [—] Die Prüfung, die Apple in Xcode mitliefert, findet auch im neuen
+    Aussehen der iOS-App keine Barriere.
   - [—] 1.4.4 und 1.4.10: Bei 200 % und 290 % Schriftgröße passt auf Android
     alles in die Breite, hoch und quer.
   - [—] Rollen, Namen und Zustände sind unverändert. Die Tests von Phase 1
     laufen weiter; was sie erwarten, hat sich nur beim „du“ und bei den
     Farben geändert.
   - [Major] Wie bei der ersten Rolle: Die Prüfung stützt sich auf Tests,
-    virtuelle Geräte und Nachbildungen, nicht auf TalkBack und VoiceOver.
+    virtuelle Geräte und den Simulator, nicht auf TalkBack und VoiceOver.
   - [Minor] „Klein“ macht den Text kleiner, als er am Gerät eingestellt ist.
     Das Designsystem lässt nur größeren Text zu (dort D-089). Die Wahl ist
     älter und bleibt, bis der Verein entscheidet.
@@ -199,9 +233,13 @@ Befunde:
     keinen Test. Das fiel erst mit der echten Messung auf.
   - [—] Die Tests bemerken, wenn ein neuer Stand der Bibliothek die Farben
     eines Bildschirms schwächt oder Wörter wieder auseinanderreißt.
-  - [Major] Die iOS-App dieses Branches ist noch nicht mit Xcode gebaut
-    worden. Vorschlag: den Branch auf GitHub prüfen lassen, bevor jemand
-    darauf aufbaut.
+  - [—] Behoben: Die iOS-App dieses Branches war noch nie mit Xcode gebaut
+    worden. Am 23.12.2026 hat GitHub sie gebaut und alle Tests ausgeführt.
+    Dabei fielen ein Fehler in der App auf (`Text+Heading`) und ein Test, der
+    den Bildschirm zu früh prüfte (`AppLook`). Beides ist behoben.
+  - [Major] Die Tests der iOS-App laufen auf GitHub nur mit iOS 27.
+    Unterstützt wird sie ab iOS 18. Vorschlag: dieselben Tests zusätzlich
+    mit iOS 18 ausführen, wie es die Bibliothek schon tut.
   - [Minor] Weil immer der neueste Stand der Bibliotheken gilt, kann ein
     Build scheitern, ohne dass sich in der App etwas geändert hat. Das ist
     so entschieden (D-45, D-56). Das Protokoll jedes Builds nennt die
@@ -272,9 +310,12 @@ Befunde:
   - [—] Die Schriftgröße kommt zur Einstellung des Geräts dazu (D-44). Die
     App liest diese Einstellung jetzt an der Szene ab, weil das Fenster nach
     einer Wahl in der App den eigenen Wert zeigt (`DeviceAppearance`).
-  - [Major] Wie bei der Qualität: Das ist nach den Quellen und Tests der
-    Bibliothek gebaut und mit Nachbildungen geprüft, aber noch nicht auf
-    einem iPhone oder im Simulator gesehen worden.
+  - [—] Behoben: Das war nur mit Nachbildungen geprüft. Jetzt läuft die App
+    im Simulator (iPhone 17 mit iOS 27), und ihre Tests bedienen sie dort.
+  - [Major] Angesehen hat sie dort noch niemand, und auf iOS 18 ist sie in
+    diesem Stand noch nie gelaufen. Dort färbt die App die Reiter selbst
+    (`readableTabBar`). Vorschlag: `make ios-run` auf einem Mac und Tests mit
+    iOS 18 auf GitHub.
   - [Minor] Im hellen Aussehen sind Seite und Zeilen einer Liste beide weiß.
     Linien trennen sie. Wie Zeilen aussehen sollen, ist dem Designsystem
     als Bedarf gemeldet.
@@ -344,11 +385,15 @@ Zugänglichkeits-Spezialist:in Bedenken haben. Davor ist zu tun:
 
 1. **`fix/accessibility-barriers` zusammenführen.** Dieser Branch baut darauf
    auf.
-2. **Alle Tests auf GitHub ausführen**, besonders die der iOS-App. Erst dort
-   baut Xcode sie zum ersten Mal in diesem Stand.
-3. **Den Ablauf `dev-snapshot` von Hand starten:** Kommt die iOS-App signiert
+2. **Alle Tests auf GitHub ausführen**, besonders die der iOS-App: erledigt
+   am 23.12.2026, alles grün.
+3. **Die iOS-App ansehen:** auf einem Mac mit `make ios-run`, hell und dunkel,
+   mit und ohne „Hoher Kontrast“.
+4. **Die iOS-App auch mit iOS 18 testen**, der ältesten Version, die sie
+   unterstützt.
+5. **Den Ablauf `dev-snapshot` von Hand starten:** Kommt die iOS-App signiert
    bei TestFlight an (D-62)?
-4. **Android mit TalkBack und iPhone mit VoiceOver ausprobieren:** dieselbe
+6. **Android mit TalkBack und iPhone mit VoiceOver ausprobieren:** dieselbe
    Liste wie im Bericht zu Phase 1
    (`2026-12-23-accessibility-barriers.md`), dazu
    - auf dem iPhone „Dunkel“, „Hoher Kontrast“ und „Extra groß“ wählen:
@@ -356,6 +401,6 @@ Zugänglichkeits-Spezialist:in Bedenken haben. Davor ist zu tun:
    - danach „Systemstandard“ wählen und das Gerät auf dunkel stellen: Folgt
      die App?
    - am iPhone „Kontrast erhöhen“ einschalten: Werden die Farben kräftiger?
-5. **Die Zweige `main` der drei anderen Repositorys schützen.**
+7. **Die Zweige `main` der drei anderen Repositorys schützen.**
 
 Danach sind die Ergebnisse hier einzutragen.
