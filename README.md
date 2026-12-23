@@ -78,7 +78,9 @@ Optionen: `IOS_SIMULATOR=<Name>` (Telefon), `IOS_TABLET_SIMULATOR=<Name>`
 (Tablet), `IOS_DERIVED_DATA=<Pfad>`,
 `ANDROID_AVD=<Name>`, `ANDROID_TABLET_AVD=<Name>`, `JAVA_HOME=<Pfad>`.
 `make ci` führt dieselben
-Befehle aus wie die CI in `.github/workflows/ci.yml`.
+Befehle aus wie die CI in `.github/workflows/ci.yml`. Auf GitHub laufen
+die Tests der iOS-App zusätzlich mit iOS 18, der ältesten Version, die sie
+unterstützt.
 
 Ohne `IOS_SIMULATOR` wählen die iOS-Ziele automatisch die neueste
 installierte iOS-Generation (zum Beispiel 27) und darin das `iPhone 17`,

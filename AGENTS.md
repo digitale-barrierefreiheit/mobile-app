@@ -541,6 +541,8 @@ framework.
    enforces the numbers of §9.2).
 - iOS:
   `xcodebuild -project ios/DigitaleBarrierefreiheit.xcodeproj -scheme DigitaleBarrierefreiheit -destination 'platform=iOS Simulator,name=iPhone 17' -enableCodeCoverage YES test`
+- `ci.yml` also runs all tests of the iOS app on iOS 18.6 with Xcode 26.3
+  (D-63), because the app looks and behaves differently before iOS 26.
 
 ## 10. Security and privacy
 
@@ -645,7 +647,8 @@ Ergebnis: bestanden / bestanden mit Bedenken / nicht bestanden
   off in Release 1 (app is small); enable after profiling.
 - **Branching model and CI/CD pipelines** (decision D-29):
   - Feature branches: `ci.yml` checks quality — build, tests, code analysis
-    (Android Lint, SwiftLint) and the coverage gate.
+    (Android Lint, SwiftLint) and the coverage gate. The iOS app is tested
+    twice, on the newest iOS and on iOS 18 (D-63).
   - `dev`: `dev-snapshot.yml` re-runs the checks and builds a testable
     snapshot — Android development APK (artifact) and iOS TestFlight
     build (signed with the distribution certificate, uploaded to App Store
@@ -797,6 +800,7 @@ dbf-app/
 | D-60 | 2026-12-23 | The app addresses people with „du“ instead of „Sie“, on both platforms and in every text. `AppTextsTest` (Android) and `AppTextsTests` (iOS) check it | human decision (23.12.2026) with the move to the design system: the association says „du“ everywhere, so the app and the website speak with one voice |
 | D-61 | 2026-12-23 | The coverage gate for Android measures and enforces the numbers of §9.2 (supersedes D-25 and solves the problem of D-20). JaCoCo now also counts classes whose origin it does not know; those are all classes that Robolectric loads. The interface tests use the new test rule of Compose (`junit4.v2`), which was still open since D-39 | D-25 asked for this. The first real measurement showed that the root screen had no test; `RootScreenTest` now starts the whole app with stand-ins for the repositories. With the old test rule, parts of the library behaved differently from a device, such as its navigation |
 | D-62 | 2026-12-23 | The signing settings of the iOS app stand in `ios/Configuration/Signing.xcconfig`. For TestFlight and the App Store, the workflows write theirs into `ios/Configuration/SigningOverride.xcconfig` beside it, which git ignores. Whoever tries the app on their own iPhone can name their developer team there. Only the build number stays on the command line of `xcodebuild` (refines D-32) | settings on the command line apply to every target, so they would also reach the resources of the InCL library. These cannot be signed with the profile of the app, and the archive would fail |
+| D-63 | 2026-12-23 | All tests of the iOS app also run on iOS 18.6: a second iOS job in `ci.yml` builds the app with Xcode 26.3 on GitHub's runner `macos-15`. Everything that is released is still built and tested on `xcode-27` (D-41) | human decision (23.12.2026): the app supports iOS 18 and newer (D-57), but `xcode-27` has no simulator older than iOS 27, and the app looks and behaves differently before iOS 26, for example in the tab bar (§4.1). `macos-15` comes with iOS 18.6 and Xcode 26.3, so nothing has to be downloaded; the tests of InCL iOS run there as well. When GitHub retires this runner, the job needs another one with iOS 18 |
 
 <!-- END OF AGENTS.md -->
 
