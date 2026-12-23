@@ -1,14 +1,17 @@
 import SwiftUI
-import UIKit
 
 /// The onboarding workflow (FR-02, FR-03).
 ///
 /// Three appearance steps, followed by the notification consent step.
 /// The whole UI reacts directly to every selection, because the root
 /// view themes the app with the in-memory draft while this screen is
-/// visible (FR-02, D-22). „Überspringen“ is always visible (D-08);
-/// skipping or finishing persists the current values (AC-02a). Every
-/// selection and step change is announced to VoiceOver (FR-07).
+/// visible (FR-02, D-22). „Überspringen“ is there on every step (D-08);
+/// skipping or finishing persists the current values (AC-02a).
+///
+/// The bars stay in place as long as the screen has room for them. With
+/// very large text, or on a phone held sideways, they would leave hardly
+/// any room for the options, so they scroll with them there (AC-02b,
+/// D-48).
 public struct OnboardingView: View {
     /// The onboarding logic of this screen.
     public let onboardingViewModel: OnboardingViewModel
@@ -16,14 +19,20 @@ public struct OnboardingView: View {
     /// Ends the workflow and leaves for the main screen.
     public let onCompleted: () -> Void
 
+    /// Whether VoiceOver reads the title of the step.
+    @AccessibilityFocusState private var isStepTitleFocused: Bool
+
     /// The system Reduce Motion setting (AGENTS.md §4.5, §7.8).
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
-    /// The resolved theme tokens (AGENTS.md §4.1, §4.2).
-    @Environment(\.brandTheme) private var brandTheme
+    /// The text size of the app.
+    @Environment(\.dynamicTypeSize) private var textSize
 
-    /// Opens external URLs, used for the system settings (FR-03).
-    @Environment(\.openURL) private var openUrl
+    /// How much height the screen has; compact on a phone held sideways.
+    @Environment(\.verticalSizeClass) private var verticalSizeClass
+
+    /// Whether the app is on the screen or waits in the background.
+    @Environment(\.scenePhase) private var scenePhase
 
     /// Creates the onboarding screen.
     ///
@@ -37,262 +46,169 @@ public struct OnboardingView: View {
 
     public var body: some View {
         VStack(spacing: 0) {
-            topBar
+            if hasFixedBars {
+                topBar
+                    .padding(.horizontal, 16)
+            }
+            scrollingPart
+            if hasFixedBars {
+                bottomBar
+                    .padding(.horizontal, 16)
+            }
+        }
+        .onChange(of: onboardingViewModel.currentStep) {
+            leadToStepTitle()
+        }
+        .task(id: scenePhase) {
+            await onboardingViewModel.refreshNotificationConsentState()
+        }
+    }
+
+    /// Whether the bars stay in place while the options scroll.
+    private var hasFixedBars: Bool {
+        !textSize.isAccessibilitySize && verticalSizeClass != .compact
+    }
+
+    /// The current step, which always starts at its top.
+    private var scrollingPart: some View {
+        ScrollViewReader { scrollProxy in
             ScrollView {
                 VStack(alignment: .leading, spacing: 16) {
-                    OnboardingStepTitleView(step: onboardingViewModel.currentStep)
-                    stepContent
+                    if !hasFixedBars {
+                        topBar
+                    }
+                    OnboardingStepTitle(step: onboardingViewModel.currentStep)
+                        .accessibilityFocused($isStepTitleFocused)
+                    VStack(spacing: 8) {
+                        stepContent
+                    }
+                    if !hasFixedBars {
+                        bottomBar
+                    }
                 }
                 .padding(16)
                 .frame(maxWidth: .infinity, alignment: .leading)
             }
-            bottomBar
-        }
-        .onChange(of: onboardingViewModel.currentStep) { _, step in
-            announceStep(step)
-        }
-        .task {
-            await onboardingViewModel.seedInitialStates()
+            .id(onboardingViewModel.currentStep)
+            .onChange(of: textSize) {
+                keepChosenTextSizeInView(with: scrollProxy)
+            }
         }
     }
 
-    /// The top row with the title and the always-visible skip action (D-08).
+    /// The title with the skip action, which is there on every step
+    /// (D-08); one below the other when they do not fit side by side.
     private var topBar: some View {
-        HStack {
-            Text("onboarding_title")
-                .font(.title2)
-                .fontWeight(.bold)
-                .accessibilityAddTraits(.isHeader)
-            Spacer()
-            Button {
-                onboardingViewModel.skip()
-                onCompleted()
-            } label: {
-                Text("onboarding_skip")
-                    .frame(minHeight: defaultTapTargetHeight)
+        ViewThatFits(in: .horizontal) {
+            HStack {
+                title
+                Spacer()
+                skipButton
             }
-            .accessibilityHint(Text("onboarding_skip_hint"))
+            VStack(alignment: .leading, spacing: 8) {
+                title
+                skipButton
+            }
         }
-        .padding(.horizontal, 16)
         .padding(.vertical, 12)
     }
 
-    /// The bottom navigation row: „Zurück“ and „Weiter“ / „Fertig“.
+    /// The title of the onboarding.
+    private var title: some View {
+        Text("onboarding_title")
+            .font(.title2)
+            .fontWeight(.bold)
+            .accessibilityAddTraits(.isHeader)
+    }
+
+    /// Ends the workflow with the current values (D-08).
+    private var skipButton: some View {
+        BrandTextButton(titleKey: "onboarding_skip") {
+            onboardingViewModel.skip()
+            onCompleted()
+        }
+        .accessibilityHint(Text("onboarding_skip_hint"))
+    }
+
+    /// The navigation between the steps: „Zurück“ and „Weiter“ or
+    /// „Fertig“; one below the other when they do not fit side by side.
     ///
-    /// The primary button keeps the default touch target through the
-    /// label height (AGENTS.md §4.4) but sizes to its content instead
-    /// of filling the whole row: with two buttons in one row the iOS
-    /// idiom is a compact prominent action, not a full-width bar.
+    /// The first step has no „Zurück“, because there is nothing to go back
+    /// to.
     private var bottomBar: some View {
-        HStack {
-            Button {
-                transition { onboardingViewModel.goBack() }
-            } label: {
-                Text("onboarding_back")
-                    .frame(minHeight: defaultTapTargetHeight)
+        ViewThatFits(in: .horizontal) {
+            HStack {
+                backButton
+                Spacer()
+                forwardButton
             }
-            .disabled(!onboardingViewModel.canGoBack)
-            Spacer()
-            if onboardingViewModel.canGoForward {
-                Button {
-                    transition { onboardingViewModel.advance() }
-                } label: {
-                    Text("onboarding_next")
-                        .frame(
-                            minWidth: stepNavigationButtonMinimumWidth,
-                            minHeight: defaultTapTargetHeight
-                        )
-                }
-                .buttonStyle(.borderedProminent)
-            } else {
-                Button {
-                    onboardingViewModel.finish()
-                    onCompleted()
-                } label: {
-                    Text("onboarding_finish")
-                        .frame(
-                            minWidth: stepNavigationButtonMinimumWidth,
-                            minHeight: defaultTapTargetHeight
-                        )
-                }
-                .buttonStyle(.borderedProminent)
+            VStack(alignment: .leading, spacing: 8) {
+                backButton
+                forwardButton
             }
         }
-        .padding(.horizontal, 16)
+        .frame(maxWidth: .infinity, alignment: .leading)
         .padding(.bottom, 8)
     }
 
-    /// The default tap target height of this app (AGENTS.md §4.4).
-    private var defaultTapTargetHeight: CGFloat {
-        56
+    /// Goes back to the previous step; missing on the first one.
+    @ViewBuilder
+    private var backButton: some View {
+        if onboardingViewModel.canGoBack {
+            BrandTextButton(titleKey: "onboarding_back") {
+                transition { onboardingViewModel.goBack() }
+            }
+        }
     }
 
-    /// The minimum width of the step navigation button (AGENTS.md §4.4).
+    /// Goes on to the next step or ends the workflow after the last one.
     ///
-    /// Without a minimum width the short „Weiter“/„Fertig“ label leaves
-    /// the prominent button narrow and tall, which reads as a circle
-    /// instead of a normal elliptic button.
-    private var stepNavigationButtonMinimumWidth: CGFloat {
-        120
+    /// The button is only as wide as its label: with two buttons in one
+    /// row the iOS idiom is a compact prominent action, not a full-width
+    /// bar.
+    @ViewBuilder
+    private var forwardButton: some View {
+        if onboardingViewModel.canGoForward {
+            BrandButton(titleKey: "onboarding_next") {
+                transition { onboardingViewModel.advance() }
+            }
+        } else {
+            BrandButton(titleKey: "onboarding_finish") {
+                onboardingViewModel.finish()
+                onCompleted()
+            }
+        }
     }
 
-    /// The content of the current step (FR-02, FR-03).
+    /// The question of the current step with its options; the whole UI
+    /// reacts directly to every choice (FR-02, FR-03, D-22).
     @ViewBuilder
     private var stepContent: some View {
         switch onboardingViewModel.currentStep {
         case .colorScheme:
-            colorSchemeStep
+            AppearanceOptionList(
+                options: AppearanceOptionCatalog.colorSchemes,
+                selection: onboardingViewModel.colorSchemeMode,
+                onSelect: onboardingViewModel.selectColorScheme
+            )
         case .textSize:
-            textSizeStep
+            AppearanceOptionList(
+                options: AppearanceOptionCatalog.textSizes,
+                selection: onboardingViewModel.textSizeLevel,
+                onSelect: onboardingViewModel.selectTextSize
+            )
         case .visualStyle:
-            visualStyleStep
+            AppearanceOptionList(
+                options: AppearanceOptionCatalog.visualStyles,
+                selection: onboardingViewModel.visualStyle,
+                onSelect: onboardingViewModel.selectVisualStyle
+            )
         case .notificationConsent:
-            notificationConsentStep
+            NotificationConsentView(
+                consentState: onboardingViewModel.notificationConsentState,
+                onAllow: onboardingViewModel.requestNotificationPermission
+            )
         }
-    }
-
-    /// Step 1: color scheme options; the whole UI reacts directly
-    /// (FR-02, D-22).
-    private var colorSchemeStep: some View {
-        AppearanceOptionList(
-            options: colorSchemeOptions,
-            selection: onboardingViewModel.colorSchemeMode
-        ) { mode in
-            onboardingViewModel.selectColorScheme(mode)
-            announceSelection(optionTitleKey: optionTitleKey(for: mode))
-        }
-    }
-
-    /// Step 2: text size options; the whole UI reacts directly
-    /// (FR-02, D-22).
-    private var textSizeStep: some View {
-        AppearanceOptionList(
-            options: TextSizeLevel.allCases.map { level in
-                AppearanceOption(
-                    identifier: level.rawValue,
-                    titleKey: optionTitleKey(for: level),
-                    descriptionKey: nil,
-                    value: level
-                )
-            },
-            selection: onboardingViewModel.textSizeLevel
-        ) { level in
-            onboardingViewModel.selectTextSize(level)
-            announceSelection(optionTitleKey: optionTitleKey(for: level))
-        }
-    }
-
-    /// Step 3: visual style options; the whole UI reacts directly
-    /// (FR-02, D-22).
-    private var visualStyleStep: some View {
-        AppearanceOptionList(
-            options: visualStyleOptions,
-            selection: onboardingViewModel.visualStyle
-        ) { style in
-            onboardingViewModel.selectVisualStyle(style)
-            announceSelection(optionTitleKey: optionTitleKey(for: style))
-        }
-    }
-
-    /// Step 4: honest notification consent (FR-03).
-    private var notificationConsentStep: some View {
-        VStack(alignment: .leading, spacing: 16) {
-            Text("onboarding_notifications_explanation")
-            consentContent
-        }
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .onChange(of: onboardingViewModel.notificationConsentState) { _, state in
-            announceConsentResult(state)
-        }
-    }
-
-    /// The consent-specific content per state (FR-03).
-    @ViewBuilder
-    private var consentContent: some View {
-        switch onboardingViewModel.notificationConsentState {
-        case .notRequested, .requestPending:
-            Button {
-                Task {
-                    await onboardingViewModel.requestNotificationPermission()
-                }
-            } label: {
-                Text("onboarding_notifications_allow")
-                    .frame(maxWidth: .infinity, minHeight: 56)
-            }
-            .buttonStyle(.borderedProminent)
-            .accessibilityHint(Text("onboarding_notifications_allow_hint"))
-        case .granted:
-            consentResultText("onboarding_notifications_granted")
-        case .denied:
-            consentResultText("onboarding_notifications_denied")
-            Button {
-                Task {
-                    await onboardingViewModel.requestNotificationPermission()
-                }
-            } label: {
-                Text("onboarding_notifications_ask_again")
-                    .frame(maxWidth: .infinity, minHeight: 56)
-            }
-            .buttonStyle(.borderedProminent)
-            .accessibilityHint(Text("onboarding_notifications_ask_again_hint"))
-        case .permanentlyDenied:
-            consentResultText("onboarding_notifications_permanently_denied")
-            Button {
-                openSystemSettings()
-            } label: {
-                Text("onboarding_notifications_open_settings")
-                    .frame(maxWidth: .infinity, minHeight: 56)
-            }
-            .buttonStyle(.borderedProminent)
-        }
-    }
-
-    /// The result text of a consent outcome (FR-03).
-    private func consentResultText(_ messageKey: LocalizedStringKey) -> some View {
-        Text(messageKey)
-            .frame(maxWidth: .infinity, alignment: .leading)
-    }
-
-    /// The color scheme options (FR-02).
-    private var colorSchemeOptions: [AppearanceOption<ColorSchemeMode>] {
-        [
-            AppearanceOption(
-                identifier: ColorSchemeMode.systemDefault.rawValue,
-                titleKey: optionTitleKey(for: ColorSchemeMode.systemDefault),
-                descriptionKey: "color_scheme_system_default_description",
-                value: .systemDefault
-            ),
-            AppearanceOption(
-                identifier: ColorSchemeMode.light.rawValue,
-                titleKey: optionTitleKey(for: .light),
-                descriptionKey: nil,
-                value: .light
-            ),
-            AppearanceOption(
-                identifier: ColorSchemeMode.dark.rawValue,
-                titleKey: optionTitleKey(for: .dark),
-                descriptionKey: nil,
-                value: .dark
-            ),
-        ]
-    }
-
-    /// The visual style options (FR-02).
-    private var visualStyleOptions: [AppearanceOption<VisualStyle>] {
-        [
-            AppearanceOption(
-                identifier: VisualStyle.normal.rawValue,
-                titleKey: optionTitleKey(for: VisualStyle.normal),
-                descriptionKey: "visual_style_normal_description",
-                value: .normal
-            ),
-            AppearanceOption(
-                identifier: VisualStyle.highContrast.rawValue,
-                titleKey: optionTitleKey(for: .highContrast),
-                descriptionKey: "visual_style_high_contrast_description",
-                value: .highContrast
-            ),
-        ]
     }
 
     /// Runs a step transition, honoring Reduce Motion (AGENTS.md §4.5).
@@ -306,133 +222,28 @@ public struct OnboardingView: View {
         }
     }
 
-    /// Opens the app's page in the system settings (FR-03).
-    private func openSystemSettings() {
-        guard let systemSettingsUrl = URL(string: UIApplication.openSettingsURLString) else {
+    /// Lets VoiceOver read the title of the new step.
+    ///
+    /// VoiceOver then says where the person is and reads on from there,
+    /// instead of staying silent on „Weiter“ below the options (AC-02b).
+    private func leadToStepTitle() {
+        Task {
+            try? await Task.sleep(for: VoiceOver.timeToNoticeViews)
+            isStepTitleFocused = true
+        }
+    }
+
+    /// Scrolls the chosen text size back into view when the text changes
+    /// its size, because everything above it then moves it away (FR-07).
+    ///
+    /// - Parameter scrollProxy: Scrolls the options once they have their
+    ///   new size.
+    private func keepChosenTextSizeInView(with scrollProxy: ScrollViewProxy) {
+        guard onboardingViewModel.currentStep == .textSize else {
             return
         }
-        openUrl(systemSettingsUrl)
-    }
-
-    /// The localized title key of a color scheme mode.
-    private func optionTitleKey(for mode: ColorSchemeMode) -> String {
-        switch mode {
-        case .systemDefault:
-            return "color_scheme_system_default"
-        case .light:
-            return "color_scheme_light"
-        case .dark:
-            return "color_scheme_dark"
-        }
-    }
-
-    /// The localized title key of a text size level.
-    private func optionTitleKey(for level: TextSizeLevel) -> String {
-        switch level {
-        case .systemDefault:
-            return "text_size_system_default"
-        case .small:
-            return "text_size_small"
-        case .normal:
-            return "text_size_normal"
-        case .large:
-            return "text_size_large"
-        case .extraLarge:
-            return "text_size_extra_large"
-        case .extraExtraLarge:
-            return "text_size_extra_extra_large"
-        }
-    }
-
-    /// The localized title key of a visual style.
-    private func optionTitleKey(for style: VisualStyle) -> String {
-        switch style {
-        case .normal:
-            return "visual_style_normal"
-        case .highContrast:
-            return "visual_style_high_contrast"
-        }
-    }
-
-    /// Announces a step change to VoiceOver (FR-07).
-    private func announceStep(_ step: OnboardingStep) {
-        let stepAnnouncement: String = switch step {
-        case .colorScheme:
-            String(localized: "onboarding_color_scheme_title")
-        case .textSize:
-            String(localized: "onboarding_text_size_title")
-        case .visualStyle:
-            String(localized: "onboarding_visual_style_title")
-        case .notificationConsent:
-            String(localized: "onboarding_notifications_title")
-        }
-        AccessibilityNotification.Announcement(stepAnnouncement).post()
-    }
-
-    /// Announces an option selection to VoiceOver (FR-07).
-    private func announceSelection(optionTitleKey: String) {
-        AccessibilityNotification.Announcement(
-            String(localized: String.LocalizationValue(optionTitleKey))
-        ).post()
-    }
-
-    /// Announces a consent outcome to VoiceOver (FR-03, FR-07).
-    private func announceConsentResult(_ state: NotificationConsentState) {
-        switch state {
-        case .granted:
-            AccessibilityNotification.Announcement(
-                String(localized: "onboarding_notifications_granted")
-            ).post()
-        case .denied:
-            AccessibilityNotification.Announcement(
-                String(localized: "onboarding_notifications_denied")
-            ).post()
-        case .permanentlyDenied:
-            AccessibilityNotification.Announcement(
-                String(localized: "onboarding_notifications_permanently_denied")
-            ).post()
-        case .notRequested, .requestPending:
-            break
-        }
-    }
-}
-
-/// The localized step title with the step counter (FR-02).
-private struct OnboardingStepTitleView: View {
-    /// The step currently on screen.
-    let step: OnboardingStep
-
-    /// The resolved theme tokens (AGENTS.md §4.1, §4.2).
-    @Environment(\.brandTheme) private var brandTheme
-
-    /// The body of the title block.
-    var body: some View {
-        VStack(alignment: .leading, spacing: 4) {
-            Text(String(format: String(localized: "onboarding_step_indicator"), stepIndex, OnboardingStep.allCases.count))
-                .font(.subheadline)
-                .foregroundStyle(brandTheme.onSurfaceVariant.asColor)
-            Text(stepTitleKey)
-                .font(.title)
-                .accessibilityAddTraits(.isHeader)
-        }
-    }
-
-    /// The one-based position of the step in the workflow.
-    private var stepIndex: Int {
-        step.rawValue + 1
-    }
-
-    /// The localized heading of the step.
-    private var stepTitleKey: LocalizedStringKey {
-        switch step {
-        case .colorScheme:
-            return "onboarding_color_scheme_title"
-        case .textSize:
-            return "onboarding_text_size_title"
-        case .visualStyle:
-            return "onboarding_visual_style_title"
-        case .notificationConsent:
-            return "onboarding_notifications_title"
+        Task {
+            scrollProxy.scrollTo(onboardingViewModel.textSizeLevel)
         }
     }
 }

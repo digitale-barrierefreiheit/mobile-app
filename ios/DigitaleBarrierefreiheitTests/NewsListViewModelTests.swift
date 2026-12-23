@@ -6,317 +6,221 @@ import DigitaleBarrierefreiheit
 ///
 /// The model loads the content through the `NewsRepository` seam, keeps
 /// the repository order (newest first) and offers a retry after a
-/// failure. A refresh keeps the loaded articles visible and reports its
-/// outcome separately (FR-04, FR-07).
+/// failure. A refresh keeps the loaded articles visible, and exactly one
+/// status says what is happening with the content (FR-07, D-24, D-47).
 @MainActor
 @Suite
 struct NewsListViewModelTests {
+    /// The content that the feed delivers in most tests.
+    private let newsContent = NewsContent(articles: SampleNewsArticle.newestFirst)
+
     /// The model loads the articles from the repository (FR-04).
     @Test
     func shouldLoadArticlesFromRepository() async {
         let newsRepository = FakeNewsRepository(articles: SampleNewsArticle.newestFirst)
-        let viewModel = NewsListViewModel(newsRepository: newsRepository)
-        await viewModel.showsLoadedState()
-        #expect(viewModel.contentState == .loaded(SampleNewsArticle.newestFirst))
+        let viewModel = makeViewModel(newsRepository)
+        #expect(viewModel.status == .loading)
+        await viewModel.reaches(.upToDate)
+        #expect(viewModel.articles == SampleNewsArticle.newestFirst)
         #expect(newsRepository.loadCount == 1)
     }
 
     /// The model keeps the repository order untouched (FR-04).
     @Test
     func shouldKeepRepositoryOrder() async {
-        let articles = [
-            SampleNewsArticle.unlinked,
-            SampleNewsArticle.linked,
-        ]
-        let viewModel = NewsListViewModel(newsRepository: FakeNewsRepository(articles: articles))
-        await viewModel.showsLoadedState()
-        #expect(viewModel.contentState == .loaded(articles))
+        let articles = [SampleNewsArticle.unlinked, SampleNewsArticle.linked]
+        let viewModel = makeViewModel(FakeNewsRepository(articles: articles))
+        await viewModel.reaches(.upToDate)
+        #expect(viewModel.articles == articles)
+    }
+
+    /// Stored news never appear as fresh ones (FR-04, D-24).
+    @Test
+    func shouldSayThatTheArticlesAreTheLastKnownOnes() async {
+        let storedContent = NewsContent(
+            articles: SampleNewsArticle.newestFirst,
+            isLastKnownState: true
+        )
+        let viewModel = makeViewModel(FakeNewsRepository(outcomes: [.success(storedContent)]))
+        await viewModel.reaches(.lastKnownState)
+        #expect(viewModel.articles == SampleNewsArticle.newestFirst)
     }
 
     /// A repository failure leads to the failed state (FR-04, §8).
     @Test
-    func shouldShowFailedStateWhenTheRepositoryFails() async {
-        let viewModel = NewsListViewModel(
-            newsRepository: FakeNewsRepository(loadError: .feedUnreachable)
-        )
-        await viewModel.showsFailedState()
-        #expect(viewModel.contentState == .failed)
+    func shouldReportAFailureWhenNothingCanBeLoaded() async {
+        let viewModel = makeViewModel(FakeNewsRepository(outcomes: [.failure(.feedUnreachable)]))
+        await viewModel.reaches(.loadFailed)
         #expect(viewModel.articles.isEmpty)
+        #expect(viewModel.canRefresh == false)
     }
 
-    /// The retry action loads the content again (FR-04).
+    /// The retry action shows the progress at once, loads the content
+    /// again and says that it has arrived (FR-04, FR-07).
     @Test
     func shouldReloadTheContentOnRetry() async {
-        let newsRepository = FakeNewsRepository(articles: SampleNewsArticle.newestFirst)
-        let viewModel = NewsListViewModel(newsRepository: newsRepository)
-        await viewModel.showsLoadedState()
-        viewModel.loadNewsArticles()
-        await viewModel.showsLoadingState()
-        await viewModel.showsLoadedState()
+        let newsRepository = FakeNewsRepository(
+            outcomes: [.failure(.feedUnreachable), .success(newsContent)]
+        )
+        let viewModel = makeViewModel(newsRepository)
+        await viewModel.reaches(.loadFailed)
+        viewModel.retryLoadingNewsArticles()
+        #expect(viewModel.status == .loading)
+        await viewModel.reaches(.refreshed)
+        #expect(viewModel.articles == SampleNewsArticle.newestFirst)
         #expect(newsRepository.loadCount == 2)
-        #expect(viewModel.contentState == .loaded(SampleNewsArticle.newestFirst))
     }
 
-    /// A refresh keeps the loaded articles visible while it runs (FR-04).
+    /// A retry that fails as well leads back to the failed state (FR-04).
     @Test
-    func shouldKeepTheLoadedArticlesWhileTheRefreshIsInFlight() async {
-        let newsRepository = GatedNewsRepository(articles: SampleNewsArticle.newestFirst)
-        let refreshGate = newsRepository.gate(forCall: 2)
-        let viewModel = NewsListViewModel(newsRepository: newsRepository)
-        await viewModel.showsLoadedState()
-        viewModel.refreshNewsArticles()
-        #expect(viewModel.isRefreshing)
-        #expect(viewModel.hasRefreshFailed == false)
-        #expect(viewModel.contentState == .loaded(SampleNewsArticle.newestFirst))
+    func shouldReportAFailedRetry() async {
+        let viewModel = makeViewModel(FakeNewsRepository(outcomes: [.failure(.feedUnreachable)]))
+        await viewModel.reaches(.loadFailed)
+        viewModel.retryLoadingNewsArticles()
+        #expect(viewModel.status == .loading)
+        await viewModel.reaches(.loadFailed)
+    }
+
+    /// A refresh keeps the loaded articles visible while it runs, and a
+    /// second one is ignored meanwhile (FR-04).
+    @Test
+    func shouldKeepTheArticlesWhileOneRefreshIsInFlight() async {
+        let newsRepository = FakeNewsRepository(articles: SampleNewsArticle.newestFirst)
+        let refreshGate = newsRepository.gate(forLoad: 2)
+        let viewModel = makeViewModel(newsRepository)
+        await viewModel.reaches(.upToDate)
+        #expect(viewModel.canRefresh)
+        let refresh = Task { await viewModel.refreshNewsArticles() }
+        await viewModel.reaches(.refreshing)
+        #expect(viewModel.articles == SampleNewsArticle.newestFirst)
+        #expect(viewModel.canRefresh == false)
+        await viewModel.refreshNewsArticles()
+        #expect(viewModel.status == .refreshing)
         refreshGate.open()
-        await viewModel.showsRefreshFinishedState()
-        #expect(viewModel.isRefreshing == false)
+        await refresh.value
+        #expect(viewModel.status == .refreshed)
         #expect(newsRepository.loadCount == 2)
     }
 
-    /// A successful refresh replaces the content with the new items (FR-04).
+    /// A successful refresh replaces the content with the new items
+    /// (FR-04).
     @Test
     func shouldReplaceTheArticlesWhenTheRefreshSucceeds() async {
-        let newsRepository = TwoLoadNewsRepository(
-            firstArticles: SampleNewsArticle.newestFirst,
-            secondArticles: [SampleNewsArticle.linked]
+        let newContent = NewsContent(articles: [SampleNewsArticle.linked])
+        let viewModel = makeViewModel(
+            FakeNewsRepository(outcomes: [.success(newsContent), .success(newContent)])
         )
-        let viewModel = NewsListViewModel(newsRepository: newsRepository)
-        await viewModel.showsLoadedState()
-        viewModel.refreshNewsArticles()
-        await viewModel.showsRefreshFinishedState()
-        #expect(newsRepository.loadCount == 2)
-        #expect(viewModel.contentState == .loaded([SampleNewsArticle.linked]))
+        await viewModel.reaches(.upToDate)
+        await viewModel.refreshNewsArticles()
+        #expect(viewModel.status == .refreshed)
+        #expect(viewModel.articles == [SampleNewsArticle.linked])
     }
 
-    /// A failed refresh keeps the articles and reports the failure (FR-04, §8).
+    /// A failed refresh keeps the articles and says that they are the last
+    /// known ones (FR-04, D-24, §8).
     @Test
-    func shouldKeepTheArticlesAndReportTheFailureWhenTheRefreshFails() async {
-        let newsRepository = FailingRefreshNewsRepository(
-            articles: SampleNewsArticle.newestFirst
+    func shouldKeepTheArticlesWhenTheRefreshFails() async {
+        let viewModel = makeViewModel(
+            FakeNewsRepository(outcomes: [.success(newsContent), .failure(.feedUnreachable)])
         )
-        let viewModel = NewsListViewModel(newsRepository: newsRepository)
-        await viewModel.showsLoadedState()
-        viewModel.refreshNewsArticles()
-        await viewModel.showsRefreshFinishedState()
-        #expect(viewModel.isRefreshing == false)
-        #expect(viewModel.hasRefreshFailed)
-        #expect(viewModel.contentState == .loaded(SampleNewsArticle.newestFirst))
-        #expect(newsRepository.loadCount == 2)
+        await viewModel.reaches(.upToDate)
+        await viewModel.refreshNewsArticles()
+        #expect(viewModel.status == .lastKnownState)
+        #expect(viewModel.articles == SampleNewsArticle.newestFirst)
+        #expect(viewModel.canRefresh)
     }
 
-    /// A refresh is ignored while the initial load is still running (FR-04).
+    /// The system cancels the task of the pulling gesture when the list
+    /// changes; the refresh goes on nevertheless (FR-04, D-42).
     @Test
-    func shouldIgnoreARefreshWhileTheInitialLoadIsInFlight() async {
-        let newsRepository = GatedNewsRepository(articles: SampleNewsArticle.newestFirst)
-        let initialLoadGate = newsRepository.gate(forCall: 1)
-        let viewModel = NewsListViewModel(newsRepository: newsRepository)
-        viewModel.refreshNewsArticles()
-        #expect(viewModel.isRefreshing == false)
-        #expect(viewModel.contentState == .loading)
-        initialLoadGate.open()
-        await viewModel.showsLoadedState()
+    func shouldFinishTheRefreshWhenTheGestureIsCancelled() async {
+        let newsRepository = FakeNewsRepository(articles: SampleNewsArticle.newestFirst)
+        let refreshGate = newsRepository.gate(forLoad: 2)
+        let viewModel = makeViewModel(newsRepository)
+        await viewModel.reaches(.upToDate)
+        let gesture = Task { await viewModel.refreshNewsArticles() }
+        await viewModel.reaches(.refreshing)
+        gesture.cancel()
+        refreshGate.open()
+        await viewModel.reaches(.refreshed)
+    }
+
+    /// A refresh is ignored while the first load is still running (FR-04).
+    @Test
+    func shouldIgnoreARefreshWhileTheFirstLoadIsInFlight() async {
+        let newsRepository = FakeNewsRepository(articles: SampleNewsArticle.newestFirst)
+        let firstLoadGate = newsRepository.gate(forLoad: 1)
+        let viewModel = makeViewModel(newsRepository)
+        await viewModel.refreshNewsArticles()
+        #expect(viewModel.status == .loading)
+        firstLoadGate.open()
+        await viewModel.reaches(.upToDate)
         #expect(newsRepository.loadCount == 1)
     }
 
-    /// A second refresh is ignored while one is already running (FR-04).
-    @Test
-    func shouldIgnoreASecondRefreshWhileOneIsRunning() async {
-        let newsRepository = GatedNewsRepository(articles: SampleNewsArticle.newestFirst)
-        let refreshGate = newsRepository.gate(forCall: 2)
-        let viewModel = NewsListViewModel(newsRepository: newsRepository)
-        await viewModel.showsLoadedState()
-        viewModel.refreshNewsArticles()
-        viewModel.refreshNewsArticles()
-        #expect(viewModel.isRefreshing)
-        refreshGate.open()
-        await viewModel.showsRefreshFinishedState()
-        #expect(newsRepository.loadCount == 2)
-    }
-
-    /// A refresh is ignored when no content is loaded yet (FR-04).
+    /// A refresh is ignored when no content is loaded (FR-04).
     @Test
     func shouldIgnoreARefreshWhenNoContentIsLoaded() async {
-        let newsRepository = FakeNewsRepository(loadError: .feedUnreachable)
-        let viewModel = NewsListViewModel(newsRepository: newsRepository)
-        await viewModel.showsFailedState()
-        viewModel.refreshNewsArticles()
-        #expect(viewModel.isRefreshing == false)
-        #expect(viewModel.hasRefreshFailed == false)
+        let newsRepository = FakeNewsRepository(outcomes: [.failure(.feedUnreachable)])
+        let viewModel = makeViewModel(newsRepository)
+        await viewModel.reaches(.loadFailed)
+        await viewModel.refreshNewsArticles()
+        #expect(viewModel.status == .loadFailed)
         #expect(newsRepository.loadCount == 1)
     }
-}
 
-/// A repository that delivers two different article lists, newest first
-/// on the first load and the updated items on the refresh (FR-04).
-final class TwoLoadNewsRepository: NewsRepository, @unchecked Sendable {
-    /// The articles of the first load.
-    private let firstArticles: [NewsArticle]
-
-    /// The articles of the refresh.
-    private let secondArticles: [NewsArticle]
-
-    /// The number of `loadNewsArticles` calls.
-    private(set) var loadCount = 0
-
-    /// Creates the fake with two article lists.
-    ///
-    /// - Parameters:
-    ///   - firstArticles: Articles of the first load.
-    ///   - secondArticles: Articles of the refresh.
-    init(firstArticles: [NewsArticle], secondArticles: [NewsArticle]) {
-        self.firstArticles = firstArticles
-        self.secondArticles = secondArticles
+    /// The message about the progress stays long enough to be noticed,
+    /// also when the attempt fails at once (FR-07, D-47).
+    @Test
+    func shouldShowTheProgressLongEnoughToBeNoticed() async {
+        let leastProgressTime = Duration.milliseconds(200)
+        let viewModel = NewsListViewModel(
+            newsRepository: FakeNewsRepository(articles: SampleNewsArticle.newestFirst),
+            leastProgressTime: leastProgressTime
+        )
+        await viewModel.reaches(.upToDate)
+        let duration = await ContinuousClock().measure {
+            await viewModel.refreshNewsArticles()
+        }
+        #expect(duration >= leastProgressTime)
+        #expect(NewsListViewModel.usualLeastProgressTime == .milliseconds(500))
     }
 
-    /// All available news items, newest first.
-    func loadNewsArticles() async throws -> [NewsArticle] {
-        loadCount += 1
-        return loadCount == 1 ? firstArticles : secondArticles
+    /// Creates the model under test, which does not wait for anybody to
+    /// notice its progress.
+    private func makeViewModel(_ newsRepository: FakeNewsRepository) -> NewsListViewModel {
+        NewsListViewModel(newsRepository: newsRepository, leastProgressTime: .zero)
     }
 }
 
-/// A repository whose first load succeeds and whose refresh fails, so the
-/// refresh-failure state can be verified (FR-04, §8).
-final class FailingRefreshNewsRepository: NewsRepository, @unchecked Sendable {
-    /// The articles of the first load.
-    private let articles: [NewsArticle]
-
-    /// The number of `loadNewsArticles` calls.
-    private(set) var loadCount = 0
-
-    /// Creates the fake with the initial article list.
-    ///
-    /// - Parameter articles: Articles of the first load.
-    init(articles: [NewsArticle]) {
-        self.articles = articles
-    }
-
-    /// All available news items, newest first.
-    func loadNewsArticles() async throws -> [NewsArticle] {
-        loadCount += 1
-        if loadCount == 1 {
-            return articles
-        }
-        throw NewsLoadError.feedUnreachable
+/// Specification of what the news list says about its content (FR-07).
+@Suite
+struct NewsListStatusTests {
+    /// Every status has its own words; only a list that is up to date has
+    /// nothing to say (FR-07, D-47).
+    @Test
+    func shouldTellEveryStatusExceptUpToDateInWords() {
+        let messages = NewsListStatus.allCases.compactMap(\.message)
+        #expect(NewsListStatus.upToDate.message == nil)
+        #expect(Set(messages).count == NewsListStatus.allCases.count - 1)
+        #expect(messages.allSatisfy { $0.contains("Nachrichten") })
     }
 }
 
-/// A one-shot gate holding a repository load in flight until the test
-/// opens it, so in-flight states can be observed deterministically
-/// (FR-04).
-///
-/// Opening the gate before the load waits on it is safe: the waiting
-/// load is then let through immediately.
-final class LoadGate: @unchecked Sendable {
-    /// Whether the gate lets loads through.
-    private var isOpen = false
-
-    /// The load currently waiting at the gate.
-    private var waitingLoad: CheckedContinuation<Void, Never>?
-
-    /// Keeps the calling load in flight until the gate is opened (FR-04).
-    func waitForOpening() async {
-        guard !isOpen else {
-            return
-        }
-        await withCheckedContinuation { continuation in
-            waitingLoad = continuation
-            if isOpen {
-                waitingLoad = nil
-                continuation.resume()
-            }
-        }
-    }
-
-    /// Lets the waiting load through; calling it twice is harmless (FR-04).
-    func open() {
-        isOpen = true
-        waitingLoad?.resume()
-        waitingLoad = nil
-    }
-}
-
-/// A repository whose selected loads can be held in flight through
-/// per-call gates, so in-flight states can be observed deterministically
-/// (FR-04).
-final class GatedNewsRepository: NewsRepository, @unchecked Sendable {
-    /// The articles the repository delivers.
-    private let articles: [NewsArticle]
-
-    /// The error the repository throws on every load, when set.
-    private let loadError: NewsLoadError?
-
-    /// The gates holding the individual loads in flight.
-    private var loadGates: [Int: LoadGate] = [:]
-
-    /// The number of `loadNewsArticles` calls.
-    private(set) var loadCount = 0
-
-    /// Creates the repository with a fixed article list.
-    ///
-    /// - Parameters:
-    ///   - articles: The articles to deliver.
-    ///   - loadError: Error to throw on every load, or nil for success.
-    init(articles: [NewsArticle] = [], loadError: NewsLoadError? = nil) {
-        self.articles = articles
-        self.loadError = loadError
-    }
-
-    /// The gate keeping the given `loadNewsArticles` call in flight (FR-04).
-    ///
-    /// - Parameter callNumber: The call number to hold in flight.
-    func gate(forCall callNumber: Int) -> LoadGate {
-        let gate = LoadGate()
-        loadGates[callNumber] = gate
-        return gate
-    }
-
-    /// All available news items, newest first.
-    func loadNewsArticles() async throws -> [NewsArticle] {
-        loadCount += 1
-        if let gate = loadGates[loadCount] {
-            await gate.waitForOpening()
-        }
-        if let loadError {
-            throw loadError
-        }
-        return articles
-    }
-}
-
-/// Test helpers waiting for the expected content state.
+/// Test helper waiting for the expected status.
 @MainActor
 private extension NewsListViewModel {
-    /// Waits until the content state is loaded.
-    func showsLoadedState() async {
-        await waitFor { if case .loaded = self.contentState { return true }; return false }
-    }
-
-    /// Waits until the content state is loading.
-    func showsLoadingState() async {
-        await waitFor { self.contentState == .loading }
-    }
-
-    /// Waits until the content state is failed.
-    func showsFailedState() async {
-        await waitFor { self.contentState == .failed }
-    }
-
-    /// Waits until a refresh is no longer in flight (FR-04).
-    func showsRefreshFinishedState() async {
-        await waitFor { self.isRefreshing == false }
-    }
-
-    /// Polls a condition until it holds or the test deadline is hit.
-    func waitFor(_ condition: @MainActor () -> Bool) async {
-        let deadline = Date.now.addingTimeInterval(5)
-        while !condition() {
-            if Date.now > deadline {
-                Issue.record("The expected content state was not reached in time.")
+    /// Waits until the list has the given status.
+    ///
+    /// - Parameter expectedStatus: The status to wait for.
+    func reaches(_ expectedStatus: NewsListStatus) async {
+        let deadline = ContinuousClock.now + .seconds(5)
+        while status != expectedStatus {
+            guard ContinuousClock.now < deadline else {
+                Issue.record("The list stays \(status) instead of \(expectedStatus).")
                 return
             }
-            try? await Task.sleep(for: .milliseconds(20))
+            try? await Task.sleep(for: .milliseconds(5))
         }
     }
 }

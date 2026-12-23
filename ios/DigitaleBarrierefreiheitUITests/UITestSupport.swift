@@ -33,12 +33,90 @@ enum UITestSupport {
     /// (FR-02, AC-02a).
     static let persistedStateResetLaunchArgument = "--reset-persisted-state"
 
+    /// The launch arguments of a device whose text is as large as
+    /// possible (FR-07).
+    static let largestText = [
+        "-UIPreferredContentSizeCategoryName", "UICTContentSizeCategoryAccessibilityXXXL"
+    ]
+
+    /// The launch arguments of a device whose text is very large, but can
+    /// still grow (FR-07, D-44).
+    static let veryLargeText = [
+        "-UIPreferredContentSizeCategoryName", "UICTContentSizeCategoryAccessibilityM"
+    ]
+
     /// The application instance under test with a clean persisted
     /// state, so the next launch is a first launch (FR-02, AC-02a).
-    static func makeApplicationWithCleanState() -> XCUIApplication {
+    ///
+    /// - Parameter deviceSettings: The launch arguments that stand for
+    ///   settings of the device, for example ``largestText``.
+    static func makeApplicationWithCleanState(deviceSettings: [String] = []) -> XCUIApplication {
         let application = XCUIApplication()
-        application.launchArguments = [persistedStateResetLaunchArgument]
+        application.launchArguments = [persistedStateResetLaunchArgument] + deviceSettings
         return application
+    }
+
+    /// The heading of an onboarding step (FR-02, FR-03).
+    ///
+    /// The position and the title are one heading for VoiceOver, so the
+    /// query matches both parts.
+    ///
+    /// - Parameters:
+    ///   - title: The title of the step, for example „Farbschema“.
+    ///   - number: The position of the step, counted from one.
+    ///   - application: The application instance under test.
+    static func stepTitle(
+        _ title: String,
+        number: Int,
+        in application: XCUIApplication
+    ) -> XCUIElement {
+        application.descendants(matching: .any).matching(
+            NSPredicate(
+                format: "label CONTAINS %@ AND label CONTAINS %@",
+                "Schritt \(number) von 4",
+                title
+            )
+        ).firstMatch
+    }
+
+    /// Scrolls down until [element] can be tapped, at most to the end of
+    /// a very long screen.
+    static func scroll(to element: XCUIElement, in application: XCUIApplication) {
+        var remainingAttempts = 20
+        while !(element.exists && element.isHittable) && remainingAttempts > 0 {
+            scrollOn(in: application)
+            remainingAttempts -= 1
+        }
+    }
+
+    /// Moves the content up by half of the screen and stops there.
+    ///
+    /// The finger moves slowly and rests at the end. A swipe with momentum
+    /// could carry the content past the element that a test looks for.
+    private static func scrollOn(in application: XCUIApplication) {
+        let lowerPoint = application.coordinate(
+            withNormalizedOffset: CGVector(dx: 0.5, dy: 0.75)
+        )
+        let upperPoint = application.coordinate(
+            withNormalizedOffset: CGVector(dx: 0.5, dy: 0.25)
+        )
+        lowerPoint.press(
+            forDuration: 0.1,
+            thenDragTo: upperPoint,
+            withVelocity: .slow,
+            thenHoldForDuration: 0.2
+        )
+    }
+
+    /// Waits until [element] is on the screen and can be tapped.
+    ///
+    /// - Returns: Whether that happened in time.
+    static func waitUntilHittable(_ element: XCUIElement, timeout: TimeInterval = 10) -> Bool {
+        let isHittable = XCTNSPredicateExpectation(
+            predicate: NSPredicate(format: "exists == true AND isHittable == true"),
+            object: element
+        )
+        return XCTWaiter().wait(for: [isHittable], timeout: timeout) == .completed
     }
 
     /// The button query whose accessibility label contains [text].
@@ -97,9 +175,11 @@ enum UITestSupport {
     /// shown, skips it and waits until the main screen is reachable, so
     /// every test starts from the same deterministic state.
     ///
+    /// - Parameter deviceSettings: The launch arguments that stand for
+    ///   settings of the device, for example ``largestText``.
     /// - Returns: the launched application instance.
-    static func launchIntoMainScreen() -> XCUIApplication {
-        let application = makeApplicationWithCleanState()
+    static func launchIntoMainScreen(deviceSettings: [String] = []) -> XCUIApplication {
+        let application = makeApplicationWithCleanState(deviceSettings: deviceSettings)
         application.launch()
         guard application.staticTexts[onboardingTitle].waitForExistence(timeout: 10) else {
             return application

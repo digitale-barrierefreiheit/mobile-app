@@ -38,8 +38,9 @@ struct RssNewsRepositoryTests {
         let repository = RssNewsRepository(feedAddress: "https://beispiel.org/rss") { _ in
             feedDocument.data(using: .utf8)!
         }
-        let articles = try await repository.loadNewsArticles()
-        #expect(articles.map(\.identifier) == ["01TEST"])
+        let newsContent = try await repository.loadNewsContent()
+        #expect(newsContent.articles.map(\.identifier) == ["01TEST"])
+        #expect(newsContent.isLastKnownState == false)
     }
 
     /// An unreachable feed throws the typed network error (FR-04, §8).
@@ -49,7 +50,7 @@ struct RssNewsRepositoryTests {
             throw NewsLoadError.feedUnreachable
         }
         do {
-            _ = try await repository.loadNewsArticles()
+            _ = try await repository.loadNewsContent()
             Issue.record("The repository must throw for an unreachable feed.")
         } catch let error as NewsLoadError {
             #expect(error == .feedUnreachable)
@@ -70,7 +71,7 @@ struct RssNewsRepositoryTests {
             emptyFeed.data(using: .utf8)!
         }
         do {
-            _ = try await repository.loadNewsArticles()
+            _ = try await repository.loadNewsContent()
             Issue.record("The repository must throw for an empty feed.")
         } catch let error as NewsLoadError {
             #expect(error == .invalidFeedContent)
@@ -86,7 +87,7 @@ struct RssNewsRepositoryTests {
             Data([0xFF, 0xFE, 0x00, 0x01])
         }
         do {
-            _ = try await repository.loadNewsArticles()
+            _ = try await repository.loadNewsContent()
             Issue.record("The repository must throw for unreadable bytes.")
         } catch let error as NewsLoadError {
             #expect(error == .invalidFeedContent)
@@ -107,13 +108,13 @@ struct RssNewsRepositoryTests {
         ) { _ in
             feedDocument.data(using: .utf8)!
         }
-        _ = try await repository.loadNewsArticles()
+        _ = try await repository.loadNewsContent()
         #expect(contentCache.storedFeedContent == feedDocument)
         #expect(contentCache.saveCount == 1)
     }
 
-    /// An unreachable feed falls back to the cached document, so the
-    /// list keeps working offline (FR-04, D-24).
+    /// An unreachable feed falls back to the cached document and says so,
+    /// so the list keeps working offline (FR-04, D-24).
     @Test
     func shouldFallBackToTheCacheWhenTheFeedCannotBeReached() async throws {
         let contentCache = FakeNewsContentCache()
@@ -124,12 +125,13 @@ struct RssNewsRepositoryTests {
         ) { _ in
             throw NewsLoadError.feedUnreachable
         }
-        let articles = try await repository.loadNewsArticles()
-        #expect(articles.map(\.identifier) == ["01TEST"])
+        let newsContent = try await repository.loadNewsContent()
+        #expect(newsContent.articles.map(\.identifier) == ["01TEST"])
+        #expect(newsContent.isLastKnownState)
     }
 
-    /// An empty fresh feed falls back to the cached document, so a
-    /// broken feed update never blanks the list (FR-04, D-24).
+    /// An empty fresh feed falls back to the cached document and says so,
+    /// so a broken feed update never blanks the list (FR-04, D-24).
     @Test
     func shouldFallBackToTheCacheForAnEmptyFreshFeed() async throws {
         let emptyFeed = """
@@ -144,8 +146,9 @@ struct RssNewsRepositoryTests {
         ) { _ in
             emptyFeed.data(using: .utf8)!
         }
-        let articles = try await repository.loadNewsArticles()
-        #expect(articles.map(\.identifier) == ["01TEST"])
+        let newsContent = try await repository.loadNewsContent()
+        #expect(newsContent.articles.map(\.identifier) == ["01TEST"])
+        #expect(newsContent.isLastKnownState)
         #expect(contentCache.saveCount == 0)
     }
 
@@ -161,12 +164,29 @@ struct RssNewsRepositoryTests {
             throw NewsLoadError.feedUnreachable
         }
         do {
-            _ = try await repository.loadNewsArticles()
+            _ = try await repository.loadNewsContent()
             Issue.record("The repository must throw for an unreachable feed.")
         } catch let error as NewsLoadError {
             #expect(error == .feedUnreachable)
         } catch {
             Issue.record("Only the typed NewsLoadError may escape: \(error)")
+        }
+    }
+
+    /// A cached document without usable items is no news either, so the
+    /// failure of the download counts (FR-04, D-24).
+    @Test
+    func shouldThrowTheDownloadErrorWhenTheCacheIsUnusable() async {
+        let contentCache = FakeNewsContentCache()
+        contentCache.storedFeedContent = "Kein Feed"
+        let repository = RssNewsRepository(
+            feedAddress: "https://beispiel.org/rss",
+            newsContentCache: contentCache
+        ) { _ in
+            throw URLError(.notConnectedToInternet)
+        }
+        await #expect(throws: NewsLoadError.feedUnreachable) {
+            try await repository.loadNewsContent()
         }
     }
 

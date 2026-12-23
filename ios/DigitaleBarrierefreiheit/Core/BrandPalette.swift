@@ -53,7 +53,8 @@ public enum BrandColorPalette {
     /// Derived from brandBlue, darkened for high-contrast light; 8.1:1 on white.
     public static let brandBlueDeep = BrandColorToken(red: 0x14, green: 0x52, blue: 0x8A)
 
-    /// Derived from brandMagenta, lightened for high-contrast dark; 7.3:1 on black.
+    /// Derived from brandMagenta, lightened for words and symbols on dark
+    /// surfaces; 7.3:1 on black, 6.5:1 on `surfaceDark` (D-49).
     public static let brandMagentaBright = BrandColorToken(red: 0xFF, green: 0x5C, blue: 0xA8)
 
     /// Logo yellow; decorative only, highlights on dark surfaces.

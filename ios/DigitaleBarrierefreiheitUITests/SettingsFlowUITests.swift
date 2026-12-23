@@ -30,21 +30,18 @@ final class SettingsFlowUITests: XCTestCase {
         )
     }
 
-    /// Changing the color scheme applies immediately and the selection
-    /// is conveyed by its accessibility label, not by color alone
-    /// (FR-05, AC-05, AGENTS.md §7.5).
+    /// Changing the color scheme applies immediately, and VoiceOver
+    /// learns which option is selected (FR-05, AC-05, AGENTS.md §7.5).
     func testChangingTheColorSchemeConveysTheSelectionState() {
         application.buttons[UITestSupport.settingsTabLabel].tap()
         XCTAssertTrue(application.staticTexts["Farbschema"].waitForExistence(timeout: 5))
         let darkOption = application.buttons["Dunkel"]
         XCTAssertTrue(darkOption.waitForExistence(timeout: 5))
-        XCTAssertEqual(darkOption.label, "Dunkel")
+        XCTAssertFalse(darkOption.isSelected)
 
         darkOption.tap()
-        let selectedDark = application.buttons.matching(
-            NSPredicate(format: "label BEGINSWITH %@", "Dunkel, ausgewählt")
-        )
-        XCTAssertEqual(selectedDark.count, 1)
+        XCTAssertTrue(darkOption.isSelected)
+        XCTAssertFalse(application.buttons["Hell"].isSelected)
     }
 
     /// Selecting a color scheme persists it: after a restart the
@@ -58,10 +55,9 @@ final class SettingsFlowUITests: XCTestCase {
         application.launchArguments = []
         application.launch()
         application.buttons[UITestSupport.settingsTabLabel].tap()
-        let selectedDark = application.buttons.matching(
-            NSPredicate(format: "label BEGINSWITH %@", "Dunkel, ausgewählt")
-        )
-        XCTAssertTrue(selectedDark.firstMatch.waitForExistence(timeout: 10))
+        let darkOption = application.buttons["Dunkel"]
+        XCTAssertTrue(darkOption.waitForExistence(timeout: 10))
+        XCTAssertTrue(darkOption.isSelected)
     }
 
     /// The app-info block shows the association contact (FR-05).
@@ -74,6 +70,31 @@ final class SettingsFlowUITests: XCTestCase {
                 containing: "verein@digitale-barrierefreiheit.org",
                 in: application
             ).firstMatch.exists
+        )
+    }
+
+    /// Pressing the phone number on a device without a phone app says so
+    /// and names the number, instead of doing nothing (FR-05, D-51).
+    ///
+    /// The simulator has no phone app. Should it get one, the system
+    /// takes over, and there is nothing to explain.
+    func testPhoneNumberExplainsAMissingPhoneApp() {
+        application.buttons[UITestSupport.settingsTabLabel].tap()
+        XCTAssertTrue(application.staticTexts["Farbschema"].waitForExistence(timeout: 5))
+        let phoneRow = UITestSupport.descendants(
+            containing: "0911 477 94 24-0",
+            in: application
+        ).firstMatch
+        UITestSupport.scroll(to: phoneRow, in: application)
+        phoneRow.tap()
+        let explanation = UITestSupport.descendants(
+            containing: "keine App zum Telefonieren",
+            in: application
+        ).firstMatch
+        XCTAssertTrue(
+            UITestSupport.waitUntilHittable(explanation)
+                || application.state != .runningForeground,
+            "the app must say on the screen that the device cannot make calls"
         )
     }
 

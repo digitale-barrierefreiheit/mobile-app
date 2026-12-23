@@ -37,6 +37,31 @@ struct BrandPaletteContrastSpecification {
         #expect(contrast(BrandColorPalette.surfaceLight, BrandColorPalette.brandMagentaDeep) >= 4.5, "button content on primary (dark)")
     }
 
+    /// Every variant keeps its words legible: texts and the accent on the
+    /// surface, and the label on the main button (D-28, D-49).
+    @Test
+    func everyVariantMeetsTheNormalTextMinimum() {
+        for (isDark, isHighContrast) in [(false, false), (false, true), (true, false), (true, true)] {
+            let theme = BrandTheme.resolve(dark: isDark, highContrast: isHighContrast)
+            for textColor in [theme.onSurface, theme.onSurfaceVariant, theme.secondary, theme.accent] {
+                #expect(contrast(textColor, theme.surface) >= 4.5)
+                #expect(contrast(textColor, theme.surfaceVariant) >= 4.5)
+            }
+            #expect(contrast(theme.onPrimary, theme.primary) >= 4.5)
+        }
+    }
+
+    /// The accent also stands on the rows that iOS draws in dark lists,
+    /// whose two greys are lighter than the surface (D-49).
+    @Test
+    func accentMeetsTheNormalTextMinimumOnTheDarkRowsOfTheSystem() {
+        let accent = BrandTheme.normalDark.accent
+        let row = BrandColorToken(red: 0x1C, green: 0x1C, blue: 0x1E)
+        let raisedRow = BrandColorToken(red: 0x2C, green: 0x2C, blue: 0x2E)
+        #expect(contrast(accent, row) >= 4.5)
+        #expect(contrast(accent, raisedRow) >= 4.5)
+    }
+
     /// High contrast light pairs meet the enhanced minimum.
     @Test
     func highContrastLightPairsMeetEnhancedMinimum() {

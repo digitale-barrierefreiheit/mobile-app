@@ -21,15 +21,25 @@ final class OnboardingFlowUITests: XCTestCase {
         XCTAssertTrue(
             application.staticTexts[UITestSupport.onboardingTitle].waitForExistence(timeout: 10)
         )
-        XCTAssertTrue(application.staticTexts["Farbschema"].waitForExistence(timeout: 5))
+        assertStepIsShown("Farbschema", number: 1)
         application.buttons["Weiter"].tap()
-        XCTAssertTrue(application.staticTexts["Textgröße"].waitForExistence(timeout: 5))
+        assertStepIsShown("Textgröße", number: 2)
         application.buttons["Weiter"].tap()
-        XCTAssertTrue(application.staticTexts["Gestaltung"].waitForExistence(timeout: 5))
+        assertStepIsShown("Gestaltung", number: 3)
         application.buttons["Weiter"].tap()
-        XCTAssertTrue(
-            application.staticTexts["Benachrichtigungen"].waitForExistence(timeout: 5)
-        )
+        assertStepIsShown("Benachrichtigungen", number: 4)
+    }
+
+    /// „Zurück“ leads to the previous step. The first step has no such
+    /// button, because it would do nothing there (FR-02).
+    func testBackButtonLeadsToThePreviousStep() {
+        application.launch()
+        assertStepIsShown("Farbschema", number: 1)
+        XCTAssertFalse(application.buttons["Zurück"].exists)
+        application.buttons["Weiter"].tap()
+        assertStepIsShown("Textgröße", number: 2)
+        application.buttons["Zurück"].tap()
+        assertStepIsShown("Farbschema", number: 1)
     }
 
     /// Skipping the onboarding finishes it with the current values and
@@ -72,8 +82,7 @@ final class OnboardingFlowUITests: XCTestCase {
     /// The notification consent step shows the honest purpose text and
     /// either the permission trigger or the resumed outcome of the
     /// system state (FR-03, FR-06): a first launch offers „Erlauben",
-    /// a re-askable denial offers „Erneut fragen", and a granted
-    /// permission shows the result.
+    /// and an earlier decision shows its result.
     func testConsentStepShowsHonestPurposeAndTrigger() {
         application.launch()
         XCTAssertTrue(
@@ -87,21 +96,32 @@ final class OnboardingFlowUITests: XCTestCase {
             ).firstMatch.waitForExistence(timeout: 5)
         )
         let allowTrigger = application.buttons["Erlauben"]
-        let reAskTrigger = application.buttons["Erneut fragen"]
         let grantedResult = UITestSupport.descendants(
             containing: "sind erlaubt",
             in: application
         )
         let deniedResult = UITestSupport.descendants(
-            containing: "abgelehnt",
+            containing: "sind nicht erlaubt",
             in: application
         )
         XCTAssertTrue(
             allowTrigger.waitForExistence(timeout: 5)
-                || reAskTrigger.firstMatch.waitForExistence(timeout: 2)
                 || grantedResult.firstMatch.waitForExistence(timeout: 2)
                 || deniedResult.firstMatch.waitForExistence(timeout: 2),
             "the consent step must offer the trigger or show the resumed outcome"
+        )
+    }
+
+    /// Waits for the heading of a step (FR-02, FR-03).
+    ///
+    /// - Parameters:
+    ///   - title: The title of the step.
+    ///   - number: The position of the step, counted from one.
+    private func assertStepIsShown(_ title: String, number: Int) {
+        XCTAssertTrue(
+            UITestSupport.stepTitle(title, number: number, in: application)
+                .waitForExistence(timeout: 10),
+            "step \(number) of the onboarding must be shown"
         )
     }
 

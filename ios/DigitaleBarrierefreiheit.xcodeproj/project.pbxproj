@@ -52,6 +52,25 @@
 		B000000000000000000002E /* NewsContentCache.swift in Sources */ = {isa = PBXBuildFile; fileRef = F0000000000000000000055 /* NewsContentCache.swift */; };
 		B000000000000000000002F /* UserDefaultsNotificationConsentStateRepository.swift in Sources */ = {isa = PBXBuildFile; fileRef = F0000000000000000000056 /* UserDefaultsNotificationConsentStateRepository.swift */; };
 		B0000000000000000000030 /* UserDefaultsNewsContentCache.swift in Sources */ = {isa = PBXBuildFile; fileRef = F0000000000000000000057 /* UserDefaultsNewsContentCache.swift */; };
+		B0000000000000000000031 /* AddressLineBreaks.swift in Sources */ = {isa = PBXBuildFile; fileRef = F000000000000000000005F /* AddressLineBreaks.swift */; };
+		B0000000000000000000032 /* NewsContent.swift in Sources */ = {isa = PBXBuildFile; fileRef = F0000000000000000000060 /* NewsContent.swift */; };
+		B0000000000000000000033 /* AddressText.swift in Sources */ = {isa = PBXBuildFile; fileRef = F0000000000000000000061 /* AddressText.swift */; };
+		B0000000000000000000034 /* AppearanceOptionCatalog.swift in Sources */ = {isa = PBXBuildFile; fileRef = F0000000000000000000062 /* AppearanceOptionCatalog.swift */; };
+		B0000000000000000000035 /* BrandButton.swift in Sources */ = {isa = PBXBuildFile; fileRef = F0000000000000000000063 /* BrandButton.swift */; };
+		B0000000000000000000036 /* BrandTextButton.swift in Sources */ = {isa = PBXBuildFile; fileRef = F0000000000000000000064 /* BrandTextButton.swift */; };
+		B0000000000000000000037 /* ExternalAddressLink.swift in Sources */ = {isa = PBXBuildFile; fileRef = F0000000000000000000065 /* ExternalAddressLink.swift */; };
+		B0000000000000000000038 /* HighContrastBorder.swift in Sources */ = {isa = PBXBuildFile; fileRef = F0000000000000000000066 /* HighContrastBorder.swift */; };
+		B0000000000000000000039 /* OutboundLinkLabel.swift in Sources */ = {isa = PBXBuildFile; fileRef = F0000000000000000000067 /* OutboundLinkLabel.swift */; };
+		B000000000000000000003A /* StatusMessage.swift in Sources */ = {isa = PBXBuildFile; fileRef = F0000000000000000000068 /* StatusMessage.swift */; };
+		B000000000000000000003B /* TapTarget.swift in Sources */ = {isa = PBXBuildFile; fileRef = F0000000000000000000069 /* TapTarget.swift */; };
+		B000000000000000000003C /* VoiceOver.swift in Sources */ = {isa = PBXBuildFile; fileRef = F000000000000000000006A /* VoiceOver.swift */; };
+		B000000000000000000003D /* NewsListRow.swift in Sources */ = {isa = PBXBuildFile; fileRef = F000000000000000000006B /* NewsListRow.swift */; };
+		B000000000000000000003E /* NewsListStatus.swift in Sources */ = {isa = PBXBuildFile; fileRef = F000000000000000000006C /* NewsListStatus.swift */; };
+		B000000000000000000003F /* NotificationConsentView.swift in Sources */ = {isa = PBXBuildFile; fileRef = F000000000000000000006D /* NotificationConsentView.swift */; };
+		B0000000000000000000040 /* OnboardingStepTitle.swift in Sources */ = {isa = PBXBuildFile; fileRef = F000000000000000000006E /* OnboardingStepTitle.swift */; };
+		B0000000000000000000041 /* AssociationAddress.swift in Sources */ = {isa = PBXBuildFile; fileRef = F000000000000000000006F /* AssociationAddress.swift */; };
+		B0000000000000000000042 /* ContactRow.swift in Sources */ = {isa = PBXBuildFile; fileRef = F0000000000000000000070 /* ContactRow.swift */; };
+		B0000000000000000000043 /* InfoRow.swift in Sources */ = {isa = PBXBuildFile; fileRef = F0000000000000000000071 /* InfoRow.swift */; };
 		B10000000000000000000001 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = F000000000000000000001A /* Assets.xcassets */; };
 		B10000000000000000000002 /* Localizable.xcstrings in Resources */ = {isa = PBXBuildFile; fileRef = F000000000000000000001B /* Localizable.xcstrings */; };
 		B20000000000000000000001 /* DomainModelTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = F0000000000000000000020 /* DomainModelTests.swift */; };
@@ -77,6 +96,9 @@
 		B20000000000000000000016 /* UserDefaultsAppearanceSettingsRepositoryTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = F000000000000000000005A /* UserDefaultsAppearanceSettingsRepositoryTests.swift */; };
 		B20000000000000000000017 /* UserDefaultsNotificationConsentStateRepositoryTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = F000000000000000000005B /* UserDefaultsNotificationConsentStateRepositoryTests.swift */; };
 		B20000000000000000000018 /* UserDefaultsNewsContentCacheTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = F000000000000000000005C /* UserDefaultsNewsContentCacheTests.swift */; };
+		B20000000000000000000019 /* AddressLineBreaksTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = F0000000000000000000072 /* AddressLineBreaksTests.swift */; };
+		B2000000000000000000001A /* AppearanceOptionCatalogTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = F0000000000000000000073 /* AppearanceOptionCatalogTests.swift */; };
+		B2000000000000000000001B /* LoadGate.swift in Sources */ = {isa = PBXBuildFile; fileRef = F0000000000000000000074 /* LoadGate.swift */; };
 		B3000000000000000000001 /* AppLaunchTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = F0000000000000000000023 /* AppLaunchTests.swift */; };
 		B3000000000000000000002 /* UITestSupport.swift in Sources */ = {isa = PBXBuildFile; fileRef = F0000000000000000000027 /* UITestSupport.swift */; };
 		B3000000000000000000003 /* OnboardingFlowUITests.swift in Sources */ = {isa = PBXBuildFile; fileRef = F0000000000000000000028 /* OnboardingFlowUITests.swift */; };
@@ -84,6 +106,8 @@
 		B3000000000000000000005 /* SettingsFlowUITests.swift in Sources */ = {isa = PBXBuildFile; fileRef = F000000000000000000002A /* SettingsFlowUITests.swift */; };
 		B3000000000000000000006 /* AccessibilityUITests.swift in Sources */ = {isa = PBXBuildFile; fileRef = F000000000000000000005D /* AccessibilityUITests.swift */; };
 		B3000000000000000000007 /* OnboardingColorSchemeUITests.swift in Sources */ = {isa = PBXBuildFile; fileRef = F000000000000000000005E /* OnboardingColorSchemeUITests.swift */; };
+		B3000000000000000000008 /* AccessibilityAuditUITests.swift in Sources */ = {isa = PBXBuildFile; fileRef = F0000000000000000000075 /* AccessibilityAuditUITests.swift */; };
+		B3000000000000000000009 /* LargeTextUITests.swift in Sources */ = {isa = PBXBuildFile; fileRef = F0000000000000000000076 /* LargeTextUITests.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
@@ -165,6 +189,30 @@ F000000000000000000005E /* OnboardingColorSchemeUITests.swift */ = {isa = PBXFil
 		F0000000000000000000028 /* OnboardingFlowUITests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OnboardingFlowUITests.swift; sourceTree = "<group>"; };
 		F0000000000000000000029 /* NewsFlowUITests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NewsFlowUITests.swift; sourceTree = "<group>"; };
 		F000000000000000000002A /* SettingsFlowUITests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SettingsFlowUITests.swift; sourceTree = "<group>"; };
+		F000000000000000000005F /* AddressLineBreaks.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AddressLineBreaks.swift; sourceTree = "<group>"; };
+		F0000000000000000000060 /* NewsContent.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NewsContent.swift; sourceTree = "<group>"; };
+		F0000000000000000000061 /* AddressText.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AddressText.swift; sourceTree = "<group>"; };
+		F0000000000000000000062 /* AppearanceOptionCatalog.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppearanceOptionCatalog.swift; sourceTree = "<group>"; };
+		F0000000000000000000063 /* BrandButton.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BrandButton.swift; sourceTree = "<group>"; };
+		F0000000000000000000064 /* BrandTextButton.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BrandTextButton.swift; sourceTree = "<group>"; };
+		F0000000000000000000065 /* ExternalAddressLink.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ExternalAddressLink.swift; sourceTree = "<group>"; };
+		F0000000000000000000066 /* HighContrastBorder.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HighContrastBorder.swift; sourceTree = "<group>"; };
+		F0000000000000000000067 /* OutboundLinkLabel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OutboundLinkLabel.swift; sourceTree = "<group>"; };
+		F0000000000000000000068 /* StatusMessage.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StatusMessage.swift; sourceTree = "<group>"; };
+		F0000000000000000000069 /* TapTarget.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TapTarget.swift; sourceTree = "<group>"; };
+		F000000000000000000006A /* VoiceOver.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = VoiceOver.swift; sourceTree = "<group>"; };
+		F000000000000000000006B /* NewsListRow.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NewsListRow.swift; sourceTree = "<group>"; };
+		F000000000000000000006C /* NewsListStatus.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NewsListStatus.swift; sourceTree = "<group>"; };
+		F000000000000000000006D /* NotificationConsentView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NotificationConsentView.swift; sourceTree = "<group>"; };
+		F000000000000000000006E /* OnboardingStepTitle.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OnboardingStepTitle.swift; sourceTree = "<group>"; };
+		F000000000000000000006F /* AssociationAddress.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AssociationAddress.swift; sourceTree = "<group>"; };
+		F0000000000000000000070 /* ContactRow.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ContactRow.swift; sourceTree = "<group>"; };
+		F0000000000000000000071 /* InfoRow.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = InfoRow.swift; sourceTree = "<group>"; };
+		F0000000000000000000072 /* AddressLineBreaksTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AddressLineBreaksTests.swift; sourceTree = "<group>"; };
+		F0000000000000000000073 /* AppearanceOptionCatalogTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppearanceOptionCatalogTests.swift; sourceTree = "<group>"; };
+		F0000000000000000000074 /* LoadGate.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LoadGate.swift; sourceTree = "<group>"; };
+		F0000000000000000000075 /* AccessibilityAuditUITests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AccessibilityAuditUITests.swift; sourceTree = "<group>"; };
+		F0000000000000000000076 /* LargeTextUITests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LargeTextUITests.swift; sourceTree = "<group>"; };
 		F0000000000000000000024 /* DigitaleBarrierefreiheit.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = DigitaleBarrierefreiheit.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		F0000000000000000000025 /* DigitaleBarrierefreiheitTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = DigitaleBarrierefreiheitTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 		F0000000000000000000026 /* DigitaleBarrierefreiheitUITests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = DigitaleBarrierefreiheitUITests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
@@ -238,6 +286,7 @@ F000000000000000000005E /* OnboardingColorSchemeUITests.swift */ = {isa = PBXFil
 				F0000000000000000000007 /* TextSizeConfiguration.swift */,
 				F0000000000000000000032 /* BrandTheme.swift */,
 				F0000000000000000000033 /* NewsDateFormatter.swift */,
+				F000000000000000000005F /* AddressLineBreaks.swift */,
 			);
 			path = Core;
 			sourceTree = "<group>";
@@ -262,6 +311,7 @@ F000000000000000000005E /* OnboardingColorSchemeUITests.swift */ = {isa = PBXFil
 				F0000000000000000000053 /* NewsLoadError.swift */,
 				F000000000000000000000E /* NotificationPermissionState.swift */,
 				F0000000000000000000036 /* NotificationConsentState.swift */,
+				F0000000000000000000060 /* NewsContent.swift */,
 			);
 			path = Models;
 			sourceTree = "<group>";
@@ -318,6 +368,8 @@ F000000000000000000005E /* OnboardingColorSchemeUITests.swift */ = {isa = PBXFil
 				F0000000000000000000016 /* OnboardingView.swift */,
 				F0000000000000000000035 /* OnboardingStep.swift */,
 				F0000000000000000000037 /* OnboardingViewModel.swift */,
+				F000000000000000000006D /* NotificationConsentView.swift */,
+				F000000000000000000006E /* OnboardingStepTitle.swift */,
 			);
 			path = Onboarding;
 			sourceTree = "<group>";
@@ -329,6 +381,8 @@ F000000000000000000005E /* OnboardingColorSchemeUITests.swift */ = {isa = PBXFil
 				F0000000000000000000018 /* NewsDetailView.swift */,
 				F0000000000000000000038 /* NewsListViewModel.swift */,
 				F000000000000000000004F /* NewsTeaserText.swift */,
+				F000000000000000000006B /* NewsListRow.swift */,
+				F000000000000000000006C /* NewsListStatus.swift */,
 			);
 			path = News;
 			sourceTree = "<group>";
@@ -338,6 +392,9 @@ F000000000000000000005E /* OnboardingColorSchemeUITests.swift */ = {isa = PBXFil
 			children = (
 				F0000000000000000000019 /* AppearanceSettingsView.swift */,
 				F000000000000000000003A /* SettingsViewModel.swift */,
+				F000000000000000000006F /* AssociationAddress.swift */,
+				F0000000000000000000070 /* ContactRow.swift */,
+				F0000000000000000000071 /* InfoRow.swift */,
 			);
 			path = Settings;
 			sourceTree = "<group>";
@@ -349,6 +406,16 @@ F000000000000000000005E /* OnboardingColorSchemeUITests.swift */ = {isa = PBXFil
 				F000000000000000000003C /* AppearanceOptionList.swift */,
 				F000000000000000000003D /* LocalBrandTheme.swift */,
 				F000000000000000000003E /* BrandThemeModifier.swift */,
+				F0000000000000000000061 /* AddressText.swift */,
+				F0000000000000000000062 /* AppearanceOptionCatalog.swift */,
+				F0000000000000000000063 /* BrandButton.swift */,
+				F0000000000000000000064 /* BrandTextButton.swift */,
+				F0000000000000000000065 /* ExternalAddressLink.swift */,
+				F0000000000000000000066 /* HighContrastBorder.swift */,
+				F0000000000000000000067 /* OutboundLinkLabel.swift */,
+				F0000000000000000000068 /* StatusMessage.swift */,
+				F0000000000000000000069 /* TapTarget.swift */,
+				F000000000000000000006A /* VoiceOver.swift */,
 			);
 			path = Components;
 			sourceTree = "<group>";
@@ -389,6 +456,9 @@ F000000000000000000005E /* OnboardingColorSchemeUITests.swift */ = {isa = PBXFil
 				F000000000000000000005A /* UserDefaultsAppearanceSettingsRepositoryTests.swift */,
 				F000000000000000000005B /* UserDefaultsNotificationConsentStateRepositoryTests.swift */,
 				F000000000000000000005C /* UserDefaultsNewsContentCacheTests.swift */,
+				F0000000000000000000072 /* AddressLineBreaksTests.swift */,
+				F0000000000000000000073 /* AppearanceOptionCatalogTests.swift */,
+				F0000000000000000000074 /* LoadGate.swift */,
 			);
 			path = DigitaleBarrierefreiheitTests;
 			sourceTree = "<group>";
@@ -403,6 +473,8 @@ F000000000000000000005E /* OnboardingColorSchemeUITests.swift */ = {isa = PBXFil
 				F000000000000000000002A /* SettingsFlowUITests.swift */,
 				F000000000000000000005D /* AccessibilityUITests.swift */,
 				F000000000000000000005E /* OnboardingColorSchemeUITests.swift */,
+				F0000000000000000000075 /* AccessibilityAuditUITests.swift */,
+				F0000000000000000000076 /* LargeTextUITests.swift */,
 			);
 			path = DigitaleBarrierefreiheitUITests;
 			sourceTree = "<group>";
@@ -589,6 +661,25 @@ F000000000000000000005E /* OnboardingColorSchemeUITests.swift */ = {isa = PBXFil
 				B000000000000000000002E /* NewsContentCache.swift in Sources */,
 				B000000000000000000002F /* UserDefaultsNotificationConsentStateRepository.swift in Sources */,
 				B0000000000000000000030 /* UserDefaultsNewsContentCache.swift in Sources */,
+				B0000000000000000000031 /* AddressLineBreaks.swift in Sources */,
+				B0000000000000000000032 /* NewsContent.swift in Sources */,
+				B0000000000000000000033 /* AddressText.swift in Sources */,
+				B0000000000000000000034 /* AppearanceOptionCatalog.swift in Sources */,
+				B0000000000000000000035 /* BrandButton.swift in Sources */,
+				B0000000000000000000036 /* BrandTextButton.swift in Sources */,
+				B0000000000000000000037 /* ExternalAddressLink.swift in Sources */,
+				B0000000000000000000038 /* HighContrastBorder.swift in Sources */,
+				B0000000000000000000039 /* OutboundLinkLabel.swift in Sources */,
+				B000000000000000000003A /* StatusMessage.swift in Sources */,
+				B000000000000000000003B /* TapTarget.swift in Sources */,
+				B000000000000000000003C /* VoiceOver.swift in Sources */,
+				B000000000000000000003D /* NewsListRow.swift in Sources */,
+				B000000000000000000003E /* NewsListStatus.swift in Sources */,
+				B000000000000000000003F /* NotificationConsentView.swift in Sources */,
+				B0000000000000000000040 /* OnboardingStepTitle.swift in Sources */,
+				B0000000000000000000041 /* AssociationAddress.swift in Sources */,
+				B0000000000000000000042 /* ContactRow.swift in Sources */,
+				B0000000000000000000043 /* InfoRow.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -619,6 +710,9 @@ F000000000000000000005E /* OnboardingColorSchemeUITests.swift */ = {isa = PBXFil
 				B20000000000000000000016 /* UserDefaultsAppearanceSettingsRepositoryTests.swift in Sources */,
 				B20000000000000000000017 /* UserDefaultsNotificationConsentStateRepositoryTests.swift in Sources */,
 				B20000000000000000000018 /* UserDefaultsNewsContentCacheTests.swift in Sources */,
+				B20000000000000000000019 /* AddressLineBreaksTests.swift in Sources */,
+				B2000000000000000000001A /* AppearanceOptionCatalogTests.swift in Sources */,
+				B2000000000000000000001B /* LoadGate.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -633,6 +727,8 @@ F000000000000000000005E /* OnboardingColorSchemeUITests.swift */ = {isa = PBXFil
 				B3000000000000000000005 /* SettingsFlowUITests.swift in Sources */,
 				B3000000000000000000006 /* AccessibilityUITests.swift in Sources */,
 				B3000000000000000000007 /* OnboardingColorSchemeUITests.swift in Sources */,
+				B3000000000000000000008 /* AccessibilityAuditUITests.swift in Sources */,
+				B3000000000000000000009 /* LargeTextUITests.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};

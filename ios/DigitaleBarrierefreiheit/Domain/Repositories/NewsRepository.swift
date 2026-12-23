@@ -6,8 +6,9 @@ import Foundation
 /// implementation is active; Release 1 is backed by the association's RSS
 /// feed (D-21).
 public protocol NewsRepository: Sendable {
-    /// All available news items, newest first.
+    /// Loads all available news items, newest first, and says whether they
+    /// are only the last known state (D-24).
     ///
     /// - Throws: ``NewsLoadError`` when the content cannot be loaded.
-    func loadNewsArticles() async throws -> [NewsArticle]
+    func loadNewsContent() async throws -> NewsContent
 }

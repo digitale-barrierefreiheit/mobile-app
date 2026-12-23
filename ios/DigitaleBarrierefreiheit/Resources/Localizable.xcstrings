@@ -51,7 +51,7 @@
     "de": {
      "stringUnit": {
       "state": "translated",
-      "value": "Endet die Einrichtung mit den aktuellen Einstellungen"
+      "value": "Beendet die Einrichtung mit den aktuellen Einstellungen"
      }
     }
    }
@@ -188,24 +188,13 @@
     }
    }
   },
-  "onboarding_notifications_denied": {
-   "extractionState": "manual",
-   "localizations": {
-    "de": {
-     "stringUnit": {
-      "state": "translated",
-      "value": "Benachrichtigungen wurden abgelehnt. Sie können die Erlaubnis später in den Systemeinstellungen erteilen."
-     }
-    }
-   }
-  },
   "onboarding_notifications_permanently_denied": {
    "extractionState": "manual",
    "localizations": {
     "de": {
      "stringUnit": {
       "state": "translated",
-      "value": "Benachrichtigungen wurden dauerhaft abgelehnt. Sie können die Erlaubnis in den Systemeinstellungen erteilen."
+      "value": "Benachrichtigungen sind nicht erlaubt. Sie können sie in den Systemeinstellungen erlauben."
      }
     }
    }
@@ -375,13 +364,13 @@
     }
    }
   },
-  "option_selected": {
+  "option_chosen": {
    "extractionState": "manual",
    "localizations": {
     "de": {
      "stringUnit": {
       "state": "translated",
-      "value": "ausgewählt"
+      "value": "%@ ausgewählt"
      }
     }
    }
@@ -425,7 +414,7 @@
     "de": {
      "stringUnit": {
       "state": "translated",
-      "value": "Zum Öffnen antippen"
+      "value": "Öffnet die Nachricht"
      }
     }
    }
@@ -470,6 +459,17 @@
      "stringUnit": {
       "state": "translated",
       "value": "Der Originalartikel ist in dieser App nicht verlinkt."
+     }
+    }
+   }
+  },
+  "link_open_failed": {
+   "extractionState": "manual",
+   "localizations": {
+    "de": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Der Link konnte nicht geöffnet werden. Sie können die Adresse selbst in einen Browser eingeben: %@"
      }
     }
    }
@@ -623,7 +623,62 @@
     "de": {
      "stringUnit": {
       "state": "translated",
-      "value": "0911 477 94 24-0\n(Freitags 12–16 Uhr)"
+      "value": "0911 477 94 24-0"
+     }
+    }
+   }
+  },
+  "settings_association_phone_hours": {
+   "extractionState": "manual",
+   "localizations": {
+    "de": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Sie erreichen uns freitags von 12 bis 16 Uhr."
+     }
+    }
+   }
+  },
+  "settings_email_hint": {
+   "extractionState": "manual",
+   "localizations": {
+    "de": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Öffnet eine neue E-Mail an den Verein"
+     }
+    }
+   }
+  },
+  "settings_email_failed": {
+   "extractionState": "manual",
+   "localizations": {
+    "de": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Auf diesem Gerät gibt es keine App für E-Mails. Unsere Adresse ist: %@"
+     }
+    }
+   }
+  },
+  "settings_phone_hint": {
+   "extractionState": "manual",
+   "localizations": {
+    "de": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Ruft den Verein an"
+     }
+    }
+   }
+  },
+  "settings_phone_failed": {
+   "extractionState": "manual",
+   "localizations": {
+    "de": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Auf diesem Gerät gibt es keine App zum Telefonieren. Unsere Nummer ist: %@"
      }
     }
    }
@@ -760,35 +815,46 @@
     }
    }
   },
-  "news_list_refresh_failed": {
+  "news_list_refresh": {
    "extractionState": "manual",
    "localizations": {
     "de": {
      "stringUnit": {
       "state": "translated",
-      "value": "Die Nachrichten konnten nicht aktualisiert werden."
+      "value": "Aktualisieren"
      }
     }
    }
   },
-  "onboarding_notifications_ask_again": {
+  "news_list_refreshing": {
    "extractionState": "manual",
    "localizations": {
     "de": {
      "stringUnit": {
       "state": "translated",
-      "value": "Erneut fragen"
+      "value": "Die Nachrichten werden aktualisiert."
      }
     }
    }
   },
-  "onboarding_notifications_ask_again_hint": {
+  "news_list_refreshed": {
    "extractionState": "manual",
    "localizations": {
     "de": {
      "stringUnit": {
       "state": "translated",
-      "value": "Fragt die Erlaubnis für Benachrichtigungen erneut an."
+      "value": "Die Nachrichten wurden aktualisiert."
+     }
+    }
+   }
+  },
+  "news_list_last_known_state": {
+   "extractionState": "manual",
+   "localizations": {
+    "de": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Neue Nachrichten konnten nicht geladen werden. Sie sehen die zuletzt geladenen Nachrichten."
      }
     }
    }

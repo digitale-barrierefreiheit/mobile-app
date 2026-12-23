@@ -8,8 +8,8 @@ import UIKit
 /// The modifier is applied exactly once at the root. It resolves the
 /// variant from the app settings and the system settings (light/dark,
 /// increased contrast), publishes the resolved ``BrandTheme`` via the
-/// environment, maps the text size level onto Dynamic Type, and tints
-/// all controls with the brand primary color. For explicit light/dark
+/// environment, adds the text size level to the text size of the device,
+/// and tints all controls with the accent color. For explicit light/dark
 /// choices the window scheme is forced, so no screen paints its own
 /// background and the window chrome follows the theme (FR-02, FR-07,
 /// D-22, D-23); for the system default mode the window override stays
@@ -30,6 +30,9 @@ public struct BrandThemeModifier: ViewModifier {
 
     /// The system increased-contrast setting (AGENTS.md §7.7).
     @Environment(\.colorSchemeContrast) private var systemContrast
+
+    /// The text size that the device asks for (FR-07, D-44).
+    @Environment(\.dynamicTypeSize) private var deviceTextSize
 
     /// Creates the modifier.
     ///
@@ -86,27 +89,29 @@ public struct BrandThemeModifier: ViewModifier {
         appearanceSettings.visualStyle == .highContrast || systemContrast != .standard
     }
 
+    /// The text size of the whole app: the one of the device plus the
+    /// steps that the person has chosen in the app (FR-02, D-44).
+    private var textSize: DynamicTypeSize {
+        TextSizeConfiguration.dynamicTypeSize(
+            for: appearanceSettings.textSizeLevel,
+            deviceSize: deviceTextSize
+        )
+    }
+
     /// The content with the resolved theme, window color scheme,
-    /// Dynamic Type size and brand tint applied (FR-02, FR-05).
+    /// Dynamic Type size and accent color applied (FR-02, FR-05).
+    ///
+    /// The text size always applies, also when it is the one of the
+    /// device. The screens thus stay the same views when the person tries
+    /// out another size, and VoiceOver keeps its place.
     public func body(content: Content) -> some View {
         let theme = BrandTheme.resolve(dark: darkModeActive, highContrast: highContrastActive)
-        let textCategory = TextSizeConfiguration.dynamicTypeSize(for: appearanceSettings.textSizeLevel)
-        return themedContent(content: content, textCategory: textCategory)
+        return content
+            .dynamicTypeSize(textSize)
             .environment(\.brandTheme, theme)
             .environment(\.colorScheme, effectiveWindowColorScheme)
             .preferredColorScheme(windowColorSchemeOverride)
-            .tint(theme.primary.asColor)
-    }
-
-    /// Applies the Dynamic Type size only for explicit sizes, leaving
-    /// the device setting untouched for the system default (FR-02).
-    @ViewBuilder
-    private func themedContent(content: Content, textCategory: DynamicTypeSize?) -> some View {
-        if let textCategory {
-            content.dynamicTypeSize(textCategory)
-        } else {
-            content
-        }
+            .tint(theme.accent.asColor)
     }
 }
 

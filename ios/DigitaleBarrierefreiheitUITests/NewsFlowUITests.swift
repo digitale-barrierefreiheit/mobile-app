@@ -69,6 +69,34 @@ final class NewsFlowUITests: XCTestCase {
         )
     }
 
+    /// The button „Aktualisieren“ refreshes the list without a gesture and
+    /// says on the screen how that went, also for a person who has
+    /// scrolled down and also the second time (FR-04, FR-07, D-47).
+    func testRefreshButtonShowsTheOutcome() {
+        _ = waitForFirstNewsRow()
+        application.swipeUp()
+        application.swipeUp()
+        for attempt in 1 ... 2 {
+            application.buttons["Aktualisieren"].tap()
+            XCTAssertTrue(
+                UITestSupport.waitUntilHittable(refreshOutcome, timeout: feedLoadTimeout),
+                "refresh \(attempt) must say on the screen how it went"
+            )
+        }
+    }
+
+    /// The message about a finished refresh: the news are new, or the
+    /// list shows the last known ones (D-24).
+    private var refreshOutcome: XCUIElement {
+        application.descendants(matching: .any).matching(
+            NSPredicate(
+                format: "label CONTAINS %@ OR label CONTAINS %@",
+                "Nachrichten wurden aktualisiert",
+                "zuletzt geladenen Nachrichten"
+            )
+        ).firstMatch
+    }
+
     /// Opening a news item shows its detail with the full text and
     /// either the labeled original link or the „not linked" note
     /// (FR-04, D-02, D-21).

@@ -3,35 +3,49 @@ import DigitaleBarrierefreiheit
 
 /// In-memory fake of `NewsRepository` for unit tests.
 ///
-/// Delivers a configurable article list, records the number of loads
-/// and can simulate a load failure, so tests can verify the
-/// presentation layer against the seam (FR-04, AGENTS.md §5.1).
+/// Answers every load with the next prepared outcome, and with the last
+/// one from then on. It records the number of loads and can hold a load in
+/// flight, so tests can verify the presentation layer against the seam
+/// (FR-04, AGENTS.md §5.1).
 final class FakeNewsRepository: NewsRepository, @unchecked Sendable {
-    /// The articles the fake delivers.
-    private let articles: [NewsArticle]
+    /// What the loads deliver, one after the other.
+    private let outcomes: [Result<NewsContent, NewsLoadError>]
 
-    /// The error the fake throws on every load, when set.
-    private let loadError: NewsLoadError?
+    /// The gates holding the individual loads in flight.
+    private var loadGates: [Int: LoadGate] = [:]
 
-    /// The number of `loadNewsArticles` calls.
+    /// The number of `loadNewsContent` calls.
     private(set) var loadCount = 0
 
-    /// Creates the fake with a fixed article list.
+    /// Creates the fake.
     ///
-    /// - Parameters:
-    ///   - articles: The articles to deliver.
-    ///   - loadError: Error to throw on every load, or nil for success.
-    init(articles: [NewsArticle] = [], loadError: NewsLoadError? = nil) {
-        self.articles = articles
-        self.loadError = loadError
+    /// - Parameter outcomes: What the loads deliver, one after the other;
+    ///   the last outcome also answers all further loads.
+    init(outcomes: [Result<NewsContent, NewsLoadError>]) {
+        self.outcomes = outcomes
     }
 
-    /// All available news items, newest first.
-    func loadNewsArticles() async throws -> [NewsArticle] {
+    /// Creates a fake that delivers the same articles on every load.
+    ///
+    /// - Parameter articles: The articles to deliver.
+    convenience init(articles: [NewsArticle]) {
+        self.init(outcomes: [.success(NewsContent(articles: articles))])
+    }
+
+    /// Holds a load in flight until the returned gate opens (FR-04).
+    ///
+    /// - Parameter loadNumber: The load to hold, counted from one.
+    func gate(forLoad loadNumber: Int) -> LoadGate {
+        let gate = LoadGate()
+        loadGates[loadNumber] = gate
+        return gate
+    }
+
+    /// Delivers the next prepared outcome.
+    func loadNewsContent() async throws -> NewsContent {
         loadCount += 1
-        if let loadError {
-            throw loadError
-        }
-        return articles
+        let outcome = outcomes[min(loadCount, outcomes.count) - 1]
+        await loadGates[loadCount]?.waitForOpening()
+        return try outcome.get()
     }
 }

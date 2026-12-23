@@ -21,11 +21,18 @@ public struct BrandTheme: Equatable, Sendable {
     /// The secondary text color on the surface.
     public let onSurfaceVariant: BrandColorToken
 
-    /// The primary action color.
+    /// The primary action color, which fills the main buttons.
     public let primary: BrandColorToken
 
     /// The text color on primary actions.
     public let onPrimary: BrandColorToken
+
+    /// The color of buttons without a background, links and the selected
+    /// tab (D-49).
+    ///
+    /// These words and symbols stand directly on the surface, where the
+    /// primary action color is too dark in dark mode.
+    public let accent: BrandColorToken
 
     /// The secondary text color for metadata lines.
     public let secondary: BrandColorToken
@@ -41,6 +48,7 @@ public struct BrandTheme: Equatable, Sendable {
         onSurfaceVariant: BrandColorPalette.onLightSecondary,
         primary: BrandColorPalette.brandMagentaDeep,
         onPrimary: BrandColorPalette.surfaceLight,
+        accent: BrandColorPalette.brandMagentaDeep,
         secondary: BrandColorPalette.brandBlue,
         isHighContrast: false
     )
@@ -51,7 +59,9 @@ public struct BrandTheme: Equatable, Sendable {
     /// (decision D-28): white on `brandMagenta` reaches exactly 4.5:1,
     /// the bare minimum, while white on `brandMagentaDeep` reaches
     /// 7.4:1, so the button content keeps its contrast margin on the
-    /// dark surface.
+    /// dark surface. The accent is the bright magenta instead (decision
+    /// D-49): the deep magenta itself would only reach 2.5:1 on the dark
+    /// surface.
     public static let normalDark = BrandTheme(
         surface: BrandColorPalette.surfaceDark,
         surfaceVariant: BrandColorPalette.surfaceDark,
@@ -59,6 +69,7 @@ public struct BrandTheme: Equatable, Sendable {
         onSurfaceVariant: BrandColorPalette.onDarkSecondary,
         primary: BrandColorPalette.brandMagentaDeep,
         onPrimary: BrandColorPalette.surfaceLight,
+        accent: BrandColorPalette.brandMagentaBright,
         secondary: BrandColorPalette.onDarkSecondary,
         isHighContrast: false
     )
@@ -72,6 +83,7 @@ public struct BrandTheme: Equatable, Sendable {
         onSurfaceVariant: BrandColorPalette.surfaceDark,
         primary: BrandColorPalette.brandMagentaDeep,
         onPrimary: BrandColorPalette.surfaceLight,
+        accent: BrandColorPalette.brandMagentaDeep,
         secondary: BrandColorPalette.brandBlueDeep,
         isHighContrast: true
     )
@@ -89,6 +101,7 @@ public struct BrandTheme: Equatable, Sendable {
         onSurfaceVariant: BrandColorPalette.surfaceLight,
         primary: BrandColorPalette.brandMagentaBright,
         onPrimary: BrandColorPalette.surfaceBlack,
+        accent: BrandColorPalette.brandMagentaBright,
         secondary: BrandColorPalette.brandBlueBright,
         isHighContrast: true
     )

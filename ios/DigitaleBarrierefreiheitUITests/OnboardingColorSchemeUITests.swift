@@ -23,7 +23,10 @@ final class OnboardingColorSchemeUITests: XCTestCase {
         XCTAssertTrue(
             application.staticTexts[UITestSupport.onboardingTitle].waitForExistence(timeout: 10)
         )
-        XCTAssertTrue(application.staticTexts["Farbschema"].waitForExistence(timeout: 5))
+        XCTAssertTrue(
+            UITestSupport.stepTitle("Farbschema", number: 1, in: application)
+                .waitForExistence(timeout: 5)
+        )
 
         let deviceIsDark =
             UIScreen.main.traitCollection.userInterfaceStyle == .dark

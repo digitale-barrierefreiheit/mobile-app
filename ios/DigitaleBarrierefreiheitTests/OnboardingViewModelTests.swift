@@ -6,6 +6,9 @@ import DigitaleBarrierefreiheit
 private final class PermissionRequestStub: @unchecked Sendable {
     /// Whether the faked system dialog grants the permission.
     var result = false
+
+    /// Keeps the faked dialog open until it opens; nil answers at once.
+    var answerGate: LoadGate?
 }
 
 /// Specification of the onboarding workflow model (FR-02, FR-03).
@@ -13,9 +16,9 @@ private final class PermissionRequestStub: @unchecked Sendable {
 /// The model starts on the color scheme step with the persisted draft
 /// or the system defaults preselected, walks the steps in order, keeps
 /// the appearance draft in memory and persists it atomically only on
-/// skip or finish (AC-02a). The notification consent maps the system
-/// outcome onto the consent state, seeds from the system plus the
-/// persisted outcome and persists terminal outcomes (FR-03, FR-06).
+/// skip or finish (AC-02a). The notification consent starts with the
+/// persisted outcome, follows the system as soon as it has answered and
+/// persists terminal outcomes (FR-03, FR-06).
 @MainActor
 @Suite
 struct OnboardingViewModelTests {
@@ -44,7 +47,8 @@ struct OnboardingViewModelTests {
             notificationConsentStateRepository: consentStateRepository,
             notificationPermissionRepository: notificationPermissionRepository,
             requestNotificationPermission: { [permissionRequestStub] in
-                permissionRequestStub.result
+                await permissionRequestStub.answerGate?.waitForOpening()
+                return permissionRequestStub.result
             }
         )
     }
@@ -191,55 +195,113 @@ struct OnboardingViewModelTests {
         #expect(consentStateRepository.storedConsentState == .denied)
     }
 
-    /// The seeding reports granted when the system already allows
-    /// notifications (FR-03).
+    /// A request without a decision, for example because of an error,
+    /// leaves the action „Erlauben“ in place (FR-03).
     @Test
-    func shouldSeedGrantedConsentFromSystemState() async {
+    func shouldOfferTheRequestAgainWithoutADecision() async {
+        let viewModel = makeViewModel()
+        notificationPermissionRepository.currentState = .notDetermined
+        await viewModel.requestNotificationPermission()
+        #expect(viewModel.notificationConsentState == .notRequested)
+        #expect(consentStateRepository.storedConsentState == nil)
+    }
+
+    /// The step starts with the persisted outcome until the system has
+    /// answered (FR-03, FR-06).
+    @Test
+    func shouldStartWithThePersistedConsentOutcome() {
+        consentStateRepository.storedConsentState = .permanentlyDenied
+        #expect(makeViewModel().notificationConsentState == .permanentlyDenied)
+    }
+
+    /// The step shows what the system allows (FR-03).
+    @Test(
+        arguments: [
+            (NotificationPermissionState.notDetermined, NotificationConsentState.notRequested),
+            (.granted, .granted),
+            (.denied, .denied),
+            (.permanentlyDenied, .permanentlyDenied)
+        ]
+    )
+    func shouldFollowThePermissionOfTheSystem(
+        systemState: NotificationPermissionState,
+        consentState: NotificationConsentState
+    ) async {
+        let viewModel = makeViewModel()
+        notificationPermissionRepository.currentState = systemState
+        await viewModel.refreshNotificationConsentState()
+        #expect(viewModel.notificationConsentState == consentState)
+    }
+
+    /// The system has the last word: a permission that was given or taken
+    /// back in the system settings counts, whatever is persisted (FR-03,
+    /// FR-06).
+    @Test
+    func shouldNoticeAChangeInTheSystemSettings() async {
+        consentStateRepository.storedConsentState = .permanentlyDenied
         let viewModel = makeViewModel()
         notificationPermissionRepository.currentState = .granted
-        await viewModel.seedInitialStates()
+        await viewModel.refreshNotificationConsentState()
         #expect(viewModel.notificationConsentState == .granted)
-    }
-
-    /// The seeding reports not requested when the system never asked
-    /// and nothing was persisted (FR-03, FR-06).
-    @Test
-    func shouldSeedNotRequestedWithoutSystemDecision() async {
-        let viewModel = makeViewModel()
-        notificationPermissionRepository.currentState = .notDetermined
-        await viewModel.seedInitialStates()
-        #expect(viewModel.notificationConsentState == .notRequested)
-    }
-
-    /// The seeding resumes the persisted outcome when the system
-    /// never asked (FR-03, FR-06).
-    @Test
-    func shouldSeedPersistedOutcomeWithoutSystemDecision() async {
-        let viewModel = makeViewModel()
-        consentStateRepository.storedConsentState = .granted
-        notificationPermissionRepository.currentState = .notDetermined
-        await viewModel.seedInitialStates()
-        #expect(viewModel.notificationConsentState == .granted)
-    }
-
-    /// The seeding falls back to denied when the system denies and
-    /// nothing was persisted (FR-03).
-    @Test
-    func shouldSeedDeniedWithoutPersistedOutcome() async {
-        let viewModel = makeViewModel()
-        notificationPermissionRepository.currentState = .denied
-        await viewModel.seedInitialStates()
-        #expect(viewModel.notificationConsentState == .denied)
-    }
-
-    /// The seeding resumes the persisted outcome when the system
-    /// denies (FR-03, FR-06).
-    @Test
-    func shouldSeedPersistedOutcomeForSystemDenial() async {
-        let viewModel = makeViewModel()
-        consentStateRepository.storedConsentState = .permanentlyDenied
-        notificationPermissionRepository.currentState = .denied
-        await viewModel.seedInitialStates()
+        notificationPermissionRepository.currentState = .permanentlyDenied
+        await viewModel.refreshNotificationConsentState()
         #expect(viewModel.notificationConsentState == .permanentlyDenied)
+    }
+
+    /// While the system dialog is open, only its own result counts. The
+    /// system is not even asked, because its answer would be outdated as
+    /// soon as the user has decided (FR-03).
+    @Test
+    func shouldLeaveAnOpenSystemDialogAlone() async {
+        let dialog = LoadGate()
+        permissionRequestStub.answerGate = dialog
+        permissionRequestStub.result = true
+        notificationPermissionRepository.currentState = .notDetermined
+        let viewModel = makeViewModel()
+        let request = Task { await viewModel.requestNotificationPermission() }
+        await waitUntil { viewModel.notificationConsentState == .requestPending }
+        await viewModel.refreshNotificationConsentState()
+        #expect(viewModel.notificationConsentState == .requestPending)
+        #expect(notificationPermissionRepository.readCount == 0)
+        dialog.open()
+        await request.value
+        #expect(viewModel.notificationConsentState == .granted)
+    }
+
+    /// A slow answer of the system does not close a dialog that the user
+    /// has opened in the meantime (FR-03).
+    @Test
+    func shouldIgnoreAnAnswerThatArrivesDuringTheSystemDialog() async {
+        let slowAnswer = LoadGate()
+        let dialog = LoadGate()
+        notificationPermissionRepository.answerGate = slowAnswer
+        notificationPermissionRepository.currentState = .notDetermined
+        permissionRequestStub.answerGate = dialog
+        permissionRequestStub.result = true
+        let viewModel = makeViewModel()
+        let refresh = Task { await viewModel.refreshNotificationConsentState() }
+        await waitUntil { notificationPermissionRepository.readCount == 1 }
+        let request = Task { await viewModel.requestNotificationPermission() }
+        await waitUntil { viewModel.notificationConsentState == .requestPending }
+        slowAnswer.open()
+        await refresh.value
+        #expect(viewModel.notificationConsentState == .requestPending)
+        dialog.open()
+        await request.value
+        #expect(viewModel.notificationConsentState == .granted)
+    }
+
+    /// Waits until a condition holds or the deadline is over.
+    ///
+    /// - Parameter condition: What the test waits for.
+    private func waitUntil(_ condition: () -> Bool) async {
+        let deadline = ContinuousClock.now + .seconds(5)
+        while !condition() {
+            guard ContinuousClock.now < deadline else {
+                Issue.record("The expected state was not reached in time.")
+                return
+            }
+            try? await Task.sleep(for: .milliseconds(5))
+        }
     }
 }

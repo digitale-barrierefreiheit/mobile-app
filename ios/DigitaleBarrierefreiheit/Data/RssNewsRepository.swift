@@ -77,52 +77,49 @@ public struct RssNewsRepository: NewsRepository {
 
     /// Loads all news items, newest first (FR-04, D-21, D-24).
     ///
-    /// Falls back to the cached feed document when the download fails
-    /// or the fresh content is unreadable or empty.
+    /// Falls back to the last successful download when the feed cannot be
+    /// reached or its content is unreadable or empty, and says so.
     ///
     /// - Throws: ``NewsLoadError`` when neither the fresh feed nor the
     ///   cache can be evaluated.
-    public func loadNewsArticles() async throws -> [NewsArticle] {
-        let feedXml = try await resolveFeedXml()
+    public func loadNewsContent() async throws -> NewsContent {
+        do {
+            return NewsContent(articles: try await downloadArticles())
+        } catch {
+            return try lastKnownContent(after: error)
+        }
+    }
+
+    /// Downloads the feed and keeps its document for the time without a
+    /// connection (D-24).
+    ///
+    /// - Throws: ``NewsLoadError/invalidFeedContent`` when the feed has no
+    ///   usable items, or the error of the network call.
+    private func downloadArticles() async throws -> [NewsArticle] {
+        let feedContent = try await fetchFeedContent(feedAddress)
+        guard let feedXml = String(data: feedContent, encoding: .utf8) else {
+            throw NewsLoadError.invalidFeedContent
+        }
         let articles = RssNewsContentParser.parseNewsArticles(fromRssXml: feedXml)
         guard !articles.isEmpty else {
             throw NewsLoadError.invalidFeedContent
         }
+        newsContentCache?.saveCachedFeedContent(feedXml)
         return articles
     }
 
-    /// Resolves the feed document: the fresh download, and on failure
-    /// the cached document (D-24).
+    /// The content of the last successful download (D-24).
     ///
-    /// - Throws: ``NewsLoadError/feedUnreachable`` when the download
-    ///   fails and nothing is cached.
-    private func resolveFeedXml() async throws -> String {
-        do {
-            let feedContent = try await fetchFeedContent(feedAddress)
-            guard let freshFeedXml = String(data: feedContent, encoding: .utf8) else {
-                throw NewsLoadError.invalidFeedContent
-            }
-            guard RssNewsContentParser.parseNewsArticles(fromRssXml: freshFeedXml).isEmpty else {
-                newsContentCache?.saveCachedFeedContent(freshFeedXml)
-                return freshFeedXml
-            }
-            if let cachedFeedXml = newsContentCache?.loadCachedFeedContent() {
-                return cachedFeedXml
-            }
-            throw NewsLoadError.invalidFeedContent
-        } catch is CancellationError {
-            throw NewsLoadError.feedUnreachable
-        } catch let error as NewsLoadError {
-            if let cachedFeedXml = newsContentCache?.loadCachedFeedContent() {
-                return cachedFeedXml
-            }
-            throw error
-        } catch {
-            if let cachedFeedXml = newsContentCache?.loadCachedFeedContent() {
-                return cachedFeedXml
-            }
-            throw NewsLoadError.feedUnreachable
+    /// - Parameter loadFailure: Why the feed could not deliver anything.
+    /// - Throws: ``NewsLoadError`` for [loadFailure] when nothing usable is
+    ///   cached.
+    private func lastKnownContent(after loadFailure: Error) throws -> NewsContent {
+        let articles = newsContentCache?.loadCachedFeedContent()
+            .map(RssNewsContentParser.parseNewsArticles(fromRssXml:)) ?? []
+        guard !articles.isEmpty else {
+            throw loadFailure as? NewsLoadError ?? .feedUnreachable
         }
+        return NewsContent(articles: articles, isLastKnownState: true)
     }
 
     /// The default network call: system session with a bounded timeout,

@@ -5,21 +5,26 @@ import SwiftUI
 /// Shows the feed items, newest first, with title, date and teaser; the
 /// teaser is a shortened form of the body (AGENTS.md §5.1: the
 /// presentation never learns where the content comes from). Tapping a
-/// row opens the detail screen through the shared navigation state.
-/// Loading and failure are shown with their own content, and the
-/// failure offers a retry action that is announced to VoiceOver
-/// (FR-07, AGENTS.md §8). The loaded list can be pulled down to refresh
-/// the content, and a failed refresh is announced so a VoiceOver user
-/// always perceives the outcome (FR-07).
+/// row opens the detail screen through the shared navigation state. A
+/// message above the items says what is happening with the content, for
+/// example that it is loading or that it is only the last known state
+/// (D-24), and VoiceOver speaks it (FR-07, AGENTS.md §8).
+///
+/// The person refreshes the list with the button „Aktualisieren“ or by
+/// pulling it down (D-42, D-47): the gesture alone would shut out people
+/// who cannot pull.
 public struct NewsListView: View {
+    /// The name of the row with the message, to which the list can scroll.
+    private static let statusMessageRow = "news_list_status"
+
     /// The news content of this screen.
     public let newsListViewModel: NewsListViewModel
 
     /// The shared navigation state opening the detail (FR-04).
     public let navigationState: AppNavigationState
 
-    /// The resolved theme tokens (AGENTS.md §4.1, §4.2).
-    @Environment(\.brandTheme) private var brandTheme
+    /// The text size of the app.
+    @Environment(\.dynamicTypeSize) private var textSize
 
     /// Creates the news list screen.
     ///
@@ -35,139 +40,125 @@ public struct NewsListView: View {
     }
 
     public var body: some View {
-        Group {
-            switch newsListViewModel.contentState {
-            case .loading:
-                loadingContent
-            case .failed:
-                failedContent
-            case .loaded(let articles):
-                articleList(articles)
-            }
+        ScrollViewReader { scrollProxy in
+            screenContent
+                .toolbar {
+                    if hasRefreshButtonInBar {
+                        ToolbarItem(placement: .primaryAction) {
+                            Button("news_list_refresh") {
+                                scrollToBeginning(with: scrollProxy)
+                                refresh()
+                            }
+                        }
+                    }
+                }
         }
         .navigationTitle("news_list_title")
-        .onChange(of: newsListViewModel.contentState) { _, state in
-            announceStateChange(state)
+    }
+
+    /// The list or, as long as there is none, the message about it.
+    ///
+    /// The stack stays the same view when the articles arrive. Only then
+    /// does it notice the change that it has to announce.
+    private var screenContent: some View {
+        ZStack {
+            if newsListViewModel.articles.isEmpty {
+                contentWithoutArticles
+            } else {
+                articleList
+            }
         }
-        .onChange(of: newsListViewModel.hasRefreshFailed) { _, hasRefreshFailed in
-            guard hasRefreshFailed else {
+        .onChange(of: newsListViewModel.status) { _, status in
+            guard let message = status.message else {
                 return
             }
-            AccessibilityNotification.Announcement(
-                String(localized: "news_list_refresh_failed")
-            ).post()
+            VoiceOver.speakNext(message)
         }
     }
 
-    /// The content while the feed is loading (FR-04).
-    private var loadingContent: some View {
-        VStack(spacing: 16) {
-            ProgressView()
-            Text("news_list_loading")
-                .font(.body)
-                .multilineTextAlignment(.center)
-        }
-        .padding(16)
-        .accessibilityElement(children: .combine)
-        .accessibilityLabel(Text("news_list_loading"))
-    }
-
-    /// The content when the feed could not be loaded (FR-04, AGENTS.md §8).
-    private var failedContent: some View {
-        VStack(spacing: 16) {
-            Text("news_list_error")
-                .font(.body)
-                .multilineTextAlignment(.center)
-            Button {
-                newsListViewModel.loadNewsArticles()
-            } label: {
-                Text("news_list_retry")
-                    .frame(maxWidth: .infinity, minHeight: 56)
-            }
-            .buttonStyle(.borderedProminent)
-            .accessibilityHint(Text("news_list_retry_hint"))
-        }
-        .padding(16)
-    }
-
-    /// The list of loaded feed items (FR-04).
+    /// Whether „Aktualisieren“ stands in the bar beside the title.
     ///
-    /// Pulling the list down refreshes the content through the view
-    /// model; SwiftUI keeps the rows visible and shows the system
-    /// progress indicator until the refresh finishes (FR-04, FR-07).
-    private func articleList(_ articles: [NewsArticle]) -> some View {
+    /// The letters in a bar of iOS hardly grow. With very large text, the
+    /// button therefore stands above the list (FR-07).
+    private var hasRefreshButtonInBar: Bool {
+        !newsListViewModel.articles.isEmpty && !textSize.isAccessibilitySize
+    }
+
+    /// The message while nothing is there yet or when nothing could be
+    /// loaded (FR-04, AGENTS.md §8).
+    private var contentWithoutArticles: some View {
+        ScrollView {
+            VStack(alignment: .leading, spacing: 16) {
+                statusMessage
+                if newsListViewModel.status == .loadFailed {
+                    BrandButton(titleKey: "news_list_retry", fillsWidth: true) {
+                        newsListViewModel.retryLoadingNewsArticles()
+                    }
+                    .accessibilityHint(Text("news_list_retry_hint"))
+                }
+            }
+            .padding(16)
+        }
+    }
+
+    /// The list of loaded feed items below the message about them (FR-04).
+    private var articleList: some View {
         List {
-            ForEach(articles) { article in
-                NewsListRow(newsArticle: article) {
-                    navigationState.openNewsArticle(article)
+            if textSize.isAccessibilitySize {
+                Section {
+                    BrandTextButton(titleKey: "news_list_refresh", action: refresh)
+                }
+            }
+            if newsListViewModel.status.message != nil {
+                Section {
+                    statusMessage
+                        .id(Self.statusMessageRow)
+                }
+            }
+            Section {
+                ForEach(newsListViewModel.articles) { article in
+                    NewsListRow(newsArticle: article) {
+                        navigationState.openNewsArticle(article)
+                    }
                 }
             }
         }
         .refreshable {
-            newsListViewModel.refreshNewsArticles()
+            await newsListViewModel.refreshNewsArticles()
         }
     }
 
-    /// Announces a content state change to VoiceOver (FR-07).
-    private func announceStateChange(_ state: NewsListContentState) {
-        guard case .failed = state else {
-            return
-        }
-        AccessibilityNotification.Announcement(
-            String(localized: "news_list_error")
-        ).post()
-    }
-}
-
-/// One row of the news list (FR-04, D-21).
-private struct NewsListRow: View {
-    /// The article to show.
-    let newsArticle: NewsArticle
-
-    /// Opens the detail of the article.
-    let onOpen: () -> Void
-
-    /// The resolved theme tokens (AGENTS.md §4.1, §4.2).
-    @Environment(\.brandTheme) private var brandTheme
-
-    /// The border width of the high-contrast variant (AGENTS.md §4.2).
-    private var highContrastBorderWidth: CGFloat {
-        2
-    }
-
-    var body: some View {
-        Button(action: onOpen) {
-            VStack(alignment: .leading, spacing: 4) {
-                Text(newsArticle.title)
-                    .font(.headline)
-                Text(germanDate)
-                    .font(.subheadline)
-                    .foregroundStyle(brandTheme.secondary.asColor)
-                Text(NewsTeaserText.teaser(for: newsArticle.body))
-                    .font(.body)
-            }
-            .frame(maxWidth: .infinity, alignment: .leading)
-            .contentShape(Rectangle())
-        }
-        .buttonStyle(.plain)
-        .accessibilityIdentifier("news_list_row")
-        .accessibilityElement(children: .combine)
-        .accessibilityHint(Text("news_list_item_hint"))
-        .overlay(highContrastRowBorder)
-    }
-
-    /// The visible border of the high-contrast variant, so the list
-    /// rows never rely on color alone (AGENTS.md §4.2, §7.5).
+    /// What is happening with the content; nothing when the list is up to
+    /// date.
     @ViewBuilder
-    private var highContrastRowBorder: some View {
-        if brandTheme.isHighContrast {
-            Rectangle()
-                .stroke(brandTheme.onSurface.asColor, lineWidth: highContrastBorderWidth)
+    private var statusMessage: some View {
+        if let message = newsListViewModel.status.message {
+            StatusMessage(message: message, isInProgress: newsListViewModel.status == .loading)
         }
     }
 
-    /// The German publication date of the row.
-    private var germanDate: String {
-        NewsDateFormatter.format(newsArticle.publishedAt)
+    /// Refreshes the list without a gesture (D-47).
+    ///
+    /// The button for it stays usable while a refresh is running, because
+    /// a disabled button is hard to read; the view model ignores a second
+    /// refresh.
+    private func refresh() {
+        Task {
+            await newsListViewModel.refreshNewsArticles()
+        }
+    }
+
+    /// Goes back to the beginning of the list, because that is where the
+    /// message about the refresh stands.
+    ///
+    /// Before the first refresh there is no message yet. It then appears
+    /// above the first article and pushes it down. A list that already
+    /// shows its beginning does not move.
+    private func scrollToBeginning(with scrollProxy: ScrollViewProxy) {
+        if newsListViewModel.status.message != nil {
+            scrollProxy.scrollTo(Self.statusMessageRow)
+        } else if let firstArticle = newsListViewModel.articles.first {
+            scrollProxy.scrollTo(firstArticle.id)
+        }
     }
 }

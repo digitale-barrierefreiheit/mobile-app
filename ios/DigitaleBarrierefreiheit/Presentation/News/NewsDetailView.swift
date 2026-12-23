@@ -48,12 +48,19 @@ public struct NewsDetailView: View {
     @ViewBuilder
     private var originalContent: some View {
         if let originalUrl = originalUrl {
-            Link(destination: originalUrl) {
-                Text(String(format: String(localized: "news_detail_open_original"), hostOf(originalUrl)))
-                    .frame(maxWidth: .infinity, minHeight: 56, alignment: .leading)
+            ExternalAddressLink(
+                address: originalUrl.absoluteString,
+                hintKey: "news_detail_link_hint",
+                failureMessage: String(
+                    format: String(localized: "link_open_failed"),
+                    originalUrl.absoluteString
+                )
+            ) {
+                OutboundLinkLabel(
+                    String(format: String(localized: "news_detail_open_original"), hostOf(originalUrl))
+                )
             }
             .font(.body)
-            .accessibilityHint(Text("news_detail_link_hint"))
         } else {
             Text("news_detail_no_link")
                 .font(.body)

@@ -63,6 +63,18 @@ struct BrandThemeTests {
         #expect(normalDark.onPrimary == BrandColorPalette.surfaceLight)
     }
 
+    /// Links and buttons without a background use the bright magenta on
+    /// dark surfaces and the deep one on light surfaces (D-49).
+    @Test
+    func shouldUseAnAccentThatStandsOutFromTheSurface() {
+        for highContrast in [false, true] {
+            let light = BrandTheme.resolve(dark: false, highContrast: highContrast)
+            #expect(light.accent == BrandColorPalette.brandMagentaDeep)
+            let dark = BrandTheme.resolve(dark: true, highContrast: highContrast)
+            #expect(dark.accent == BrandColorPalette.brandMagentaBright)
+        }
+    }
+
     /// Only the high-contrast variants are flagged flat (FR-07).
     @Test
     func shouldFlagOnlyTheHighContrastVariantsAsFlat() {

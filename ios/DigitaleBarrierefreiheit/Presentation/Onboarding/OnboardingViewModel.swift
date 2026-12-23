@@ -7,11 +7,10 @@ import Observation
 /// permission outcome onto the consent state. The draft is persisted
 /// only when the workflow ends via skip or finish (AC-02a); the commit
 /// goes through ``AppAppearanceState`` so the main screen picks up the
-/// result immediately. The consent step resumes from the persisted
-/// outcome plus the current system state, so a re-run of the
-/// onboarding (for example after reinstalling the app on a device that
-/// already decided once) does not ask the user a second time
-/// (FR-03, FR-06).
+/// result immediately. The consent step starts with the last outcome
+/// that the app knows of; as soon as the system has answered, only its
+/// current state counts, because the user can change the permission in
+/// the system settings at any time (FR-03, FR-06).
 @MainActor
 @Observable
 public final class OnboardingViewModel {
@@ -52,8 +51,8 @@ public final class OnboardingViewModel {
     /// The appearance draft resumes from the persisted settings, so an
     /// interrupted onboarding (AC-02a) shows the user their previous
     /// choices; a first start shows the system defaults. The consent
-    /// state starts at ``NotificationConsentState/notRequested`` and is
-    /// seeded by ``seedInitialStates`` once the system state is known.
+    /// state starts with the persisted outcome and is corrected by
+    /// ``refreshNotificationConsentState()`` once the system has answered.
     ///
     /// - Parameters:
     ///   - appearanceState: Shared appearance state for the draft commit.
@@ -81,30 +80,26 @@ public final class OnboardingViewModel {
         self.colorSchemeMode = persistedSettings.colorSchemeMode
         self.textSizeLevel = persistedSettings.textSizeLevel
         self.visualStyle = persistedSettings.visualStyle
-        self.notificationConsentState = .notRequested
+        self.notificationConsentState =
+            notificationConsentStateRepository.loadPersistedConsentState() ?? .notRequested
     }
 
-    /// Seeds the consent state from the system state and the persisted
-    /// outcome (FR-03, FR-06).
+    /// Reads the notification permission from the system (FR-03).
     ///
-    /// A device that already granted the permission never sees the
-    /// consent screen again; a device that never was asked resumes at
-    /// ``NotificationConsentState/notRequested``; a device that denied
-    /// once resumes at the persisted outcome, so the „Erneut fragen"
-    /// path stays reachable.
-    public func seedInitialStates() async {
-        switch await notificationPermissionRepository.readCurrentState() {
-        case .granted:
-            notificationConsentState = .granted
-        case .notDetermined:
-            notificationConsentState =
-                notificationConsentStateRepository.loadPersistedConsentState()
-                ?? .notRequested
-        case .denied, .permanentlyDenied:
-            notificationConsentState =
-                notificationConsentStateRepository.loadPersistedConsentState()
-                ?? .denied
+    /// The user can change it in the system settings while the app waits
+    /// in the background; without this, the step would keep saying that
+    /// notifications are not allowed. An open system dialog is left alone,
+    /// because it reports its result itself. The user may also open it
+    /// while the system is still answering.
+    public func refreshNotificationConsentState() async {
+        guard notificationConsentState != .requestPending else {
+            return
         }
+        let systemState = await notificationPermissionRepository.readCurrentState()
+        guard notificationConsentState != .requestPending else {
+            return
+        }
+        notificationConsentState = consentState(for: systemState)
     }
 
     /// The appearance settings represented by the current draft
@@ -171,25 +166,28 @@ public final class OnboardingViewModel {
     /// outcome (FR-06).
     public func requestNotificationPermission() async {
         notificationConsentState = .requestPending
-        let granted = await requestNotificationPermission()
+        let isGranted = await requestNotificationPermission()
         notificationConsentState =
-            granted
+            isGranted
                 ? .granted
-                : await mapDeniedPermissionOutcome()
+                : consentState(for: await notificationPermissionRepository.readCurrentState())
         persistConsentStateIfTerminal()
     }
 
-    /// Maps a denied request onto the consent state (FR-03).
-    private func mapDeniedPermissionOutcome() async -> NotificationConsentState {
-        switch await notificationPermissionRepository.readCurrentState() {
+    /// The consent state that fits what the system allows right now
+    /// (FR-03).
+    private func consentState(
+        for systemState: NotificationPermissionState
+    ) -> NotificationConsentState {
+        switch systemState {
+        case .notDetermined:
+            return .notRequested
         case .granted:
             return .granted
         case .denied:
             return .denied
         case .permanentlyDenied:
             return .permanentlyDenied
-        case .notDetermined:
-            return notificationConsentStateRepository.loadPersistedConsentState() ?? .denied
         }
     }
 

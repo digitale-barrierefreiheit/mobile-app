@@ -9,12 +9,16 @@ final class FakeNotificationPermissionRepository: NotificationPermissionReposito
     /// The state the fake reports.
     var currentState = NotificationPermissionState.denied
 
+    /// Holds the answer back until it opens; nil answers at once.
+    var answerGate: LoadGate?
+
     /// The number of `readCurrentState` calls.
     private(set) var readCount = 0
 
     /// The current permission state as reported by the system.
     func readCurrentState() async -> NotificationPermissionState {
         readCount += 1
+        await answerGate?.waitForOpening()
         return currentState
     }
 }

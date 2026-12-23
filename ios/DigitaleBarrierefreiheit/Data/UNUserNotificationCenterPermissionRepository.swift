@@ -8,21 +8,20 @@ public struct UNUserNotificationCenterPermissionRepository:
     NotificationPermissionRepository {
     /// The current permission state as reported by the system.
     ///
-    /// The system distinguishes between a one-time denial and a
-    /// permanent one only through the authorization status; iOS has no
-    /// separate „permanently denied" status, so the one-time denial is
-    /// ``NotificationPermissionState/denied`` and the re-ask path of
-    /// the consent step stays available (FR-03).
+    /// iOS shows its dialog only once: after a refusal, asking again does
+    /// nothing at all. Every refusal is therefore
+    /// ``NotificationPermissionState/permanentlyDenied``, so the consent
+    /// step leads to the system settings (FR-03).
     public func readCurrentState() async -> NotificationPermissionState {
         let notificationSettings =
             await UNUserNotificationCenter.current().notificationSettings()
         switch notificationSettings.authorizationStatus {
-        case .authorized, .provisional:
+        case .authorized, .provisional, .ephemeral:
             return .granted
         case .notDetermined:
             return .notDetermined
         case .denied:
-            return .denied
+            return .permanentlyDenied
         @unknown default:
             return .notDetermined
         }

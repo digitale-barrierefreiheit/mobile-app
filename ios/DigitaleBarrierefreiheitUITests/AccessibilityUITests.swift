@@ -13,10 +13,6 @@ final class AccessibilityUITests: XCTestCase {
     /// The default tap target height of this app in points (FR-07.4).
     private let defaultTapTargetHeight: CGFloat = 56
 
-    /// The selection state word appended to the option row labels
-    /// (FR-07.5).
-    private let selectionStateWord = "ausgewählt"
-
     /// Resets the persisted state before each test (FR-02, AC-02a).
     override func setUpWithError() throws {
         continueAfterFailure = false
@@ -31,20 +27,17 @@ final class AccessibilityUITests: XCTestCase {
         super.tearDown()
     }
 
-    /// The preselected option carries the selection state in its
-    /// label, so the selection never relies on color alone
-    /// (FR-07.5, AGENTS.md §7.5).
+    /// The preselected option tells VoiceOver that it is selected, so the
+    /// selection never relies on color alone (FR-07.5, AGENTS.md §7.5).
     func testPreselectedOptionCarriesTheSelectionState() {
         application.launch()
         XCTAssertTrue(
             application.staticTexts[UITestSupport.onboardingTitle].waitForExistence(timeout: 10)
         )
-        let preselectedRow = UITestSupport.buttons(
-            containing: "Folgt der Einstellung des Geräts, \(selectionStateWord)",
-            in: application
-        )
+        let preselectedRow = systemDefaultRow
+        XCTAssertTrue(preselectedRow.waitForExistence(timeout: 5))
         XCTAssertTrue(
-            preselectedRow.firstMatch.waitForExistence(timeout: 5),
+            preselectedRow.isSelected,
             "the preselected color scheme option must announce its selection state"
         )
     }
@@ -56,25 +49,27 @@ final class AccessibilityUITests: XCTestCase {
         XCTAssertTrue(
             application.staticTexts[UITestSupport.onboardingTitle].waitForExistence(timeout: 10)
         )
-        XCTAssertTrue(application.buttons["Dunkel"].waitForExistence(timeout: 5))
-        application.buttons["Dunkel"].tap()
-        let selectedRow = UITestSupport.buttons(
-            containing: "Dunkel, \(selectionStateWord)",
-            in: application
-        )
+        let darkRow = application.buttons["Dunkel"]
+        XCTAssertTrue(darkRow.waitForExistence(timeout: 5))
+        XCTAssertFalse(darkRow.isSelected)
+        darkRow.tap()
         XCTAssertTrue(
-            selectedRow.firstMatch.waitForExistence(timeout: 5),
+            darkRow.isSelected,
             "the tapped option must announce its selection state"
         )
-        let formerDefaultRow = UITestSupport.buttons(
-            containing: "Folgt der Einstellung des Geräts, \(selectionStateWord)",
-            in: application
-        )
-        XCTAssertEqual(
-            formerDefaultRow.count,
-            0,
+        XCTAssertFalse(
+            systemDefaultRow.isSelected,
             "the former selection must no longer announce the selection state"
         )
+    }
+
+    /// The option of the first step that follows the device; only this
+    /// one has a description in its label (FR-02).
+    private var systemDefaultRow: XCUIElement {
+        UITestSupport.buttons(
+            containing: "Folgt der Einstellung des Geräts",
+            in: application
+        ).firstMatch
     }
 
     /// The prominent actions of the onboarding offer the default
