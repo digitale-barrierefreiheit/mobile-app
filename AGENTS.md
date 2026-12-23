@@ -439,6 +439,8 @@ presentation/settings/   appearance settings, app info, outbound links (FR-05)
   the app.
 - Launch screen: asset catalog (`UILaunchScreen` with brand background +
   logo image). No programmatic splash, no progress indicator (FR-01).
+  The system never makes the picture smaller, but cuts off what does not fit;
+  `scale` in the asset catalog decides how large it is.
 - Notifications: `UNUserNotificationCenter` authorization request; store the
   outcome; on permanent denial offer the system-settings link.
 - Persistence: `UserDefaults` behind the repository protocol; no raw
