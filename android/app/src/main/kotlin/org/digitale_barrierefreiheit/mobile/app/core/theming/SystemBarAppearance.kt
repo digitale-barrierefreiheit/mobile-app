@@ -6,6 +6,7 @@ import androidx.activity.compose.LocalActivity
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.SideEffect
 import androidx.compose.ui.graphics.toArgb
+import androidx.core.graphics.drawable.toDrawable
 import androidx.core.view.WindowInsetsControllerCompat
 
 /**
@@ -57,13 +58,18 @@ internal fun SystemBarAppearance(variant: AppearanceVariant) {
 
 /**
  * Applies [values] to the system bars of [window]: the icon color contrasts
- * with the surface, and the bar background (on devices without forced
- * edge-to-edge, Android < 15) matches the surface.
+ * with the surface, and the background of the bars matches it.
+ *
+ * Since Android 15, the bars have no color of their own. The system lays a
+ * veil in the color of the window behind its three buttons, so the window
+ * takes the color of the surface as well (D-55). Otherwise, a light strip
+ * stays below a dark screen.
  */
 internal fun applySystemBarAppearance(window: Window, values: SystemBarAppearanceValues) {
     val controller = WindowInsetsControllerCompat(window, window.decorView)
     controller.isAppearanceLightStatusBars = values.isAppearanceLightStatusBars
     controller.isAppearanceLightNavigationBars = values.isAppearanceLightNavigationBars
+    window.setBackgroundDrawable(values.backgroundArgb.toDrawable())
     if (Build.VERSION.SDK_INT < Build.VERSION_CODES.VANILLA_ICE_CREAM) {
         window.statusBarColor = values.backgroundArgb
         window.navigationBarColor = values.backgroundArgb

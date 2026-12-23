@@ -2,6 +2,7 @@ package org.digitale_barrierefreiheit.mobile.app.core.theming
 
 import android.app.UiModeManager
 import android.content.res.Configuration
+import android.graphics.drawable.ColorDrawable
 import android.view.Window
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
@@ -150,6 +151,18 @@ class AppearanceThemeTest {
         val controller = WindowInsetsControllerCompat(window, window.decorView)
         assertTrue(controller.isAppearanceLightNavigationBars)
         assertEquals(BrandColorPalette.surfaceLight.toArgb(), window.navigationBarColor)
+    }
+
+    @Test
+    fun should_give_the_window_the_color_of_the_screen() {
+        val window = windowFor(
+            AppearanceSettings(
+                colorSchemeMode = ColorSchemeMode.Dark,
+                visualStyle = VisualStyle.HighContrast,
+            ),
+        )
+        val windowBackground = window.decorView.background as ColorDrawable
+        assertEquals(BrandColorPalette.surfaceBlack.toArgb(), windowBackground.color)
     }
 
     /** The service that knows the contrast setting of the device. */
