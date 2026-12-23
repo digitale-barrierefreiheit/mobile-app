@@ -17,7 +17,7 @@ ANDROID_TABLET_AVD ?=
 IOS_DIR := ios
 IOS_PROJECT := $(IOS_DIR)/DigitaleBarrierefreiheit.xcodeproj
 IOS_SCHEME := DigitaleBarrierefreiheit
-IOS_MIN_VERSION := 17
+IOS_MIN_VERSION := 18
 IOS_SIMULATOR ?=
 IOS_TABLET_SIMULATOR ?=
 IOS_FIND_SIMULATOR := sh $(IOS_DIR)/scripts/find-simulator.sh $(IOS_MIN_VERSION)
@@ -56,7 +56,7 @@ EMULATOR := $(ANDROID_HOME)/emulator/emulator
 .PHONY: help all build test ci run clean ios-open \
 	android-library android-build android-test android-coverage \
 	android-run android-run-tablet android-run-device android-reset \
-	ios-build ios-test ios-coverage ios-run ios-run-tablet ios-reset \
+	ios-library ios-build ios-test ios-coverage ios-run ios-run-tablet ios-reset \
 	ios-run-device ios-ensure-booted
 
 help: ## show this help (default target)
@@ -180,13 +180,16 @@ android-reset: ## remove the app from the Android emulator (fresh start with and
 		echo "App removed. Start it with: make android-run"; \
 	fi
 
-ios-build: ## build the iOS app for the simulator (Debug)
+ios-library: ## let the iOS app take the newest InCL library
+	@sh $(IOS_DIR)/scripts/update-library.sh
+
+ios-build: ios-library ## build the iOS app for the simulator (Debug)
 	@device=$(or $(IOS_RUN_DEVICE),$(IOS_PHONE)) && $(XCODEBUILD) build $(EXPLAIN_NO_DESTINATION)
 
-ios-test: ## run the iOS unit + UI test suites in the simulator
+ios-test: ios-library ## run the iOS unit + UI test suites in the simulator
 	@device=$(IOS_PHONE) && $(XCODEBUILD) test $(EXPLAIN_NO_DESTINATION)
 
-ios-coverage: ## run the iOS tests with code coverage (CI)
+ios-coverage: ios-library ## run the iOS tests with code coverage (CI)
 	@device=$(IOS_PHONE) && $(XCODEBUILD) -enableCodeCoverage YES test $(EXPLAIN_NO_DESTINATION)
 
 ios-run: ## build and start the app in the iOS phone simulator
@@ -232,5 +235,5 @@ ios-reset: ## remove the app from the phone and tablet simulator (fresh start wi
 		|| echo "The app was not installed on the tablet simulator."
 	@echo "App removed. Start it with: make ios-run or make ios-run-tablet"
 
-ios-open: ## open the iOS project in Xcode
+ios-open: ios-library ## open the iOS project in Xcode
 	@open $(IOS_PROJECT)

@@ -222,6 +222,12 @@ jobs:
       - name: Archive for App Store
         if: steps.appstoreconnect.outputs.available == 'true'
         run: |
+          cat > ios/Configuration/SigningOverride.xcconfig <<XCCONFIG
+          CODE_SIGN_STYLE = Manual
+          CODE_SIGN_IDENTITY = Apple Distribution
+          DEVELOPMENT_TEAM = ${IOS_TEAM_ID}
+          PROVISIONING_PROFILE_SPECIFIER = ${{ steps.signing.outputs.provisioningProfileName }}
+          XCCONFIG
           xcodebuild \
             -project ios/DigitaleBarrierefreiheit.xcodeproj \
             -scheme DigitaleBarrierefreiheit \
@@ -229,12 +235,8 @@ jobs:
             -destination 'generic/platform=iOS' \
             -derivedDataPath ios/build/DerivedData \
             -archivePath ios/build/DigitaleBarrierefreiheit.xcarchive \
-            CODE_SIGN_STYLE=Manual \
-            CODE_SIGN_IDENTITY="Apple Distribution" \
-             PROVISIONING_PROFILE_SPECIFIER="${{ steps.signing.outputs.provisioningProfileName }}" \
-             DEVELOPMENT_TEAM="$IOS_TEAM_ID" \
-             CURRENT_PROJECT_VERSION="${{ steps.buildnumber.outputs.buildNumber }}" \
-             archive
+            CURRENT_PROJECT_VERSION="${{ steps.buildnumber.outputs.buildNumber }}" \
+            archive
 
       - name: Write export options
         if: steps.appstoreconnect.outputs.available == 'true'

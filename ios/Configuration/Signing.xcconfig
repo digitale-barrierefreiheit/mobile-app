@@ -1,0 +1,16 @@
+// How the app is signed (D-62).
+//
+// Xcode signs the app with the account of the person who builds it. For the
+// App Store, the workflows write other settings into the file
+// SigningOverride.xcconfig, which never goes into the repository. It can also
+// hold the team of somebody who builds the app for their own iPhone:
+//
+//     DEVELOPMENT_TEAM = <ten letters and digits from the developer account>
+//
+// The settings stand here and not on the command line of xcodebuild, because
+// they would also reach the InCL library there. Its resources cannot be signed
+// like an app, and the build would fail.
+
+CODE_SIGN_STYLE = Automatic
+
+#include? "SigningOverride.xcconfig"

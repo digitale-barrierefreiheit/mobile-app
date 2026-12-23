@@ -18,6 +18,10 @@ build/
 *.ipa
 *.dSYM.zip
 *.dSYM
+# The app always takes the newest InCL library (D-56), so nobody shares the version that Xcode notes down.
+ios/DigitaleBarrierefreiheit.xcodeproj/project.xcworkspace/xcshareddata/swiftpm/
+# Holds the names of a developer account (D-62).
+ios/Configuration/SigningOverride.xcconfig
 
 # Tooling
 .DS_Store
