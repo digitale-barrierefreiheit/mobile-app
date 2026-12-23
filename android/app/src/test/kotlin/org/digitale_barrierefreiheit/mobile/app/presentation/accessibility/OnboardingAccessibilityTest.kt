@@ -128,7 +128,7 @@ class OnboardingAccessibilityTest {
         assertEquals(
             listOf(
                 "Benachrichtigungen wurden abgelehnt. " +
-                    "Sie können die Erlaubnis später in den Systemeinstellungen erteilen.",
+                    "Du kannst die Erlaubnis später in den Systemeinstellungen erteilen.",
             ),
             screenReader.spokenMessages,
         )

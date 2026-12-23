@@ -15,14 +15,14 @@
     <string name="onboarding_text_size_title">Textgröße</string>
     <string name="onboarding_visual_style_title">Gestaltung</string>
     <string name="onboarding_notifications_title">Benachrichtigungen</string>
-    <string name="onboarding_notifications_explanation">Diese App kann Sie per Benachrichtigung über neue Vereinsnachrichten informieren. Der Nachrichtentext folgt in einer späteren Version. Ohne Erlaubnis können Sie die App komplett nutzen – es erscheinen einfach keine Benachrichtigungen.</string>
+    <string name="onboarding_notifications_explanation">Diese App kann dich per Benachrichtigung über neue Vereinsnachrichten informieren. Der Nachrichtentext folgt in einer späteren Version. Ohne Erlaubnis kannst du die App komplett nutzen – es erscheinen einfach keine Benachrichtigungen.</string>
     <string name="onboarding_notifications_allow">Erlauben</string>
-    <string name="onboarding_notifications_granted">Benachrichtigungen sind erlaubt. Sie können diese Einstellung später in den Systemeinstellungen ändern.</string>
-    <string name="onboarding_notifications_denied">Benachrichtigungen wurden abgelehnt. Sie können die Erlaubnis später in den Systemeinstellungen erteilen.</string>
-    <string name="onboarding_notifications_permanently_denied">Benachrichtigungen sind nicht erlaubt. Sie können sie in den Systemeinstellungen erlauben.</string>
+    <string name="onboarding_notifications_granted">Benachrichtigungen sind erlaubt. Du kannst diese Einstellung später in den Systemeinstellungen ändern.</string>
+    <string name="onboarding_notifications_denied">Benachrichtigungen wurden abgelehnt. Du kannst die Erlaubnis später in den Systemeinstellungen erteilen.</string>
+    <string name="onboarding_notifications_permanently_denied">Benachrichtigungen sind nicht erlaubt. Du kannst sie in den Systemeinstellungen erlauben.</string>
     <string name="onboarding_notifications_open_settings">Zu den Systemeinstellungen</string>
     <string name="onboarding_notifications_ask_again">Erneut fragen</string>
-    <string name="link_open_failed">Der Link konnte nicht geöffnet werden. Sie können die Adresse selbst in einen Browser eingeben: %1$s</string>
+    <string name="link_open_failed">Der Link konnte nicht geöffnet werden. Du kannst die Adresse selbst in einen Browser eingeben: %1$s</string>
 
     <string name="color_scheme_system_default">Systemstandard</string>
     <string name="color_scheme_system_default_description">Folgt der Einstellung des Geräts</string>
@@ -35,9 +35,9 @@
     <string name="text_size_extra_large">Sehr groß</string>
     <string name="text_size_extra_extra_large">Extra groß</string>
     <string name="visual_style_normal">Normal</string>
-    <string name="visual_style_normal_description">Mit Akzenten und Effekten</string>
+    <string name="visual_style_normal_description">Kontrast wie am Gerät eingestellt</string>
     <string name="visual_style_high_contrast">Hoher Kontrast</string>
-    <string name="visual_style_high_contrast_description">Flach, ohne Schatten, Verläufe und Effekte</string>
+    <string name="visual_style_high_contrast_description">Mit kräftigeren Farben und Linien</string>
 
     <string name="news_tab">Nachrichten</string>
     <string name="settings_tab">Einstellungen</string>
@@ -49,7 +49,7 @@
     <string name="news_list_refresh">Aktualisieren</string>
     <string name="news_list_refreshing">Die Nachrichten werden aktualisiert.</string>
     <string name="news_list_refreshed">Die Nachrichten wurden aktualisiert.</string>
-    <string name="news_list_last_known_state">Neue Nachrichten konnten nicht geladen werden. Sie sehen die zuletzt geladenen Nachrichten.</string>
+    <string name="news_list_last_known_state">Neue Nachrichten konnten nicht geladen werden. Du siehst die zuletzt geladenen Nachrichten.</string>
     <string name="news_detail_title">Nachricht</string>
     <string name="news_detail_back">Zurück zur Liste</string>
     <string name="news_detail_open_original">Original öffnen: %1$s</string>
@@ -69,7 +69,7 @@
     <string name="settings_phone_label">Telefon</string>
     <string name="settings_association_email">verein@digitale-barrierefreiheit.org</string>
     <string name="settings_association_phone" tools:ignore="TypographyDashes">0911 477 94 24-0</string>
-    <string name="settings_association_phone_hours">Sie erreichen uns freitags von 12 bis 16&#160;Uhr.</string>
+    <string name="settings_association_phone_hours">Du erreichst uns freitags von 12 bis 16&#160;Uhr.</string>
     <string name="settings_email_action">E-Mail schreiben</string>
     <string name="settings_email_failed">Auf diesem Gerät gibt es keine App für E-Mails. Unsere Adresse ist: %1$s</string>
     <string name="settings_phone_action">Anrufen</string>

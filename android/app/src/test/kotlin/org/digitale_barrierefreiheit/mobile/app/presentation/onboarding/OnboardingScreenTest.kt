@@ -162,7 +162,7 @@ class OnboardingScreenTest {
         repeat(3) { composeRule.onNodeWithText("Weiter").performClick() }
         composeRule.onNodeWithText(
             "Benachrichtigungen sind nicht erlaubt. " +
-                "Sie können sie in den Systemeinstellungen erlauben.",
+                "Du kannst sie in den Systemeinstellungen erlauben.",
         ).assertIsDisplayed()
         composeRule.onNodeWithText("Zu den Systemeinstellungen").assertIsDisplayed()
         composeRule.activityRule.scenario.moveToState(Lifecycle.State.STARTED)

@@ -126,7 +126,7 @@ class NewsAccessibilityTest {
         assertEquals(
             listOf(
                 "Die Nachrichten werden aktualisiert.",
-                "Neue Nachrichten konnten nicht geladen werden. Sie sehen die zuletzt geladenen Nachrichten.",
+                "Neue Nachrichten konnten nicht geladen werden. Du siehst die zuletzt geladenen Nachrichten.",
             ),
             screenReader.spokenMessages,
         )

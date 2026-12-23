@@ -109,7 +109,7 @@ class NewsListScreenTest {
         showNewsDetail(originalArticleUrl = "https://www.example.org/nachricht") { false }
         composeRule.onNodeWithText("Original öffnen: www.example.org").performClick()
         composeRule.onNodeWithText(
-            "Der Link konnte nicht geöffnet werden. Sie können die Adresse selbst " +
+            "Der Link konnte nicht geöffnet werden. Du kannst die Adresse selbst " +
                 "in einen Browser eingeben: https://www.example.org/nachricht",
         ).assertIsDisplayed()
     }
@@ -155,7 +155,7 @@ class NewsListScreenTest {
             ),
         )
         composeRule.onNodeWithText(
-            "Neue Nachrichten konnten nicht geladen werden. Sie sehen die zuletzt geladenen Nachrichten.",
+            "Neue Nachrichten konnten nicht geladen werden. Du siehst die zuletzt geladenen Nachrichten.",
         ).assertIsDisplayed()
         composeRule.onNodeWithText("Von gestern").assertIsDisplayed()
     }
