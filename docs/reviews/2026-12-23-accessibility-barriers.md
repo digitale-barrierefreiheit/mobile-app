@@ -5,9 +5,9 @@ barriers that a review of the source code found on 23.12.2026, and two more
 that only showed up on a virtual Android device (D-54, D-55). The move to the
 association's own libraries (D-45) is not part of it.
 
-**Not ready to merge yet.** The UI tests of the iOS app have not run, and
-nobody has tried out either app with a screen reader on a real device. See
-„Ergebnis“ at the end.
+**Not ready to merge yet.** All automatic checks pass, but nobody has tried
+out either app with a screen reader on a real device. See „Ergebnis“ at the
+end.
 
 ## Scope
 
@@ -87,10 +87,22 @@ it is not TalkBack:
   contrast (3.6:1 before).
 - The app did not crash.
 
-iOS — without a Mac, with Swift 6.4.3 on Linux. SwiftUI, UIKit and XCTest do
-not exist there, so hand-written stand-ins took their place:
+Both apps — the CI on GitHub, run 51293947637 of 23.12.2026 for the commit
+252b77f. Both jobs passed:
 
-- 118 unit tests in 22 suites (101 before), 0 failures.
+- Android: the same command as above, with the same results.
+- iOS: compiled with Xcode 27.1, without a compiler warning in the app.
+- 118 unit tests in 22 suites (101 before) and 28 UI tests (19 before) on the
+  simulator of the iPhone 17, 0 failures, none skipped.
+- Three of the UI tests are the accessibility audit that comes with Xcode
+  (`AccessibilityAuditUITests`). It found no barrier in the onboarding, the
+  news list, an article and the settings. It checks names, roles, the size of
+  the touch targets and text that VoiceOver does not reach.
+
+iOS — before that, without a Mac, with Swift 6.4.3 on Linux. SwiftUI, UIKit
+and XCTest do not exist there, so hand-written stand-ins took their place:
+
+- The 118 unit tests, 0 failures.
 - 34 further checks of the screens against the stand-ins, which are not part
   of the repository: what VoiceOver would receive, and in which order.
 - SwiftLint without SourceKit: 0 errors, 19 warnings (38 before).
@@ -100,13 +112,9 @@ not exist there, so hand-written stand-ins took their place:
 
 **Not verified:**
 
-- The 28 UI tests of the iOS app (19 before). 26 of them were at least
-  checked for correct types; `OnboardingColorSchemeUITests` was only read.
-- Compiling with Xcode, the iPhone simulator, and any real device.
+- Any real device.
 - TalkBack, VoiceOver, Switch Access and Voice Access themselves.
 - The iOS app with a keyboard.
-- The CI: on 21.12.2026, GitHub refused to start the last jobs because of
-  the payment settings of the account. Nobody has started one since.
 
 ## Multi-perspective review
 
@@ -138,6 +146,9 @@ Befunde:
   - [—] Tastatur auf Android, vorher verletzt und jetzt erfüllt: 2.4.7 und
     1.4.11 sichtbarer Fokus (1,2:1 → mindestens 5,7:1 auf jedem Untergrund),
     2.1.1 lange Artikel ohne Link lesen.
+  - [—] Die Prüfung, die Apple in Xcode mitliefert, findet in der
+    Einrichtung, den Nachrichten und den Einstellungen der iOS-App keine
+    Barriere.
   - [—] Auswahl: Radio-Buttons einer Gruppe (Android), Merkmal „ausgewählt“
     (iOS). Das Symbol ändert zusätzlich seine Form.
   - [—] Android meldet Änderungen über Live-Regionen statt über
@@ -172,8 +183,8 @@ Ergebnis: bestanden
 
 Rolle: Qualitätsingenieur:in
 Befunde:
-  - [Major] Die UI-Tests der iOS-App sind mit diesem Stand noch nie gelaufen.
-    Vorschlag: erst zusammenführen, wenn die CI wieder startet und grün ist.
+  - [—] Behoben: Die UI-Tests der iOS-App waren mit diesem Stand noch nie
+    gelaufen. Am 23.12.2026 liefen alle 28 auf GitHub und waren grün.
   - [—] Behoben: Ein Test konnte bei einem Fehler endlos warten statt
     fehlzuschlagen. `LoadGate` meldet das jetzt nach 10 Sekunden.
   - [—] Behoben: Es fehlte ein Test dafür, dass eine veraltete Antwort des
@@ -187,7 +198,7 @@ Befunde:
     fehl. Dort gehen beim gleichzeitigen Schreiben Werte verloren, auch
     ohne Code der App nachgewiesen. In den angesehenen CI-Läufen auf macOS
     waren diese Tests grün.
-Ergebnis: bestanden mit Bedenken
+Ergebnis: bestanden
 
 Rolle: Sicherheitsingenieur:in
 Befunde:
@@ -223,15 +234,12 @@ Ergebnis: bestanden
 
 Rolle: Site-Reliability-Engineer
 Befunde:
-  - [Major] Am 21.12.2026 hat GitHub die letzten Prüfungen nicht gestartet:
-    Zahlungen sind fehlgeschlagen oder das Ausgabenlimit ist erreicht.
-    Seitdem hat niemand eine gestartet. Bis das gelöst ist, prüft kein Push
-    und kein Pull Request etwas. Das kann nur ein Mensch mit Zugang zum
-    Konto lösen.
+  - [—] Gelöst: Am 21.12.2026 hatte GitHub die Prüfungen wegen der Zahlungen
+    nicht gestartet. Seit dem 23.12.2026 laufen sie wieder.
   - [—] Die Abläufe in `.github/workflows/` sind unverändert. Das App-Bundle
     enthält jetzt immer die deutschen Texte der Bibliotheken (D-52), was im
     gebauten Bundle nachgesehen wurde.
-Ergebnis: bestanden mit Bedenken
+Ergebnis: bestanden
 
 Rolle: iOS-Spezialist:in
 Befunde:
@@ -300,8 +308,8 @@ bestanden mit Bedenken — keine Blocker. Nach §11 darf der Branch noch nicht
 zusammengeführt werden, weil die Rollen Nutzer:in und
 Zugänglichkeits-Spezialist:in Bedenken haben. Davor ist zu tun:
 
-1. **CI wieder starten lassen** und dort alle Tests beider Apps ausführen,
-   auch die 28 UI-Tests der iOS-App.
+1. **Alle Tests auf GitHub ausführen**, auch die 28 UI-Tests der iOS-App:
+   erledigt am 23.12.2026, alles grün.
 2. **Android mit TalkBack ausprobieren:** eine Nachricht öffnen und mit der
    Zurück-Geste in die Liste zurückkehren; aktualisieren, einmal ohne Netz;
    die Einrichtung mit der größten Schrift durchgehen.
