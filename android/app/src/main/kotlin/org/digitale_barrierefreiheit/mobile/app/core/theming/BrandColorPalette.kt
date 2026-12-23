@@ -33,7 +33,10 @@ object BrandColorPalette {
      */
     val brandMagentaBright: Color = Color(0xFFFF5CA8)
 
-    /** Logo yellow; decorative only, highlights on dark surfaces. */
+    /**
+     * Logo yellow; highlights on dark surfaces and one of the two lines of
+     * the focus ring (D-54), never text on light surfaces.
+     */
     val brandYellow: Color = Color(0xFFFFE400)
 
     /** Logo near-black; dark-mode surface and primary text on light. */

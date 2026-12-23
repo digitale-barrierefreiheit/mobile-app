@@ -34,6 +34,14 @@ class ThemeVariantContrastSpecification {
     }
 
     @Test
+    fun `the focus ring is visible on everything that it surrounds`() {
+        val weakPairs = everyVariant.flatMap { variant ->
+            focusRingPairs(variant).weakerThan(minimum = 3.0, variant = variant)
+        }
+        assertEquals(emptyList<String>(), weakPairs)
+    }
+
+    @Test
     fun `text buttons and links are readable in dark mode`() {
         val darkColorScheme = resolveColorScheme(darkTheme = true, highContrast = false)
         assertEquals(BrandColorPalette.brandMagentaBright, darkColorScheme.primary)
@@ -79,6 +87,28 @@ class ThemeVariantContrastSpecification {
             ColorPair("symbol of the open section", colors.onPrimary, colors.primary),
             ColorPair("progress ring", colors.primary, colors.background),
         )
+    }
+
+    /**
+     * The focus ring on the backgrounds of the elements that it surrounds
+     * (D-54). It has two lines, and one of them has to stand out.
+     */
+    private fun focusRingPairs(variant: AppearanceVariant): List<ColorPair> {
+        val colors = colorSchemeOf(variant)
+        val ring = resolveFocusRing(variant.darkTheme)
+        val lines = listOf(ring.outerStrokeColor, ring.innerStrokeColor)
+        return mapOf(
+            "screen" to colors.background,
+            "card" to colors.surfaceContainerHighest,
+            "filled button" to colors.primaryContainer,
+            "mark of the open section" to colors.primary,
+        ).map { (name, background) ->
+            ColorPair(
+                name = "focus ring on a $name",
+                foreground = lines.maxBy { contrastRatio(it, background) },
+                background = background,
+            )
+        }
     }
 
     /**

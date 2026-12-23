@@ -11,7 +11,6 @@ import androidx.activity.compose.BackHandler
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.annotation.StringRes
-import androidx.compose.foundation.focusable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.FlowRow
@@ -51,6 +50,7 @@ import org.digitale_barrierefreiheit.mobile.app.presentation.components.BrandScr
 import org.digitale_barrierefreiheit.mobile.app.presentation.components.BrandTextButton
 import org.digitale_barrierefreiheit.mobile.app.presentation.components.BrandTopAppBar
 import org.digitale_barrierefreiheit.mobile.app.presentation.components.StatusMessage
+import org.digitale_barrierefreiheit.mobile.app.presentation.components.keyboardStop
 
 /**
  * The onboarding workflow (FR-02, FR-03).
@@ -256,8 +256,8 @@ private fun OnboardingStepTitle(
     Column(
         modifier = Modifier
             .focusRequester(focusRequester)
-            .focusable()
-            .semantics(mergeDescendants = true) { heading() },
+            .keyboardStop()
+            .semantics { heading() },
         verticalArrangement = Arrangement.spacedBy(4.dp),
     ) {
         Text(

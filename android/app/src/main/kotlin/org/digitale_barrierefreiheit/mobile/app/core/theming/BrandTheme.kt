@@ -3,7 +3,10 @@ package org.digitale_barrierefreiheit.mobile.app.core.theming
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.material3.ColorScheme
+import androidx.compose.material3.LocalRippleConfiguration
+import androidx.compose.material3.LocalRippleThemeConfiguration
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.RippleConfiguration
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.staticCompositionLocalOf
@@ -142,7 +145,8 @@ val LocalBrandBorder = staticCompositionLocalOf<BorderStroke?> { null }
  * The app theme for all four appearance variants (AGENTS.md §4.2).
  *
  * [darkTheme] selects light or dark, [highContrast] selects the flat
- * high-contrast variant on top of that.
+ * high-contrast variant on top of that. In all of them, a ring shows where
+ * the keyboard has stopped (D-54).
  */
 @Composable
 fun BrandTheme(
@@ -150,6 +154,7 @@ fun BrandTheme(
     highContrast: Boolean = false,
     content: @Composable () -> Unit,
 ) {
+    val focusRing = resolveFocusRing(darkTheme)
     MaterialTheme(
         colorScheme = resolveColorScheme(darkTheme = darkTheme, highContrast = highContrast),
         typography = brandTypography(fontScale = LocalDensity.current.fontScale),
@@ -157,6 +162,9 @@ fun BrandTheme(
         CompositionLocalProvider(
             LocalBrandHighContrast provides highContrast,
             LocalBrandBorder provides resolveBorder(darkTheme, highContrast),
+            LocalBrandFocusRing provides focusRing,
+            LocalRippleConfiguration provides RippleConfiguration(focusRing),
+            LocalRippleThemeConfiguration provides focusRingPlace,
             content = content,
         )
     }

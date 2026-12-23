@@ -8,10 +8,14 @@ import kotlinx.coroutines.flow.MutableStateFlow
 /**
  * In-memory test double of [AppearanceSettingsRepository] for the
  * presentation tests.
+ *
+ * @param storedSettings what the person has chosen before.
  */
-class FakeAppearanceSettingsRepository : AppearanceSettingsRepository {
+class FakeAppearanceSettingsRepository(
+    storedSettings: AppearanceSettings = AppearanceSettings.default,
+) : AppearanceSettingsRepository {
 
-    private val mutableSettings = MutableStateFlow(AppearanceSettings.default)
+    private val mutableSettings = MutableStateFlow(storedSettings)
 
     private val mutableOnboardingCompleted = MutableStateFlow(false)
 

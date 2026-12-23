@@ -21,6 +21,7 @@ import org.digitale_barrierefreiheit.mobile.app.presentation.components.BrandScr
 import org.digitale_barrierefreiheit.mobile.app.presentation.components.BrandTopAppBar
 import org.digitale_barrierefreiheit.mobile.app.presentation.components.ExternalAddressLink
 import org.digitale_barrierefreiheit.mobile.app.presentation.components.HeadingText
+import org.digitale_barrierefreiheit.mobile.app.presentation.components.keyboardStop
 import org.digitale_barrierefreiheit.mobile.app.presentation.components.minimumButtonTargetHeight
 
 /** The beginnings of the addresses that open in the browser. */
@@ -62,6 +63,7 @@ fun NewsDetailView(
         )
         Text(
             text = newsArticle.body,
+            modifier = Modifier.keyboardStop(),
             style = MaterialTheme.typography.bodyLarge,
         )
         OriginalArticle(

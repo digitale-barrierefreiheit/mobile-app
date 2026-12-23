@@ -17,8 +17,14 @@ import org.digitale_barrierefreiheit.mobile.app.presentation.settings.SettingsVi
  *
  * The settings of the person take effect as in the app, so a test sees
  * what happens when somebody changes them.
+ *
+ * @param newsArticles the news that the feed delivers.
+ * @param appearanceSettings what the person has chosen before.
  */
-class MainScreenScenario(newsArticles: List<NewsArticle>) {
+class MainScreenScenario(
+    newsArticles: List<NewsArticle>,
+    appearanceSettings: AppearanceSettings = AppearanceSettings.default,
+) {
 
     /** The navigation of the app, which has just reached the main screen. */
     val navigationState = AppNavigationState().apply { finishSplash(onboardingCompleted = true) }
@@ -27,7 +33,7 @@ class MainScreenScenario(newsArticles: List<NewsArticle>) {
     val newsRepository = FakeNewsRepository(newsArticles)
 
     /** Holds the settings that the person changes. */
-    private val settingsRepository = FakeAppearanceSettingsRepository()
+    private val settingsRepository = FakeAppearanceSettingsRepository(appearanceSettings)
 
     /** Loads the news. */
     private val newsListViewModel by lazy { NewsListViewModel(newsRepository) }

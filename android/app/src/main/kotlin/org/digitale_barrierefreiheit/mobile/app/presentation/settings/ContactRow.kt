@@ -14,6 +14,7 @@ import androidx.compose.ui.text.style.TextDecoration
 import org.digitale_barrierefreiheit.mobile.app.presentation.components.AddressText
 import org.digitale_barrierefreiheit.mobile.app.presentation.components.ExternalAddressLink
 import org.digitale_barrierefreiheit.mobile.app.presentation.components.minimumButtonTargetHeight
+import org.digitale_barrierefreiheit.mobile.app.presentation.components.withRoomForFocusRing
 
 /**
  * A mail address or phone number that the person can press instead of
@@ -47,7 +48,13 @@ internal fun ContactRow(
             modifier = Modifier
                 .fillMaxWidth()
                 .heightIn(min = minimumButtonTargetHeight)
-                .clickable(onClickLabel = actionLabel, role = Role.Button, onClick = onOpen),
+                .withRoomForFocusRing(
+                    Modifier.clickable(
+                        onClickLabel = actionLabel,
+                        role = Role.Button,
+                        onClick = onOpen,
+                    ),
+                ),
             verticalArrangement = Arrangement.Center,
         ) {
             Text(

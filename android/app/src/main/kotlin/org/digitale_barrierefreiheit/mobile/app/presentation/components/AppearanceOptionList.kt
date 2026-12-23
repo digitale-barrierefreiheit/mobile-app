@@ -89,12 +89,12 @@ private fun AppearanceOptionRow(
         modifier = modifier
             .fillMaxWidth()
             .heightIn(min = minimumButtonTargetHeight)
-            .optionBorder()
             .selectable(
                 selected = isSelected,
                 role = Role.RadioButton,
                 onClick = { onOptionSelected(option) },
             )
+            .optionBorder()
             .padding(horizontal = 16.dp, vertical = 12.dp),
         horizontalArrangement = Arrangement.spacedBy(12.dp),
         verticalAlignment = Alignment.CenterVertically,
