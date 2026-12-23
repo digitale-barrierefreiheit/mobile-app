@@ -1,3 +1,4 @@
+import DbfUI
 import SwiftUI
 
 /// The news list (FR-04, D-21).
@@ -49,6 +50,7 @@ public struct NewsListView: View {
                                 scrollToBeginning(with: scrollProxy)
                                 refresh()
                             }
+                            .foregroundStyle(.dbf(refreshButtonColorInBar))
                         }
                     }
                 }
@@ -83,6 +85,18 @@ public struct NewsListView: View {
     /// button therefore stands above the list (FR-07).
     private var hasRefreshButtonInBar: Bool {
         !newsListViewModel.articles.isEmpty && !textSize.isAccessibilitySize
+    }
+
+    /// The color of „Aktualisieren“ in the bar.
+    ///
+    /// Since iOS 26, a button in a bar has a shape of its own, and its
+    /// words have the color of texts. Before, only the color of links shows
+    /// that it is a button (AGENTS.md §4.1).
+    private var refreshButtonColorInBar: DbfColorRole {
+        if #available(iOS 26, *) {
+            return .text
+        }
+        return .link
     }
 
     /// The message while nothing is there yet or when nothing could be
