@@ -1,4 +1,4 @@
-# Review — Groundwork for the design system in both apps (D-56 to D-62)
+# Review — Groundwork for the design system in both apps (D-56 to D-63)
 
 Branch `feat/design-system-groundwork`, based on `fix/accessibility-barriers`
 (e7d7c06). It is the first part of the move that the association decided on
@@ -7,11 +7,11 @@ sizes and, on Android, the ring for the keyboard from the association's own
 libraries. The layout of the screens stays as it is. The screens follow one
 by one in later branches.
 
-**Not ready to merge yet.** All tests pass on GitHub, but nobody has tried out
-either app with a screen reader on a real device. Nobody has looked at the iOS
-app in this state yet, and it has not run on iOS 18, the oldest version that it
-supports. The branch below this one has to be merged first. See „Ergebnis“ at
-the end.
+**Not ready to merge yet.** All tests pass on GitHub, also on iOS 18, the
+oldest version that the iOS app supports. But nobody has tried out either app
+with a screen reader on a real device, and nobody has used the iOS app by hand
+in this state. Its new look is only known from the pictures that its tests take.
+The branch below this one has to be merged first. See „Ergebnis“ at the end.
 
 ## Scope
 
@@ -25,6 +25,8 @@ the end.
 | „du“ instead of „Sie“ (D-60) | `strings.xml` | `Localizable.xcstrings` |
 | Real numbers for the test coverage, and Compose's new test rule (D-61) | `android/app/build.gradle.kts`, `RootScreenTest` | did not exist |
 | Signing settings in a file (D-62) | did not exist | `ios/Configuration/Signing.xcconfig`, both workflows |
+| All tests on iOS 18 as well (D-63) | not affected | the job „iOS 18 – build, test“ in `ci.yml` |
+| The whole logo at the start | not affected | `LaunchLogo.imageset` |
 
 What people notice:
 
@@ -35,6 +37,8 @@ What people notice:
   background is a very dark gray instead of pure black.
 - Who has set more contrast on the device gets the stronger colors in
   „Normal“ as well.
+- On the iPhone, the logo is complete when the app starts. Before, the screen
+  cut it off on both sides.
 - Android 7 and iOS 17 get no further updates of the app.
 
 No new permission, no new network call of the app, no new stored value. The
@@ -54,9 +58,11 @@ on this computer in a fresh copy of the repository, after
 - Coverage gate, for the first time with real numbers in every layer: domain
   100.0 % and data 92.5 % (≥ 90 %), presentation 96.3 % and core 98.8 %
   (≥ 70 %), overall 96.1 % (≥ 80 %) — passed.
-- The contrast of every pair of colors on the screens, in light and dark mode,
-  with and without more contrast: words at least 7:1, symbols, lines and
-  buttons at least 3:1 (`ScreenContrastTest`).
+- The contrast of everything that people have to read, recognize or use, in
+  light and dark mode, with and without more contrast: words at least 7:1,
+  symbols, buttons and borders at least 3:1 (`ScreenContrastTest`). The thin
+  lines around the cards only decorate. They have about 2:1, with more contrast
+  more than 5:1.
 - Screenshots of the simulated device (Robolectric) at 100 %, 200 % and 290 %,
   also sideways, were looked at.
 - 15 planted bugs in the look and the text sizes of the app: the tests noticed
@@ -106,21 +112,53 @@ The app did not crash on either device. The check with 290 % on Android 17 used
 the final code. The other checks on the devices ran before the last change to
 the text sizes, which only concerns texts above 200 %.
 
-Both apps — the CI on GitHub, run 51428898130 of 23.12.2026 for the commit
-5d8dc85. Both jobs passed:
+Both apps — the CI on GitHub, run 51463406971 of 24.12.2026 for the commit
+ffb3e3c. All three jobs passed:
 
 - Android: the same command as above, with the same versions of the library
   and of the design system.
-- iOS: compiled with Xcode 27.1 and `incl-ios` 35ce036, without a compiler
-  warning in the app.
-- 120 unit tests in 27 suites (118 in 22 before) and 29 UI tests (28 before)
-  on the simulator of the iPhone 17 with iOS 27, 0 failures, none skipped.
+- iOS 27: compiled with Xcode 27.1 and `incl-ios` 36c7199, without a compiler
+  warning in the app, and tested on the simulator of the iPhone 17.
+- iOS 18: compiled with Xcode 26.3 and tested on the simulator of the iPhone 16
+  with iOS 18.6 (D-63).
+- On both versions of iOS: 122 unit tests in 29 suites (118 in 22 before) and
+  31 UI tests (28 before), 0 failures, none skipped.
 - Three of the UI tests are the accessibility audit that comes with Xcode
-  (`AccessibilityAuditUITests`). It finds no barrier in the new look of the
-  onboarding, the news list, an article and the settings either.
-- The new UI test chooses „Hoher Kontrast“ and looks at pictures of the row
-  before and after that: the strong border appears at once
-  (`testHighContrastShowsBordersAroundTheRows`).
+  (`AccessibilityAuditUITests`). On both versions, it finds no barrier in the
+  new look of the onboarding, the news list, an article and the settings.
+- UI tests choose „Hoher Kontrast“ and look at pictures of the row before and
+  after that: the strong border appears at once, and it is still there when the
+  app starts again (`SettingsFlowUITests`).
+
+The UI tests keep twelve pictures on each version of iOS: the steps of the
+onboarding, the news, an article and the settings, some of them in dark mode,
+with „Hoher Kontrast“ or in the largest text size. All 24 were looked at, and
+the colors of lines and buttons were measured. The pictures and the video of a
+failed test showed three flaws of the app, which are fixed now:
+
+- When the app started, the screen cut off the logo on both sides, on every
+  iPhone. The published version 1.0.0 still does that.
+- Before iOS 26, „Aktualisieren“ in the bar had the color of texts, so that
+  nothing showed that it is a button. There, it now has the color of links.
+- After somebody had chosen „Dunkel“ or „Hoher Kontrast“, the lines between
+  rows kept their old color. Only at the next start were they right. SwiftUI
+  hands the system the color of a line only once; others have
+  [reported this to Apple](https://developer.apple.com/forums/thread/778992).
+  The lines now get a color that follows the window by itself. Without this
+  change, `LookChangeTests` failed for all twelve ways to change the look, on
+  both versions; with it, they pass.
+
+The first run with iOS 18 (51436632290, 21381df) also showed mistakes in the
+tests themselves: a helper of the unit tests did not notice more contrast, and
+a UI test took a picture of a row behind the tab bar. In the same run, a search
+of a UI test took too long on iOS 27, because the app had to wait until Xcode
+had read its log. The workflows now switch the log off for the tests, and the
+tests wait longer (AGENTS.md §9.3).
+
+In three runs, the Android job failed before any test ran: Maven Central refused
+a download because of too many requests from the shared computers of GitHub
+(error 429). `ci.yml` now keeps the downloads for the next runs of a branch,
+also when a run fails (AGENTS.md §9.3).
 
 The first run of this branch (51408530346, 69c4317) could not build the iOS
 app: a function for headings (`Text+Heading`) did not say that it belongs to
@@ -137,9 +175,11 @@ ccb31f8); its typeface and its settings for the window are stand-ins as well:
 
 - The app and its tests compile. All 120 unit tests in 27 suites pass, and 37
   further checks of the screens that are not part of the repository.
-- The contrast of every pair of colors on the screens, in light and dark mode,
-  with and without more contrast: words at least 7:1, symbols and lines at
-  least 3:1 (`ScreenContrastTests`).
+- The contrast of everything that people have to read, recognize or use, in
+  light and dark mode, with and without more contrast: words at least 7:1,
+  symbols, buttons and borders at least 3:1 (`ScreenContrastTests`). The thin
+  lines between rows only divide the list. They have about 2:1, with more
+  contrast more than 5:1.
 - 61 planted bugs: the tests noticed 59. One of the other two only repeats
   what the window does anyway, the other cannot be seen with the stand-ins:
   whether an announcement gets lost when the list appears.
@@ -153,11 +193,11 @@ ccb31f8); its typeface and its settings for the window are stand-ins as well:
 
 **Not verified:**
 
-- How the iOS app looks now. The tests operate it on the simulator, but nobody
-  has looked at its screens yet.
-- The iOS app on iOS 18 to 26. The Mac on GitHub that tests it only has iOS 27.
-  What the app does itself before iOS 26 (`readableTabBar`) has only run with
-  the stand-ins on Linux.
+- The iOS app in the hands of a person. Its tests operate it on the simulator,
+  and their pictures were looked at, but nobody has used it by hand yet.
+- The iOS app on the versions between iOS 18.6 and iOS 27.
+- The whole logo on a screen while the app starts. A test makes sure that the
+  picture fits on every iPhone.
 - Signing the iOS app for TestFlight and for the App Store.
 - Any real device.
 - TalkBack, VoiceOver, Switch Access and Voice Access themselves.
@@ -167,7 +207,10 @@ ccb31f8); its typeface and its settings for the window are stand-ins as well:
 Rolle: Nutzer:in mit Sehbeeinträchtigung
 Befunde:
   - [—] Alle Texte der App haben jetzt mindestens 7:1 Kontrast, alle
-    Symbole, Linien und Knöpfe mindestens 3:1. Vorher galt für Texte 4,5:1.
+    Symbole und Knöpfe mindestens 3:1. Vorher galt für Texte 4,5:1.
+  - [—] Die feinen Linien zwischen Zeilen und um Karten sind blasser, etwa
+    2:1. Sie gliedern nur; was man lesen oder antippen kann, erkennt man an
+    Text und Symbolen. Mit mehr Kontrast haben sie mehr als 5:1.
   - [—] Wer am Gerät mehr Kontrast eingestellt hat, bekommt die kräftigeren
     Farben, ohne in der App danach zu suchen. Die Wahl in der App kommt nur
     dazu und nimmt nie etwas weg.
@@ -175,6 +218,8 @@ Befunde:
   - [—] Auf Android geht ein Wort, das nicht in die Zeile passt, nach einem
     Trennstrich weiter („Barriere-freiheit“). Alle anderen Wörter bleiben
     ganz.
+  - [—] Behoben: Auf jedem iPhone schnitt der Bildschirm beim Start das Logo
+    an beiden Seiten ab. Jetzt ist es ganz zu sehen.
   - [Major] Niemand hat die Apps in diesem Stand mit einem Bildschirmleser
     auf einem echten Gerät bedient. Vorschlag: vor dem Zusammenführen
     ausprobieren, Liste am Ende dieses Berichts.
@@ -186,18 +231,29 @@ Ergebnis: bestanden mit Bedenken
 Rolle: Zugänglichkeits-Spezialist:in
 Befunde:
   - [—] WCAG 2.2, 1.4.3 und 1.4.6: Text mit 7:1 erfüllt auch die Stufe AAA.
-    `ScreenContrastTest` und `ScreenContrastTests` prüfen jedes Farbpaar,
-    das auf einem Bildschirm zusammentrifft, hell und dunkel, mit und ohne
-    mehr Kontrast.
+    `ScreenContrastTest` und `ScreenContrastTests` prüfen alles, was man
+    lesen, erkennen oder bedienen muss, auf jedem Untergrund, hell und
+    dunkel, mit und ohne mehr Kontrast.
+  - [—] 1.4.11 verlangt 3:1 für alles, was man erkennen muss, um etwas zu
+    verstehen oder zu bedienen. Linien, die nur gliedern, gehören nicht
+    dazu; das Designsystem hält es genauso (Rolle `border`). AGENTS.md §4.1
+    und dieser Bericht hatten 3:1 für alle Linien genannt und sind
+    berichtigt.
   - [—] Behoben: Vor iOS 26 zeigt das System den Reiter, der nicht offen
     ist, in einem blassen Grau mit 2,9:1 (1.4.3). Das war älter und fiel erst
     hier auf. Jetzt nimmt die App eine Farbe des Designsystems mit
     mindestens 7:1 (`readableTabBar`).
-  - [—] „Hoher Kontrast“ wirkt in der laufenden iOS-App sofort: Ein Test
-    wählt ihn in den Einstellungen und sucht danach auf einem Bild des
-    Bildschirms den kräftigen Rahmen um die Zeile.
+  - [—] „Hoher Kontrast“ wirkt in der laufenden iOS-App sofort und nach
+    einem Neustart: Tests wählen ihn in den Einstellungen und suchen danach
+    auf einem Bild des Bildschirms den kräftigen Rahmen um die Zeile.
+  - [—] Behoben: Wer auf dem iPhone „Dunkel“ oder „Hoher Kontrast“ wählte, sah
+    die Linien zwischen den Zeilen weiter in der alten Farbe. Erst beim
+    nächsten Start stimmten sie. Jetzt ändern sie sich sofort mit.
+    `LookChangeTests` prüft das auf Bildern für jeden Wechsel des Aussehens.
+  - [—] Behoben: Vor iOS 26 zeigte nichts, dass „Aktualisieren“ in der Leiste
+    ein Knopf ist. Jetzt hat es dort die Farbe von Links.
   - [—] Die Prüfung, die Apple in Xcode mitliefert, findet auch im neuen
-    Aussehen der iOS-App keine Barriere.
+    Aussehen der iOS-App keine Barriere, weder auf iOS 18 noch auf iOS 27.
   - [—] 1.4.4 und 1.4.10: Bei 200 % und 290 % Schriftgröße passt auf Android
     alles in die Breite, hoch und quer.
   - [—] Rollen, Namen und Zustände sind unverändert. Die Tests von Phase 1
@@ -213,7 +269,7 @@ Ergebnis: bestanden mit Bedenken
 Rolle: Anforderungsingenieur:in
 Befunde:
   - [—] Jede Änderung gehört zu D-45 oder zu einer der neuen Entscheidungen
-    D-56 bis D-62. FR-02, FR-07 und §4 beschreiben das neue Aussehen.
+    D-56 bis D-63. FR-02, FR-07 und §4 beschreiben das neue Aussehen.
   - [—] Neue Regeln haben Tests: das „du“ (`AppTextsTest`,
     `AppTextsTests`), die Trennung langer Wörter (`LongWordsTest`), der
     Kontrast aller Bildschirme und der Weg vom Start bis zu den Nachrichten
@@ -237,14 +293,24 @@ Befunde:
     worden. Am 23.12.2026 hat GitHub sie gebaut und alle Tests ausgeführt.
     Dabei fielen ein Fehler in der App auf (`Text+Heading`) und ein Test, der
     den Bildschirm zu früh prüfte (`AppLook`). Beides ist behoben.
-  - [Major] Die Tests der iOS-App laufen auf GitHub nur mit iOS 27.
-    Unterstützt wird sie ab iOS 18. Vorschlag: dieselben Tests zusätzlich
-    mit iOS 18 ausführen, wie es die Bibliothek schon tut.
+  - [—] Behoben: Die Tests der iOS-App liefen auf GitHub nur mit iOS 27, obwohl
+    der Verein sie ab iOS 18 unterstützt. Jetzt laufen alle auch mit iOS 18.6
+    (D-63). Dabei fielen Fehler in den Tests selbst auf. Auch sie sind behoben.
+  - [—] Behoben: Auf iOS 27 dauerte eine Suche in einem UI-Test einmal zu lange,
+    weil die App warten musste, bis ihr Protokoll gelesen war. Das Protokoll
+    ist für die Tests jetzt aus.
+  - [—] Die UI-Tests heben Bilder der wichtigsten Bildschirme auf. So lässt sich
+    das Aussehen auch ohne Mac beurteilen.
+  - [Minor] `dev` und `main` verlangen den neuen Job „iOS 18 – build, test“ noch
+    nicht. Ein Pull Request ließe sich auch zusammenführen, wenn er scheitert.
+    Vorschlag: ihn in den Regeln auf GitHub zur Pflicht machen, sobald dieser
+    Branch in `dev` angekommen ist.
+  - [Minor] Zwischen iOS 18.6 und iOS 27 prüft GitHub keine Version.
   - [Minor] Weil immer der neueste Stand der Bibliotheken gilt, kann ein
     Build scheitern, ohne dass sich in der App etwas geändert hat. Das ist
     so entschieden (D-45, D-56). Das Protokoll jedes Builds nennt die
     Stände, mit denen er gebaut wurde.
-Ergebnis: bestanden mit Bedenken
+Ergebnis: bestanden
 
 Rolle: Sicherheitsingenieur:in
 Befunde:
@@ -261,6 +327,8 @@ Befunde:
     ohne Schlüssel die Bibliothek bauen.
   - [—] Keine Geheimnisse im Repository. Die Datei mit den Angaben zum
     Signieren entsteht erst im Ablauf, und git ignoriert sie (D-62).
+  - [—] Die Downloads, die `ci.yml` zwischen zwei Läufen aufhebt, kommen in
+    keine Veröffentlichung. Die Abläufe für Releases laden alles neu.
 Ergebnis: bestanden mit Bedenken
 
 Rolle: Architekt:in
@@ -299,6 +367,12 @@ Befunde:
   - [Minor] Ob die geänderten Abläufe für TestFlight und den App Store
     signieren, zeigt erst der nächste Lauf. Vorschlag: `dev-snapshot` von
     Hand starten, bevor der Branch zusammengeführt wird.
+  - [—] Der Android-Job ist dreimal gescheitert, bevor ein Test lief. Maven
+    Central hatte einen Download abgelehnt, weil von den gemeinsamen Rechnern
+    von GitHub zu viele Anfragen kamen (Fehler 429). `ci.yml` hebt die Downloads
+    jetzt für die nächsten Läufe eines Branches auf, auch wenn ein Lauf
+    scheitert. Der nächste braucht dann nur noch, was fehlt. Ganz ausschließen
+    lässt sich der Fehler damit nicht.
   - [Minor] Android 7 und iOS 17 bekommen keine neuen Versionen mehr. Die
     alte Version bleibt dort installiert und nutzbar.
 Ergebnis: bestanden
@@ -311,11 +385,14 @@ Befunde:
     App liest diese Einstellung jetzt an der Szene ab, weil das Fenster nach
     einer Wahl in der App den eigenen Wert zeigt (`DeviceAppearance`).
   - [—] Behoben: Das war nur mit Nachbildungen geprüft. Jetzt läuft die App
-    im Simulator (iPhone 17 mit iOS 27), und ihre Tests bedienen sie dort.
-  - [Major] Angesehen hat sie dort noch niemand, und auf iOS 18 ist sie in
-    diesem Stand noch nie gelaufen. Dort färbt die App die Reiter selbst
-    (`readableTabBar`). Vorschlag: `make ios-run` auf einem Mac und Tests mit
-    iOS 18 auf GitHub.
+    im Simulator (iPhone 17 mit iOS 27 und iPhone 16 mit iOS 18.6), und ihre
+    Tests bedienen sie dort.
+  - [—] Auf iOS 18 färbt die App die Reiter selbst (`readableTabBar`). Auf den
+    Bildern sind dort alle Reiter gut zu lesen: hell, dunkel und mit „Hoher
+    Kontrast“.
+  - [Major] Von Hand bedient hat die App in diesem Stand noch niemand.
+    Angesehen wurden nur Bilder aus den Tests. Vorschlag: `make ios-run` auf
+    einem Mac.
   - [Minor] Im hellen Aussehen sind Seite und Zeilen einer Liste beide weiß.
     Linien trennen sie. Wie Zeilen aussehen sollen, ist dem Designsystem
     als Bedarf gemeldet.
@@ -386,11 +463,12 @@ Zugänglichkeits-Spezialist:in Bedenken haben. Davor ist zu tun:
 1. **`fix/accessibility-barriers` zusammenführen.** Dieser Branch baut darauf
    auf.
 2. **Alle Tests auf GitHub ausführen**, besonders die der iOS-App: erledigt
-   am 23.12.2026, alles grün.
-3. **Die iOS-App ansehen:** auf einem Mac mit `make ios-run`, hell und dunkel,
-   mit und ohne „Hoher Kontrast“.
+   am 24.12.2026, alles grün.
+3. **Die iOS-App von Hand ausprobieren:** auf einem Mac mit `make ios-run`, hell
+   und dunkel, mit und ohne „Hoher Kontrast“. Bilder aus den Tests wurden schon
+   angesehen.
 4. **Die iOS-App auch mit iOS 18 testen**, der ältesten Version, die sie
-   unterstützt.
+   unterstützt: erledigt am 24.12.2026, alles grün.
 5. **Den Ablauf `dev-snapshot` von Hand starten:** Kommt die iOS-App signiert
    bei TestFlight an (D-62)?
 6. **Android mit TalkBack und iPhone mit VoiceOver ausprobieren:** dieselbe
