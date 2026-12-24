@@ -242,13 +242,16 @@ lines therefore get a color that follows its window by itself
 (`Color.lineBetweenRows`). `LookChangeTests` changes the look while rows and a
 button are visible and checks their colors in pictures.
 
-**Contrast gate:** every text has at least 7:1, every symbol, border and button
-shape at least 3:1. These are the limits of the design system, stricter than
-WCAG 2.2 AA. The contrast specification of the screens (`ScreenContrastTest`
-on Android, `ScreenContrastTests` on iOS, see §9) checks every pair of colors
-that meets on a screen, in light and dark mode, with and without more contrast.
-Whoever puts a color on another surface adds this pair there. The
-specification also notices when a new state of a library weakens a screen.
+**Contrast gate:** every text has at least 7:1; every symbol, button shape and
+border that people have to see has at least 3:1. These are the limits of the
+design system, stricter than WCAG 2.2 AA. The thin lines between rows and around
+cards (`border`) only divide a screen and may be weaker. With more contrast, the
+design system makes them stronger as well. The contrast specification of the
+screens (`ScreenContrastTest` on Android, `ScreenContrastTests` on iOS, see §9)
+checks every other pair of colors that meets on a screen, in light and dark
+mode, with and without more contrast. Whoever puts a color on another surface
+adds this pair there. The specification also notices when a new state of a
+library weakens a screen.
 
 ### 4.2 Looks
 
@@ -473,9 +476,9 @@ in the accessibility test suite):
    headings use real heading semantics; reading order matches visual order.
 2. **Text:** all text uses scalable styles; at the largest system size no
    clipping, overlap or loss of content; labels never truncate.
-3. **Contrast:** every pair of colors in use meets §4.1 (texts ≥ 7:1, symbols,
-   borders and button shapes ≥ 3:1) in light and dark mode, with and without
-   more contrast.
+3. **Contrast:** every pair of colors in use meets §4.1 (texts ≥ 7:1; symbols,
+   button shapes and borders that people have to see ≥ 3:1) in light and dark
+   mode, with and without more contrast.
 4. **Targets:** all tap areas ≥ 48 dp / 44 pt, default 56 dp / 56 pt;
    adjacent targets never merge into one ambiguous element.
 5. **State:** selection, focus and result are conveyed by label or icon,
